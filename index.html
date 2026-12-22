@@ -1,4 +1,4 @@
-<!DOCTYPE html> 
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
@@ -6,8 +6,6 @@
   <title>Antiguo Modo — Portal Interno del Ensamble</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@tonejs/midi@2.0.28/build/Midi.js"></script>
   <style>
     body {
       background-color: #efe5d3;
@@ -27,321 +25,208 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col">
+<body class="min-h-screen flex flex-col text-base">
 
-  <!-- ===================================================================== -->
-  <!-- PANTALLA DE ACCESO / REGISTRO                                         -->
-  <!-- ===================================================================== -->
+  <!-- PANTALLA DE ACCESO / REGISTRO -->
   <section id="pantalla-auth" class="min-h-screen flex items-center justify-center p-4">
     <div class="marco-manuscrito w-full max-w-md rounded-2xl p-6 sm:p-8 space-y-5">
       <div class="text-center space-y-1">
-        <p class="text-[11px] uppercase tracking-[0.25em] text-[#9e1b1b] font-semibold"></p>
+        <p class="text-xs uppercase tracking-[0.25em] text-[#9e1b1b] font-semibold">S. IV – XVIII</p>
         <h1 class="text-2xl font-bold text-[#1e140e]">Antiguo Modo</h1>
-        <p class="text-xs text-[#5c4332]"></p>
+        <p class="text-sm text-[#5c4332]">Acceso restringido a integrantes admitidos por Dirección</p>
       </div>
 
       <div id="auth-aviso-preview" class="hidden bg-amber-50 border border-amber-400/70 text-amber-950 text-xs rounded-lg p-3">
-        Modo vista previa activo: configurá <code>SUPABASE_URL</code> y <code>SUPABASE_ANON_KEY</code> para conectar con tu base real.
+        Modo vista previa activo: configurá la dirección y clave de Supabase para conectar con la base real.
       </div>
 
       <div class="grid grid-cols-2 gap-2 bg-[#f5efe6] p-1 rounded-xl border border-[#c59b48]/50">
         <button type="button" id="tab-auth-login" onclick="cambiarModoAuth('login')"
-                class="py-2 rounded-lg text-xs font-bold bg-[#1e140e] text-[#f3d999]">Iniciar sesión</button>
+                class="py-2.5 rounded-lg text-sm font-bold bg-[#1e140e] text-[#f3d999]">Iniciar sesión</button>
         <button type="button" id="tab-auth-registro" onclick="cambiarModoAuth('registro')"
-                class="py-2 rounded-lg text-xs font-bold text-[#5c4332]">Solicitar ingreso</button>
+                class="py-2.5 rounded-lg text-sm font-bold text-[#5c4332]">Solicitar ingreso</button>
       </div>
 
-      <!-- Formulario Login -->
-      <form id="form-login" onsubmit="iniciarSesion(event)" class="space-y-3">
+      <form id="form-login" onsubmit="iniciarSesion(event)" class="space-y-3.5">
         <div>
-          <label for="login-email" class="block text-xs font-semibold text-[#5c4332] mb-1">Correo electrónico</label>
+          <label for="login-email" class="block text-sm font-semibold text-[#5c4332] mb-1">Correo electrónico</label>
           <input type="email" id="login-email" required autocomplete="email"
                  placeholder="integrante@antiguomodo.com"
-                 class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm text-[#1e140e]" />
+                 class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm text-[#1e140e]" />
         </div>
         <div>
-          <label for="login-password" class="block text-xs font-semibold text-[#5c4332] mb-1">Contraseña</label>
+          <label for="login-password" class="block text-sm font-semibold text-[#5c4332] mb-1">Contraseña</label>
           <input type="password" id="login-password" required autocomplete="current-password"
                  placeholder="••••••••"
-                 class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm text-[#1e140e]" />
+                 class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm text-[#1e140e]" />
         </div>
-        <div class="flex items-center justify-between gap-2 pt-0.5">
-          <label class="inline-flex items-center gap-2 text-xs text-[#5c4332] cursor-pointer select-none">
-            <input type="checkbox" id="recordar-email" class="rounded border-[#c59b48] text-[#1e140e]" />
-            <span>Recordar correo (no guarda contraseña)</span>
-          </label>
-        </div>
-        <button type="submit" id="btn-login"
-                class="w-full bg-[#1e140e] hover:bg-[#3a281c] text-[#f3d999] border border-[#c59b48] font-semibold py-2.5 rounded-lg text-sm transition">
+        <label class="inline-flex items-center gap-2 text-sm text-[#5c4332] cursor-pointer select-none">
+          <input type="checkbox" id="recordar-email" class="w-4 h-4 rounded border-[#c59b48]" />
+          <span>Recordar correo (no guarda contraseña)</span>
+        </label>
+        <button type="submit"
+                class="w-full bg-[#1e140e] hover:bg-[#3a281c] text-[#f3d999] border border-[#c59b48] font-bold py-3 rounded-lg text-sm transition">
           Entrar al portal
         </button>
       </form>
 
-      <!-- Formulario Registro -->
-      <form id="form-registro" onsubmit="registrarUsuario(event)" class="hidden space-y-3">
+      <form id="form-registro" onsubmit="registrarUsuario(event)" class="hidden space-y-3.5">
         <div>
-          <label for="reg-nombre" class="block text-xs font-semibold text-[#5c4332] mb-1">Nombre y apellido *</label>
+          <label for="reg-nombre" class="block text-sm font-semibold text-[#5c4332] mb-1">Nombre y apellido</label>
           <input type="text" id="reg-nombre" required placeholder="Ej. Clara Morales"
-                 class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+                 class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
         </div>
         <div>
-          <label for="reg-email" class="block text-xs font-semibold text-[#5c4332] mb-1">Correo electrónico *</label>
+          <label for="reg-email" class="block text-sm font-semibold text-[#5c4332] mb-1">Correo electrónico</label>
           <input type="email" id="reg-email" required autocomplete="email"
-                 class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+                 class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
         </div>
         <div>
-          <label for="reg-password" class="block text-xs font-semibold text-[#5c4332] mb-1">Contraseña *</label>
+          <label for="reg-password" class="block text-sm font-semibold text-[#5c4332] mb-1">Contraseña</label>
           <input type="password" id="reg-password" required minlength="6" autocomplete="new-password"
-                 class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+                 class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
         </div>
         <div>
-          <label for="reg-instrumentos" class="block text-xs font-semibold text-[#5c4332] mb-1">Instrumentos / registro vocal (opcional)</label>
+          <label for="reg-instrumentos" class="block text-sm font-semibold text-[#5c4332] mb-1">Instrumento o registro vocal</label>
           <input type="text" id="reg-instrumentos" placeholder="Ej. Viola da gamba, Contralto"
-                 class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+                 class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
         </div>
         <button type="submit"
-                class="w-full bg-[#9e1b1b] hover:bg-[#7e1515] text-white font-semibold py-2.5 rounded-lg text-sm transition">
+                class="w-full bg-[#9e1b1b] hover:bg-[#7e1515] text-white font-bold py-3 rounded-lg text-sm transition">
           Enviar solicitud
         </button>
       </form>
 
-      <p id="auth-mensaje" class="text-xs text-center text-[#5c4332] min-h-[1rem]"></p>
+      <p id="auth-mensaje" class="text-sm text-center text-[#9e1b1b] font-medium min-h-[1.25rem]"></p>
 
       <div class="pt-2 border-t border-[#e8decb] text-center">
         <button type="button" onclick="entrarModoVistaPrevia()"
-                class="text-xs text-[#5c4332] hover:text-[#1e140e] underline">
+                class="text-sm text-[#5c4332] hover:text-[#1e140e] underline">
           Explorar en modo vista previa (sin conexión)
         </button>
       </div>
     </div>
   </section>
 
-  <!-- ===================================================================== -->
-  <!-- PORTAL INTERNO                                                        -->
-  <!-- ===================================================================== -->
-  <div id="app-portal" class="hidden flex-1 flex flex-col">
+  <!-- PORTAL INTERNO -->
+  <div id="app-portal" class="hidden flex-1 flex flex-col pb-20">
     <header class="bg-[#1e140e] text-[#f5efe6] border-b-2 border-[#c59b48] sticky top-0 z-30 shadow-md">
       <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3 min-w-0">
+          <div id="logo-fallback" class="w-10 h-10 rounded-full bg-[#3a281c] border border-[#c59b48] flex items-center justify-center text-[#f3d999] font-bold text-sm shrink-0">AM</div>
           <img id="logo-dinamico" src="logo-renacimiento.png" alt="Antiguo Modo"
-               onerror="this.classList.add('hidden')"
-               class="w-9 h-9 rounded-full object-cover border border-[#c59b48] logo-invertido shrink-0" />
+               onload="this.classList.remove('hidden'); document.getElementById('logo-fallback').classList.add('hidden');"
+               onerror="this.classList.add('hidden');"
+               class="hidden w-10 h-10 rounded-full object-cover border border-[#c59b48] logo-invertido shrink-0" />
           <div class="min-w-0">
             <h1 class="text-base sm:text-lg font-bold text-[#f3d999] leading-tight truncate">Antiguo Modo</h1>
-            <p id="info-usuario-sesion" class="text-[11px] text-[#d6c7b2] truncate">Integrante</p>
+            <p id="info-usuario-sesion" class="text-xs text-[#d6c7b2] truncate">Integrante</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="cerrarSesion()"
-                  class="text-xs bg-[#3a281c] hover:bg-[#9e1b1b] text-[#f5efe6] border border-[#c59b48]/60 px-3 py-1.5 rounded-lg font-medium transition whitespace-nowrap">
-            Cerrar sesión
-          </button>
-        </div>
+        <button type="button" onclick="cerrarSesion()"
+                class="text-sm bg-[#3a281c] hover:bg-[#9e1b1b] text-[#f5efe6] border border-[#c59b48]/60 px-3.5 py-2 rounded-lg font-medium transition whitespace-nowrap">
+          Cerrar sesión
+        </button>
       </div>
 
       <nav class="bg-[#2a1d15] border-t border-[#c59b48]/30">
         <div class="max-w-6xl mx-auto px-4 flex items-center gap-1 overflow-x-auto">
-          <button type="button" data-tab="archivo" onclick="cambiarTab('archivo')"
-                  class="tab-btn px-4 py-2.5 text-xs font-bold text-[#f3d999] border-b-2 border-[#c59b48] whitespace-nowrap">
-            Archivo
-          </button>
-          <button type="button" data-tab="ensayos" onclick="cambiarTab('ensayos')"
-                  class="tab-btn px-4 py-2.5 text-xs font-bold text-[#d6c7b2] border-b-2 border-transparent whitespace-nowrap">
-            Ensayos
-          </button>
-          <button type="button" data-tab="encuestas" onclick="cambiarTab('encuestas')"
-                  class="tab-btn px-4 py-2.5 text-xs font-bold text-[#d6c7b2] border-b-2 border-transparent whitespace-nowrap">
-            Encuestas
-          </button>
-          <button type="button" data-tab="directorio" onclick="cambiarTab('directorio')"
-                  class="tab-btn px-4 py-2.5 text-xs font-bold text-[#d6c7b2] border-b-2 border-transparent whitespace-nowrap">
-            Directorio
-          </button>
-          <button type="button" data-tab="perfil" onclick="cambiarTab('perfil')"
-                  class="tab-btn px-4 py-2.5 text-xs font-bold text-[#d6c7b2] border-b-2 border-transparent whitespace-nowrap">
-            Mi Perfil
-          </button>
-          <button type="button" id="tab-admision" data-tab="admision" onclick="cambiarTab('admision')"
-                  class="hidden tab-btn px-4 py-2.5 text-xs font-bold text-[#d6c7b2] border-b-2 border-transparent whitespace-nowrap">
-            Admisión
-          </button>
+          <button type="button" data-tab="perfil" onclick="cambiarTab('perfil')" class="tab-btn px-4 py-3 text-sm font-bold text-[#f3d999] border-b-2 border-[#c59b48] whitespace-nowrap">Mi Perfil</button>
+          <button type="button" data-tab="calendario" onclick="cambiarTab('calendario')" class="tab-btn px-4 py-3 text-sm font-bold text-[#d6c7b2] border-b-2 border-transparent whitespace-nowrap">Calendario</button>
+          <button type="button" data-tab="biblioteca" onclick="cambiarTab('biblioteca')" class="tab-btn px-4 py-3 text-sm font-bold text-[#d6c7b2] border-b-2 border-transparent whitespace-nowrap">Biblioteca</button>
+          <button type="button" data-tab="ensayos" onclick="cambiarTab('ensayos')" class="tab-btn px-4 py-3 text-sm font-bold text-[#d6c7b2] border-b-2 border-transparent whitespace-nowrap">Ensayos</button>
+          <button type="button" data-tab="conciertos" onclick="cambiarTab('conciertos')" class="tab-btn px-4 py-3 text-sm font-bold text-[#d6c7b2] border-b-2 border-transparent whitespace-nowrap">Conciertos</button>
+          <button type="button" data-tab="encuestas" onclick="cambiarTab('encuestas')" class="tab-btn px-4 py-3 text-sm font-bold text-[#d6c7b2] border-b-2 border-transparent whitespace-nowrap">Encuestas</button>
+          <button type="button" data-tab="integrantes" onclick="cambiarTab('integrantes')" class="tab-btn px-4 py-3 text-sm font-bold text-[#d6c7b2] border-b-2 border-transparent whitespace-nowrap">Integrantes</button>
+          <button type="button" id="tab-admision" data-tab="admision" onclick="cambiarTab('admision')" class="hidden tab-btn px-4 py-3 text-sm font-bold text-[#d6c7b2] border-b-2 border-transparent whitespace-nowrap">Admisión</button>
         </div>
       </nav>
     </header>
 
     <main id="contenedor-principal" class="flex-1 max-w-6xl w-full mx-auto px-4 py-6 space-y-6">
-      <!-- VISTA ARCHIVO -->
-      <section id="vista-archivo" class="space-y-4">
-        <div class="marco-manuscrito rounded-2xl p-4 sm:p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div id="breadcrumb-carpetas" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-[#5c4332]"></div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" onclick="abrirModalCarpeta(this)"
-                      class="bg-[#f5efe6] hover:bg-[#e8decb] text-[#1e140e] border border-[#c59b48] text-xs font-semibold px-3 py-2 rounded-lg">
-                + Nueva carpeta
-              </button>
-              <button type="button" onclick="abrirModalArchivo(this)"
-                      class="bg-[#1e140e] hover:bg-[#3a281c] text-[#f3d999] border border-[#c59b48] text-xs font-semibold px-3 py-2 rounded-lg">
-                ↑ Subir obra
-              </button>
-            </div>
-          </div>
 
-          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 pt-2 border-t border-[#e8decb]">
-            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 flex-1">
-              <div class="relative flex-1 sm:max-w-sm">
-                <input type="search" id="filtro-archivos"
-                       oninput="sincronizarBotonLimpiarFiltro(); renderizarCarpeta();"
-                       placeholder="Buscar por título, compositor, año (ej. 1607) o archivo..."
-                       class="w-full rounded-lg border border-[#c59b48]/70 bg-white pl-3 pr-9 py-2 text-sm text-[#1e140e] placeholder:text-[#8c735b]" />
-                <button type="button" id="btn-limpiar-filtro-archivos"
-                        onclick="limpiarFiltroArchivos()"
-                        aria-label="Limpiar búsqueda"
-                        title="Limpiar búsqueda"
-                        class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-[#5c4332] hover:text-[#9e1b1b] px-1.5 py-0.5 rounded text-sm leading-none">
-                  ✕
-                </button>
-              </div>
-
-              <select id="filtro-rango-archivos" onchange="renderizarCarpeta()"
-                      aria-label="Filtrar por período o rango de años"
-                      class="rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm text-[#1e140e]">
-                <option value="todos">Todos los períodos / años</option>
-                <option value="medieval">Medieval (hasta 1400)</option>
-                <option value="renacimiento">Renacimiento (1401–1600)</option>
-                <option value="barroco">Barroco (1601–1750)</option>
-                <option value="s16">Siglo XVI (1501–1600)</option>
-                <option value="s17">Siglo XVII (1601–1700)</option>
-                <option value="s18">Siglo XVIII (1701–1800)</option>
-                <option value="sin-anio">Sin año registrado</option>
-              </select>
-
-              <select id="orden-archivos" onchange="renderizarCarpeta()"
-                      aria-label="Ordenar archivos"
-                      class="rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm text-[#1e140e]">
-                <option value="titulo-asc">Título (A–Z)</option>
-                <option value="titulo-desc">Título (Z–A)</option>
-                <option value="compositor-asc">Compositor (A–Z)</option>
-                <option value="anio-asc">Año (más antiguo primero)</option>
-                <option value="anio-desc">Año (más reciente primero)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-[#5c4332]">
-            <span id="contador-archivos" aria-live="polite" class="font-medium">Mostrando 0 de 0 obras</span>
-          </div>
-
-          <div id="barra-filtros-activos"
-               class="hidden flex-wrap items-center justify-between gap-2 bg-[#fdfaf4] border border-[#c59b48]/60 rounded-lg px-3 py-2">
-            <div id="chips-filtros-activos" class="flex flex-wrap items-center gap-1.5" aria-label="Filtros aplicados"></div>
-            <button type="button" onclick="restablecerFiltrosArchivos()"
-                    class="text-xs font-semibold text-[#9e1b1b] hover:text-[#1e140e] underline underline-offset-2 whitespace-nowrap shrink-0">
-              ↺ Limpiar todo
-            </button>
-          </div>
-
-          <div id="grid-carpetas" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-          <div id="lista-archivos" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </div>
-      </section>
-
-      <!-- VISTA ENSAYOS -->
-      <section id="vista-ensayos" class="hidden space-y-4">
-        <div class="marco-manuscrito rounded-2xl p-5 space-y-3">
-          <h2 class="text-lg font-bold text-[#1e140e]">Próximos ensayos y convocatorias</h2>
-          <div id="lista-ensayos" class="space-y-3"></div>
-        </div>
-      </section>
-
-      <!-- VISTA ENCUESTAS -->
-      <section id="vista-encuestas" class="hidden space-y-4">
-        <div class="marco-manuscrito rounded-2xl p-5 space-y-3">
-          <h2 class="text-lg font-bold text-[#1e140e]">Encuestas internas</h2>
-          <div id="lista-encuestas" class="space-y-3"></div>
-        </div>
-      </section>
-
-      <!-- VISTA DIRECTORIO -->
-      <section id="vista-directorio" class="hidden space-y-4">
-        <div class="marco-manuscrito rounded-2xl p-5 space-y-4">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div>
-              <h2 class="text-lg font-bold text-[#1e140e]">Directorio de integrantes</h2>
-              <p class="text-xs text-[#5c4332]">Datos artísticos públicos para el ensamble (sin información privada)</p>
-            </div>
-            <input type="search" id="filtro-directorio" oninput="renderizarDirectorio()"
-                   placeholder="Buscar por nombre, rol o instrumento..."
-                   class="w-full sm:w-72 rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
-          </div>
-          <div id="grid-directorio" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-        </div>
-      </section>
-
-      <!-- VISTA MI PERFIL -->
-      <section id="vista-perfil" class="hidden space-y-4">
-        <div class="marco-manuscrito rounded-2xl p-5 sm:p-6 max-w-2xl space-y-4">
+      <!-- 1. MI PERFIL -->
+      <section id="vista-perfil" class="space-y-4">
+        <div class="marco-manuscrito rounded-2xl p-5 sm:p-6 max-w-3xl space-y-5">
           <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-lg font-bold text-[#1e140e]">Mi Perfil</h2>
+            <div>
+              <h2 class="text-xl font-bold text-[#1e140e]">Mi Perfil</h2>
+              <p class="text-sm text-[#5c4332]">Actualizá tu foto, tus datos privados y tu instrumento o registro vocal.</p>
+            </div>
             <div class="flex items-center gap-2">
-              <span id="perfil-badge-rol" class="text-[11px] font-bold px-2.5 py-0.5 rounded bg-[#1e140e] text-[#c59b48]">Rol: integrante</span>
-              <span id="perfil-badge-estado" class="text-[11px] font-semibold px-2.5 py-0.5 rounded bg-[#f5efe6] text-[#5c4332] border border-[#c59b48]/60">Estado: Admitido</span>
+              <span id="perfil-badge-rol" class="text-xs font-bold px-3 py-1 rounded bg-[#1e140e] text-[#c59b48]">Rol: integrante</span>
+              <span id="perfil-badge-estado" class="text-xs font-semibold px-3 py-1 rounded bg-[#f5efe6] text-[#5c4332] border border-[#c59b48]/60">Estado: Admitido</span>
             </div>
           </div>
 
           <form id="form-mi-perfil" onsubmit="guardarMiPerfil(event)" class="space-y-4">
             <div class="flex flex-wrap items-center gap-4 pb-4 border-b border-[#e8decb]">
-              <img id="perfil-avatar-preview" src="" alt="Vista previa avatar"
+              <img id="perfil-avatar-preview" src="" alt="Vista previa del avatar"
                    class="hidden w-16 h-16 rounded-full object-cover border-2 border-[#c59b48] bg-[#f5efe6] shrink-0" />
               <div id="perfil-avatar-iniciales"
                    class="w-16 h-16 rounded-full bg-[#1e140e] text-[#c59b48] border-2 border-[#c59b48] flex items-center justify-center font-bold text-lg shrink-0">AM</div>
 
-              <div class="flex-1 min-w-[200px] space-y-1.5">
-                <label class="block text-xs font-semibold text-[#5c4332]">Foto de perfil / Avatar (opcional)</label>
+              <div class="flex-1 min-w-[220px] space-y-1.5">
+                <label class="block text-sm font-semibold text-[#5c4332]">Foto de perfil / Avatar</label>
                 <input type="file" id="perfil-avatar-input" accept="image/png,image/jpeg,image/webp"
-                       onchange="previsualizarAvatar(event)"
-                       class="block w-full text-xs text-[#5c4332] file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border file:border-[#c59b48] file:text-xs file:font-semibold file:bg-[#f5efe6] file:text-[#1e140e] hover:file:bg-[#e8decb]" />
-                <div class="flex items-center gap-3">
-                  <span class="text-[11px] text-[#5c4332]">JPG, PNG o WEBP (máx. 2 MB).</span>
+                       onchange="previsualizarAvatar(event)" class="hidden" />
+                <div class="flex flex-wrap items-center gap-2">
+                  <button type="button" onclick="document.getElementById('perfil-avatar-input').click()"
+                          class="bg-[#f5efe6] hover:bg-[#e8decb] text-[#1e140e] border border-[#c59b48] text-xs font-bold px-3.5 py-2 rounded-lg">
+                    Elegir imagen
+                  </button>
+                  <span id="perfil-avatar-nombre" class="text-xs text-[#5c4332]">Sin archivo seleccionado</span>
                   <button type="button" id="btn-quitar-avatar" onclick="quitarAvatarPerfil()"
-                          class="hidden text-[11px] text-[#9e1b1b] hover:underline font-medium">Quitar foto</button>
+                          class="hidden text-xs text-[#9e1b1b] hover:underline font-semibold">Quitar foto</button>
                 </div>
+                <p class="text-xs text-[#5c4332]">Formatos admitidos: JPG, PNG o WEBP (máximo 2 MB).</p>
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label for="perfil-nombre" class="block text-xs font-semibold text-[#5c4332] mb-1">Nombre y apellido *</label>
-                <input type="text" id="perfil-nombre" required
-                       class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+                <label for="perfil-nombre" class="block text-sm font-semibold text-[#5c4332] mb-1">Nombre y apellido</label>
+                <input type="text" id="perfil-nombre" required class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
               </div>
               <div>
-                <label for="perfil-email" class="block text-xs font-semibold text-[#5c4332] mb-1">Correo electrónico</label>
-                <input type="email" id="perfil-email"
-                       class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+                <label for="perfil-email" class="block text-sm font-semibold text-[#5c4332] mb-1">Correo electrónico</label>
+                <input type="email" id="perfil-email" class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
               </div>
               <div>
-                <label for="perfil-telefono" class="block text-xs font-semibold text-[#5c4332] mb-1">Teléfono (privado)</label>
-                <input type="text" id="perfil-telefono"
-                       class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+                <label for="perfil-telefono" class="block text-sm font-semibold text-[#5c4332] mb-1">Teléfono (privado)</label>
+                <input type="text" id="perfil-telefono" class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
               </div>
               <div>
-                <label for="perfil-domicilio" class="block text-xs font-semibold text-[#5c4332] mb-1">Domicilio (privado)</label>
-                <input type="text" id="perfil-domicilio"
-                       class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+                <label for="perfil-domicilio" class="block text-sm font-semibold text-[#5c4332] mb-1">Domicilio (privado)</label>
+                <input type="text" id="perfil-domicilio" class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
               </div>
-              <div class="sm:col-span-2">
-                <label for="perfil-instrumentos" class="block text-xs font-semibold text-[#5c4332] mb-1">Instrumentos / registro vocal</label>
-                <input type="text" id="perfil-instrumentos"
-                       class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+
+              <div class="sm:col-span-2 space-y-2">
+                <label for="perfil-instrumento-select" class="block text-sm font-semibold text-[#5c4332]">Instrumento o registro vocal principal</label>
+                <div class="flex flex-col sm:flex-row gap-2">
+                  <select id="perfil-instrumento-select" onchange="sincronizarInstrumentoSeleccionado()"
+                          class="flex-1 rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm"></select>
+                  <button type="button" onclick="alternarNuevoInstrumento()"
+                          class="bg-[#f5efe6] hover:bg-[#e8decb] text-[#1e140e] border border-[#c59b48] text-sm font-semibold px-4 py-2.5 rounded-lg whitespace-nowrap">
+                    + Agregar otro
+                  </button>
+                </div>
+                <div id="bloque-nuevo-instrumento" class="hidden flex flex-col sm:flex-row gap-2 pt-1">
+                  <input type="text" id="nuevo-instrumento-texto" placeholder="Ej. Viola de amor, Cornetto muto..."
+                         class="flex-1 rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2 text-sm" />
+                  <button type="button" onclick="agregarInstrumentoPersonalizado()"
+                          class="bg-[#9e1b1b] text-white text-sm font-semibold px-4 py-2 rounded-lg">Guardar en lista</button>
+                </div>
+                <input type="text" id="perfil-instrumentos" placeholder="Podés sumar más de uno separado por coma"
+                       class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2 text-sm" />
               </div>
             </div>
 
             <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
-              <p id="perfil-mensaje" class="text-xs font-medium text-[#5c4332]"></p>
-              <button type="submit" id="btn-guardar-perfil"
-                      class="bg-[#1e140e] hover:bg-[#3a281c] text-[#f3d999] border border-[#c59b48] text-xs font-bold px-5 py-2.5 rounded-lg">
+              <p id="perfil-mensaje" class="text-sm font-medium text-[#5c4332]"></p>
+              <button type="submit"
+                      class="bg-[#1e140e] hover:bg-[#3a281c] text-[#f3d999] border border-[#c59b48] text-sm font-bold px-6 py-3 rounded-lg">
                 Guardar cambios
               </button>
             </div>
@@ -349,283 +234,390 @@
         </div>
       </section>
 
-      <!-- VISTA ADMISIÓN -->
+      <!-- 2. CALENDARIO Y DISPONIBILIDAD ANUAL -->
+      <section id="vista-calendario" class="hidden space-y-5">
+        <div class="marco-manuscrito rounded-2xl p-5 sm:p-6 space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-[#1e140e]">Calendario y disponibilidad del año</h2>
+              <p class="text-sm text-[#5c4332]">Marcá cada día con tu disponibilidad para facilitar la programación de ensayos, conciertos, cursos o viajes.</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="calendario-anio" class="text-sm font-semibold text-[#5c4332]">Año:</label>
+              <select id="calendario-anio" onchange="renderizarCalendarioAnual()"
+                      class="rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm font-bold"></select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm bg-[#f5efe6] border border-[#c59b48]/50 rounded-xl p-3">
+            <span class="inline-flex items-center gap-1.5 font-semibold text-emerald-900"><span class="w-3.5 h-3.5 rounded-full bg-emerald-600 inline-block"></span> Disponible</span>
+            <span class="inline-flex items-center gap-1.5 font-semibold text-amber-900"><span class="w-3.5 h-3.5 rounded-full bg-amber-400 inline-block"></span> Reservado</span>
+            <span class="inline-flex items-center gap-1.5 font-semibold text-red-900"><span class="w-3.5 h-3.5 rounded-full bg-red-600 inline-block"></span> No disponible</span>
+            <span class="text-[#5c4332] ml-auto">Tocá cualquier día para cambiar tu estado o ver el plantel.</span>
+          </div>
+
+          <div class="bg-[#f5efe6] border border-[#c59b48]/70 rounded-xl p-4 space-y-2">
+            <h3 class="text-sm font-bold text-[#1e140e]">Guía rápida en 3 pasos</h3>
+            <ol class="list-decimal list-inside text-sm text-[#5c4332] space-y-1">
+              <li><strong>Elegí el día:</strong> tocá cualquier número del calendario anual (por ejemplo, el día de un ensayo o concierto).</li>
+              <li><strong>Marcá tu estado:</strong> presioná <strong>Disponible</strong> (verde), <strong>Reservado</strong> (amarillo) o <strong>No disponible</strong> (rojo). Podés cambiarlo cuando quieras.</li>
+              <li><strong>Revisá el plantel:</strong> mirá abajo el resumen por instrumento o voz para ver qué formación está libre esa fecha.</li>
+            </ol>
+          </div>
+
+          <div id="panel-dia-seleccionado" class="bg-white border border-[#c59b48]/70 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div id="dia-activo-titulo" class="font-bold text-base text-[#1e140e]">Seleccioná un día del año</div>
+                <div id="dia-activo-resumen" class="text-sm text-[#5c4332]">Sin selección</div>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="establecerDisponibilidadDia('disponible')"
+                        class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2 rounded-lg">
+                  Disponible
+                </button>
+                <button type="button" onclick="establecerDisponibilidadDia('reservado')"
+                        class="bg-amber-400 hover:bg-amber-500 text-[#1e140e] text-sm font-bold px-4 py-2 rounded-lg">
+                  Reservado
+                </button>
+                <button type="button" onclick="establecerDisponibilidadDia('no_disponible')"
+                        class="bg-red-600 hover:bg-red-700 text-white text-sm font-bold px-4 py-2 rounded-lg">
+                  No disponible
+                </button>
+              </div>
+            </div>
+            <div id="dia-activo-eventos" class="text-sm text-[#5c4332]"></div>
+            <div id="dia-activo-plantilla" class="pt-2 border-t border-[#e8decb] space-y-2">
+              <div class="text-xs font-bold uppercase tracking-wider text-[#5c4332]">Resumen por instrumento o voz</div>
+              <div id="dia-activo-plantilla-chips" class="flex flex-wrap gap-2 text-xs text-[#5c4332]">
+                Tocá un día para ver quiénes están disponibles, reservados o no disponibles.
+              </div>
+            </div>
+          </div>
+
+          <div id="grilla-calendario-anual" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+
+          <div class="pt-4 border-t border-[#e8decb] space-y-3">
+            <h3 class="text-lg font-bold text-[#1e140e]">Agregar evento al calendario (ensayo, concierto, curso, viaje)</h3>
+            <form onsubmit="crearEventoCalendario(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <select id="cal-tipo" class="rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2.5 text-sm">
+                <option value="ensayo">Ensayo</option>
+                <option value="concierto">Concierto</option>
+                <option value="curso">Curso / Taller</option>
+                <option value="viaje">Viaje / Gira</option>
+              </select>
+              <input type="text" id="cal-titulo" required placeholder="Título del evento"
+                     class="rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2.5 text-sm" />
+              <input type="datetime-local" id="cal-fecha" required
+                     class="rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2.5 text-sm" />
+              <input type="text" id="cal-lugar" placeholder="Lugar o sede"
+                     class="rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2.5 text-sm" />
+              <button type="submit" class="bg-[#1e140e] hover:bg-[#3a281c] text-[#f3d999] border border-[#c59b48] text-sm font-bold px-4 py-2.5 rounded-lg">
+                + Agregar evento
+              </button>
+            </form>
+            <div id="lista-eventos-calendario" class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. BIBLIOTECA -->
+      <section id="vista-biblioteca" class="hidden space-y-4">
+        <div class="marco-manuscrito rounded-2xl p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-[#1e140e]">Biblioteca del ensamble</h2>
+              <p class="text-sm text-[#5c4332]">Organizá tus propias carpetas, subcarpetas, partituras y audios.</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="abrirModalCarpeta()" class="bg-[#f5efe6] border border-[#c59b48] text-sm font-semibold px-3.5 py-2 rounded-lg">+ Nueva carpeta</button>
+              <button type="button" onclick="abrirModalArchivo()" class="bg-[#1e140e] text-[#f3d999] border border-[#c59b48] text-sm font-semibold px-3.5 py-2 rounded-lg">Subir obra</button>
+            </div>
+          </div>
+
+          <div id="migas-biblioteca" class="flex flex-wrap items-center gap-1.5 text-sm text-[#5c4332] bg-[#f5efe6] px-3 py-2 rounded-lg border border-[#c59b48]/40"></div>
+
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="search" id="filtro-biblioteca" oninput="renderizarBiblioteca()"
+                   placeholder="Buscar por título, compositor o año..."
+                   class="flex-1 rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
+            <select id="orden-biblioteca" onchange="renderizarBiblioteca()"
+                    class="rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm">
+              <option value="titulo">Título (A–Z)</option>
+              <option value="compositor">Compositor (A–Z)</option>
+              <option value="anio">Año (más antiguo)</option>
+            </select>
+          </div>
+
+          <div id="grid-subcarpetas-biblioteca" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+          <div id="lista-biblioteca" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- 4. ENSAYOS -->
+      <section id="vista-ensayos" class="hidden space-y-4">
+        <div class="marco-manuscrito rounded-2xl p-5 space-y-4">
+          <h2 class="text-xl font-bold text-[#1e140e]">Ensayos</h2>
+          <form onsubmit="crearActividadEspecifica(event, 'ensayo')" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-[#f5efe6] p-4 rounded-xl border border-[#c59b48]/50">
+            <input type="text" id="ensayo-titulo" required placeholder="Título del ensayo" class="rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+            <input type="datetime-local" id="ensayo-fecha" required class="rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+            <input type="text" id="ensayo-lugar" placeholder="Lugar o salón" class="rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+            <input type="text" id="ensayo-material" placeholder="Material a trabajar" class="rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+            <button type="submit" class="sm:col-span-2 lg:col-span-4 bg-[#1e140e] text-[#f3d999] border border-[#c59b48] text-sm font-bold py-2.5 rounded-lg">
+              + Cargar nuevo ensayo
+            </button>
+          </form>
+          <div id="lista-ensayos" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- 5. CONCIERTOS -->
+      <section id="vista-conciertos" class="hidden space-y-4">
+        <div class="marco-manuscrito rounded-2xl p-5 space-y-4">
+          <h2 class="text-xl font-bold text-[#1e140e]">Conciertos y temporadas</h2>
+          <form onsubmit="crearActividadEspecifica(event, 'concierto')" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 bg-[#f5efe6] p-4 rounded-xl border border-[#c59b48]/50">
+            <input type="text" id="concierto-titulo" required placeholder="Nombre del concierto" class="rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+            <input type="datetime-local" id="concierto-fecha" required class="rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+            <input type="text" id="concierto-lugar" placeholder="Sala, iglesia o ciclo" class="rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+            <input type="text" id="concierto-material" placeholder="Programa o repertorio" class="rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+            <button type="submit" class="sm:col-span-2 lg:col-span-4 bg-[#9e1b1b] text-white text-sm font-bold py-2.5 rounded-lg">
+              + Agregar concierto
+            </button>
+          </form>
+          <div id="lista-conciertos" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- 6. ENCUESTAS -->
+      <section id="vista-encuestas" class="hidden space-y-4">
+        <div class="marco-manuscrito rounded-2xl p-5 space-y-4">
+          <h2 class="text-xl font-bold text-[#1e140e]">Encuestas internas</h2>
+          <form onsubmit="crearEncuesta(event)" class="space-y-3 bg-[#f5efe6] p-4 rounded-xl border border-[#c59b48]/50">
+            <input type="text" id="encuesta-pregunta" required placeholder="Pregunta (ej. ¿Qué horario preferís para el ensayo general?)"
+                   class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
+            <input type="text" id="encuesta-opciones" required placeholder="Opciones separadas por coma (ej. Sábado 10h, Domingo 11h)"
+                   class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
+            <button type="submit" class="bg-[#1e140e] text-[#f3d999] border border-[#c59b48] text-sm font-bold px-5 py-2.5 rounded-lg">
+              + Publicar encuesta
+            </button>
+          </form>
+          <div id="lista-encuestas" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- 7. INTEGRANTES -->
+      <section id="vista-integrantes" class="hidden space-y-5">
+        <div class="marco-manuscrito rounded-2xl p-5 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-[#1e140e]">Integrantes y estadísticas de plantilla</h2>
+              <p class="text-sm text-[#5c4332]">Datos artísticos del ensamble y recuento por instrumento o registro vocal.</p>
+            </div>
+            <input type="search" id="filtro-integrantes" oninput="renderizarIntegrantes()"
+                   placeholder="Buscar por nombre o instrumento..."
+                   class="w-full sm:w-72 rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2 text-sm" />
+          </div>
+          <div id="estadisticas-plantilla" class="flex flex-wrap gap-2"></div>
+          <div id="grid-integrantes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
+      <!-- 8. ADMISIÓN -->
       <section id="vista-admision" class="hidden space-y-4">
         <div class="marco-manuscrito rounded-2xl p-5 space-y-3">
-          <h2 class="text-lg font-bold text-[#1e140e]">Admisión y permisos</h2>
+          <h2 class="text-xl font-bold text-[#1e140e]">Admisión y permisos</h2>
           <div id="lista-admision" class="space-y-2"></div>
         </div>
       </section>
     </main>
   </div>
 
-  <!-- ===================================================================== -->
-  <!-- MODALES                                                               -->
-  <!-- ===================================================================== -->
-  <div id="modal-carpeta" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#fdfaf4] border-2 border-[#c59b48] rounded-xl w-full max-w-md p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-[#1e140e]">Nueva carpeta</h3>
-        <button type="button" onclick="cerrarModales()" aria-label="Cerrar" class="text-[#5c4332] hover:text-[#1e140e]">✕</button>
-      </div>
+  <!-- MODALES -->
+  <div id="modal-carpeta" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-[#fdfaf4] border-2 border-[#c59b48] rounded-xl w-full max-w-md p-5 space-y-4">
+      <h3 class="font-bold text-base">Nueva carpeta o subcarpeta</h3>
       <form onsubmit="crearCarpeta(event)" class="space-y-3">
-        <input type="text" id="nombre-nueva-carpeta" required placeholder="Nombre de la carpeta"
-               class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+        <input type="text" id="nombre-nueva-carpeta" required placeholder="Nombre de la carpeta" class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="cerrarModales()" class="px-3 py-2 text-xs rounded-lg border border-[#c59b48]/60">Cancelar</button>
-          <button type="submit" class="px-4 py-2 text-xs font-bold rounded-lg bg-[#1e140e] text-[#f3d999]">Crear</button>
+          <button type="button" onclick="cerrarModales()" class="px-3 py-2 text-sm rounded-lg border border-[#c59b48]">Cancelar</button>
+          <button type="submit" class="px-4 py-2 text-sm font-bold rounded-lg bg-[#1e140e] text-[#f3d999]">Crear</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="modal-archivo" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-[#fdfaf4] border-2 border-[#c59b48] rounded-xl w-full max-w-lg p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-base text-[#1e140e]">Subir obra o archivo</h3>
-        <button type="button" onclick="cerrarModales()" aria-label="Cerrar" class="text-[#5c4332] hover:text-[#1e140e]">✕</button>
-      </div>
+  <div id="modal-archivo" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-[#fdfaf4] border-2 border-[#c59b48] rounded-xl w-full max-w-lg p-5 space-y-4">
+      <h3 class="font-bold text-base">Subir obra a Biblioteca</h3>
       <form onsubmit="subirArchivo(event)" class="space-y-3">
-        <div>
-          <label for="archivo-titulo" class="block text-xs font-semibold text-[#5c4332] mb-1">Título de la obra *</label>
-          <input type="text" id="archivo-titulo" required placeholder="Ej. L'Orfeo — Toccata"
-                 class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+        <input type="text" id="archivo-titulo" required placeholder="Título de la obra" class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input type="text" id="archivo-compositor" placeholder="Compositor" class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
+          <input type="number" id="archivo-anio" min="400" max="2100" placeholder="Año (opcional)" class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div>
-            <label for="archivo-compositor" class="block text-xs font-semibold text-[#5c4332] mb-1">Compositor</label>
-            <input type="text" id="archivo-compositor" placeholder="Ej. Claudio Monteverdi"
-                   class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label for="archivo-anio" class="block text-xs font-semibold text-[#5c4332] mb-1">Año (opcional)</label>
-            <input type="number" id="archivo-anio" min="400" max="2100" step="1" placeholder="Ej. 1607"
-                   class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm" />
-          </div>
-          <div>
-            <label for="archivo-periodo" class="block text-xs font-semibold text-[#5c4332] mb-1">Período</label>
-            <select id="archivo-periodo" class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3 py-2 text-sm">
-              <option value="Medieval">Medieval</option>
-              <option value="Renacentista" selected>Renacentista</option>
-              <option value="Barroco">Barroco</option>
-              <option value="Clásico / Otro">Clásico / Otro</option>
-            </select>
-          </div>
+        <input type="file" id="archivo-input" required class="hidden" onchange="actualizarNombreArchivoSubida(event)" />
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="document.getElementById('archivo-input').click()" class="bg-[#f5efe6] border border-[#c59b48] text-xs font-bold px-3.5 py-2 rounded-lg">Seleccionar archivo</button>
+          <span id="archivo-nombre-elegido" class="text-xs text-[#5c4332]">Sin archivo seleccionado</span>
         </div>
-        <div>
-          <label for="archivo-input" class="block text-xs font-semibold text-[#5c4332] mb-1">Archivo (PDF, MP3, MID, JPG, MP4) *</label>
-          <input type="file" id="archivo-input" required class="block w-full text-xs text-[#5c4332]" />
-        </div>
-        <p id="archivo-mensaje" class="text-xs text-[#9e1b1b] min-h-[1rem]"></p>
+        <p id="archivo-mensaje" class="text-sm text-[#9e1b1b]"></p>
         <div class="flex justify-end gap-2">
-          <button type="button" onclick="cerrarModales()" class="px-3 py-2 text-xs rounded-lg border border-[#c59b48]/60">Cancelar</button>
-          <button type="submit" class="px-4 py-2 text-xs font-bold rounded-lg bg-[#1e140e] text-[#f3d999]">Guardar</button>
+          <button type="button" onclick="cerrarModales()" class="px-3 py-2 text-sm rounded-lg border border-[#c59b48]">Cancelar</button>
+          <button type="submit" class="px-4 py-2 text-sm font-bold rounded-lg bg-[#1e140e] text-[#f3d999]">Guardar</button>
         </div>
       </form>
     </div>
   </div>
 
-  <div id="modal-visor" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
-    <div class="bg-[#fdfaf4] border-t-2 sm:border-2 border-[#c59b48] rounded-t-2xl sm:rounded-xl w-full max-w-5xl h-[92vh] sm:h-[85vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="bg-[#1e140e] text-[#f5efe6] px-3 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#c59b48]/60">
-        <div class="min-w-0 flex-1">
-          <h3 id="visor-titulo" class="font-bold text-sm sm:text-base text-[#f3d999] truncate">Visor</h3>
-          <p id="visor-meta" class="text-[11px] text-[#d6c7b2] truncate"></p>
+  <div id="modal-visor" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3">
+    <div class="bg-[#fdfaf4] border-2 border-[#c59b48] rounded-xl w-full max-w-4xl h-[82vh] flex flex-col overflow-hidden">
+      <div class="bg-[#1e140e] text-[#f5efe6] px-4 py-3 flex items-center justify-between gap-2">
+        <div class="min-w-0">
+          <h3 id="visor-titulo" class="font-bold text-sm text-[#f3d999] truncate">Visor</h3>
+          <p id="visor-meta" class="text-xs text-[#d6c7b2] truncate"></p>
         </div>
-        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <a id="visor-abrir-pestana" href="#" target="_blank" rel="noopener noreferrer"
-             class="hidden text-xs bg-[#3a281c] hover:bg-[#4e3626] text-[#f3d999] border border-[#c59b48]/60 px-2.5 sm:px-3 py-1.5 rounded-lg font-medium whitespace-nowrap">
-            ↗ Abrir PDF
-          </a>
-          <a id="visor-descargar" href="#" download
-             class="text-xs bg-[#c59b48] hover:bg-[#b08738] text-[#1e140e] px-2.5 sm:px-3 py-1.5 rounded-lg font-semibold whitespace-nowrap">
-            ⬇ Descargar
-          </a>
-          <button type="button" onclick="cerrarVisor()" aria-label="Cerrar visor"
-                  class="text-[#f5efe6] hover:text-[#f3d999] text-lg leading-none px-2 py-1 rounded-lg hover:bg-white/10">
-            ✕
-          </button>
+        <div class="flex items-center gap-2 shrink-0">
+          <a id="visor-descargar" href="#" download class="text-xs bg-[#c59b48] text-[#1e140e] px-3 py-1.5 rounded-lg font-bold">Descargar</a>
+          <button type="button" onclick="cerrarVisor()" class="text-white px-2 py-1">Cerrar</button>
         </div>
       </div>
-      <div id="visor-contenido" class="flex-1 bg-[#2a1d15] overflow-auto flex items-center justify-center p-2 sm:p-4"></div>
+      <div id="visor-contenido" class="flex-1 bg-[#2a1d15] overflow-auto flex items-center justify-center p-4 text-white text-sm"></div>
     </div>
   </div>
 
-  <!-- REPRODUCTOR INFERIOR PERSISTENTE -->
-  <div id="reproductor-barra" class="hidden fixed bottom-0 inset-x-0 z-40 bg-[#1e140e] text-[#f5efe6] border-t-2 border-[#c59b48] px-3 sm:px-5 py-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))] shadow-2xl">
-    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4">
-      <div class="flex items-center justify-between gap-3 min-w-0">
-        <div class="min-w-0">
-          <div id="rep-titulo" class="text-xs sm:text-sm font-bold text-[#f3d999] truncate">Sin pista activa</div>
-          <div id="rep-meta" class="hidden text-[11px] text-[#e8decb] truncate"></div>
-          <div id="rep-estado" class="text-[11px] text-[#d6c7b2] truncate">Listo</div>
-        </div>
-        <button type="button" onclick="cerrarReproductor()" aria-label="Cerrar reproductor"
-                class="sm:hidden text-[#d6c7b2] hover:text-white text-sm px-2 py-1 rounded hover:bg-white/10 shrink-0">✕</button>
+  <!-- REPRODUCTOR INFERIOR -->
+  <div id="reproductor-barra" class="hidden fixed bottom-0 inset-x-0 z-40 bg-[#1e140e] text-[#f5efe6] border-t-2 border-[#c59b48] px-4 py-3">
+    <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="min-w-0">
+        <div id="rep-titulo" class="text-sm font-bold text-[#f3d999] truncate">Sin pista</div>
+        <div id="rep-estado" class="text-xs text-[#d6c7b2] truncate">Listo</div>
       </div>
-      <div class="flex items-center gap-2 sm:gap-3">
-        <button type="button" id="rep-btn-play" onclick="toggleReproduccion()"
-                class="bg-[#c59b48] hover:bg-[#b08738] text-[#1e140e] text-xs font-bold px-3.5 py-1.5 rounded-lg shrink-0">
-          ▶ Reproducir
-        </button>
-        <input type="range" id="rep-progreso" min="0" max="100" value="0" step="0.1"
-               oninput="buscarPosicionAudio(this.value)"
-               class="flex-1 sm:w-56 md:w-72 accent-[#c59b48] cursor-pointer" />
-        <span id="rep-tiempo" class="text-[11px] font-mono text-[#d6c7b2] w-16 text-right shrink-0">0:00 / 0:00</span>
-        <button type="button" onclick="cerrarReproductor()" aria-label="Cerrar reproductor"
-                class="hidden sm:inline-flex text-[#d6c7b2] hover:text-white text-sm px-2 py-1 rounded hover:bg-white/10 shrink-0">✕</button>
+      <div class="flex items-center gap-2">
+        <button type="button" id="rep-btn-play" onclick="toggleAudio()" class="bg-[#c59b48] text-[#1e140e] text-xs font-bold px-4 py-2 rounded-lg">Pausar</button>
+        <a id="rep-descargar" href="#" download class="bg-[#3a281c] text-[#f3d999] border border-[#c59b48]/60 text-xs font-bold px-3 py-2 rounded-lg">Descargar</a>
+        <button type="button" onclick="cerrarReproductor()" class="text-sm px-2 py-1">Cerrar</button>
       </div>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // CONFIGURACIÓN SUPABASE
-    // =========================================================================
     const SUPABASE_URL = 'https://fxzwhitffbqhotocwnhh.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_eg0LJrOW5WsS5Ilq0IQlGA_xv5DG5yB';
     const BUCKET_ARCHIVOS = 'archivo-ensamble';
     const BUCKET_AVATARES = 'avatares';
-    const CLAVE_ULTIMA_PISTA = 'antiguo_modo_ultima_pista_v1';
-    const MODO_PERSISTENCIA_PISTA = 'session';
     const CLAVE_EMAIL_RECORDADO = 'antiguo_modo_email_recordado_v1';
 
     let supabaseClient = null;
     let sesionActual = null;
     let perfilActual = null;
     let rolActual = 'integrante';
-    let canalArchivos = null;
-    let tabActiva = 'archivo';
-    let carpetaActualId = null;
+    let tabActiva = 'perfil';
 
-    let carpetas = [
-      { id: 'c1', nombre: 'Renacimiento', padreId: null, periodo: 'Renacentista' },
-      { id: 'c2', nombre: 'Barroco', padreId: null, periodo: 'Barroco' }
+    let catalogoInstrumentos = [
+      'Soprano', 'Mezzosoprano', 'Contralto', 'Contratenor', 'Tenor', 'Barítono', 'Bajo',
+      'Viola da gamba', 'Flauta de pico', 'Traverso', 'Violín barroco', 'Violonchelo',
+      'Laúd', 'Tiorba', 'Clave', 'Órgano positivo', 'Cornetto', 'Sacabuche', 'Percusión histórica'
     ];
-    let archivos = [
-      { id: 'a1', carpetaId: 'c1', titulo: 'Ave Maria', compositor: 'Josquin des Prez', anioPublicacion: 1502, periodo: 'Renacentista', formato: 'pdf', nombreArchivo: 'ave_maria.pdf', rutaStorage: '', url: '#' },
-      { id: 'a2', carpetaId: 'c2', titulo: 'L\'Orfeo — Toccata', compositor: 'Claudio Monteverdi', anioPublicacion: 1607, periodo: 'Barroco', formato: 'audio', nombreArchivo: 'toccata.mp3', rutaStorage: '', url: '#' }
-    ];
-    let ensayos = [];
+
+    let carpetas = [];
+    let carpetaBibliotecaId = null;
+    let archivos = [];
+    let eventos = [];
     let encuestas = [];
-    let usuarios = [];
-    let directorio = [
-      { id: 'u1', nombre: 'Director Antiguo Modo', avatarUrl: '', rol: 'director', instrumento: 'Dirección, Flauta de pico' },
-      { id: 'u3', nombre: 'Viola da Gamba', avatarUrl: '', rol: 'integrante', instrumento: 'Viola da gamba, Bajo continuo' }
-    ];
+    let integrantes = [];
+    let usuariosAdmision = [];
+    let disponibilidades = {};
+    let disponibilidadesPorUsuario = {};
+    let diaSeleccionado = null;
 
     let archivoAvatarSeleccionado = null;
     let quitarAvatarSolicitado = false;
-    let disparadorModalActivo = null;
-    let disparadorVisorActivo = null;
-
-    let pistaActual = null;
     let audioElemento = new Audio();
-    let midiCargado = null;
-    let temporizadorEstadoPista = null;
+    let audioCtxDemo = null;
+    let oscDemo = null;
 
-    // =========================================================================
-    // UTILIDADES
-    // =========================================================================
-    function escaparHtml(texto) {
-      return String(texto ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function esc(v) {
+      return String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-    function normalizarTextoBusqueda(valor) {
-      return String(valor ?? '')
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .toLowerCase()
-        .trim();
+    function esDirector() {
+      return rolActual === 'director';
     }
 
-    function formatearAutoriaArchivo(archivo) {
-      const partes = [archivo?.compositor || 'Anónimo'];
-      const anio = archivo?.anioPublicacion ?? archivo?.anio_publicacion ?? null;
-      if (anio !== null && anio !== undefined && String(anio).trim() !== '') {
-        partes.push(String(anio).trim());
+    function traducirErrorSupabase(error, contexto = 'operación') {
+      if (!error) return `No se pudo completar la ${contexto}.`;
+      const texto = `${error.code || ''} ${error.message || ''}`.toLowerCase();
+      if (texto.includes('invalid login credentials') || texto.includes('invalid_credentials')) {
+        return 'El correo o la contraseña no son correctos. Revisalos e intentá de nuevo.';
       }
-      return partes.join(' · ');
-    }
-
-    function parsearAnioPublicacion(valor) {
-      const limpio = String(valor ?? '').trim();
-      if (!limpio) return { valido: true, valor: null };
-      const anio = Number(limpio);
-      if (!Number.isInteger(anio) || anio < 400 || anio > 2100) {
-        return { valido: false, valor: null };
+      if (texto.includes('email not confirmed')) {
+        return 'Todavía no confirmaste tu correo electrónico. Revisá tu bandeja de entrada o spam.';
       }
-      return { valido: true, valor: anio };
+      if (texto.includes('user already registered') || texto.includes('already exists')) {
+        return 'Ya existe una cuenta registrada con ese correo electrónico.';
+      }
+      if (texto.includes('password should be at least') || texto.includes('weak_password')) {
+        return 'La contraseña es muy corta. Usá al menos 6 caracteres.';
+      }
+      if (texto.includes('infinite recursion')) {
+        return 'Hay un bucle en las reglas de acceso de perfiles en la base de datos. Avisá a Dirección.';
+      }
+      if (texto.includes('permission denied')) {
+        return 'Tu usuario no tiene permiso para realizar esta acción en la base de datos.';
+      }
+      if (texto.includes('row-level security') || texto.includes('violates row-level security')) {
+        return 'La acción fue bloqueada por las reglas de seguridad de almacenamiento o acceso.';
+      }
+      if (texto.includes('jwt expired') || texto.includes('session expired') || texto.includes('refresh_token')) {
+        return 'Tu sesión venció. Cerrá y volvé a iniciar sesión.';
+      }
+      if (texto.includes('failed to fetch') || texto.includes('network')) {
+        return 'No hay conexión con el servidor. Revisá tu internet e intentá otra vez.';
+      }
+      if (texto.includes('payload too large') || texto.includes('file size')) {
+        return 'El archivo supera el tamaño permitido.';
+      }
+      return `No se pudo completar la ${contexto}. Si el problema sigue, avisá a Dirección.`;
     }
 
-    // =========================================================================
-    // AUTH Y SESIÓN
-    // =========================================================================
     function cambiarModoAuth(modo) {
       const esLogin = modo === 'login';
       document.getElementById('form-login').classList.toggle('hidden', !esLogin);
       document.getElementById('form-registro').classList.toggle('hidden', esLogin);
       document.getElementById('tab-auth-login').className = esLogin
-        ? 'py-2 rounded-lg text-xs font-bold bg-[#1e140e] text-[#f3d999]'
-        : 'py-2 rounded-lg text-xs font-bold text-[#5c4332]';
+        ? 'py-2.5 rounded-lg text-sm font-bold bg-[#1e140e] text-[#f3d999]'
+        : 'py-2.5 rounded-lg text-sm font-bold text-[#5c4332]';
       document.getElementById('tab-auth-registro').className = !esLogin
-        ? 'py-2 rounded-lg text-xs font-bold bg-[#1e140e] text-[#f3d999]'
-        : 'py-2 rounded-lg text-xs font-bold text-[#5c4332]';
+        ? 'py-2.5 rounded-lg text-sm font-bold bg-[#1e140e] text-[#f3d999]'
+        : 'py-2.5 rounded-lg text-sm font-bold text-[#5c4332]';
       document.getElementById('auth-mensaje').textContent = '';
     }
 
     function restaurarEmailRecordado() {
-      const inputEmail = document.getElementById('login-email');
-      const checkRecordar = document.getElementById('recordar-email');
-      if (!inputEmail || !checkRecordar) return;
       try {
-        const guardado = window.localStorage?.getItem(CLAVE_EMAIL_RECORDADO);
-        if (guardado) {
-          inputEmail.value = guardado;
-          checkRecordar.checked = true;
-        } else {
-          checkRecordar.checked = false;
-        }
-      } catch (_) {
-        checkRecordar.checked = false;
-      }
-    }
-
-    function sincronizarPreferenciaEmail(email) {
-      const checkRecordar = document.getElementById('recordar-email');
-      try {
-        if (checkRecordar?.checked && email) {
-          window.localStorage?.setItem(CLAVE_EMAIL_RECORDADO, email.trim());
-        } else {
-          window.localStorage?.removeItem(CLAVE_EMAIL_RECORDADO);
+        const saved = localStorage.getItem(CLAVE_EMAIL_RECORDADO);
+        if (saved) {
+          document.getElementById('login-email').value = saved;
+          document.getElementById('recordar-email').checked = true;
         }
       } catch (_) {}
     }
 
     async function iniciarSesion(e) {
       e.preventDefault();
+      const msg = document.getElementById('auth-mensaje');
       const email = document.getElementById('login-email').value.trim();
       const password = document.getElementById('login-password').value;
-      const msg = document.getElementById('auth-mensaje');
+      const recordar = document.getElementById('recordar-email').checked;
+      try {
+        if (recordar) localStorage.setItem(CLAVE_EMAIL_RECORDADO, email);
+        else localStorage.removeItem(CLAVE_EMAIL_RECORDADO);
+      } catch (_) {}
 
-      sincronizarPreferenciaEmail(email);
-
-      if (!supabaseClient) {
-        entrarModoVistaPrevia();
-        return;
-      }
-
-      msg.textContent = 'Verificando credenciales...';
+      if (!supabaseClient) { entrarModoVistaPrevia(); return; }
+      msg.textContent = 'Ingresando al portal...';
       const { data, error } = await supabaseClient.auth.signInWithPassword({ email, password });
-      if (error) {
-        msg.textContent = 'Error al iniciar sesión: ' + error.message;
-        return;
-      }
+      if (error) { msg.textContent = traducirErrorSupabase(error, 'inicio de sesión'); return; }
       sesionActual = data.session;
       await cargarPerfilYPortal();
     }
@@ -633,1038 +625,770 @@
     async function registrarUsuario(e) {
       e.preventDefault();
       const msg = document.getElementById('auth-mensaje');
-      if (!supabaseClient) {
-        msg.textContent = 'Configurá Supabase para enviar solicitudes reales.';
-        return;
-      }
-
-      const nombre = document.getElementById('reg-nombre').value.trim();
-      const email = document.getElementById('reg-email').value.trim();
-      const password = document.getElementById('reg-password').value;
-      const instrumentos = document.getElementById('reg-instrumentos').value.trim();
-
+      if (!supabaseClient) { msg.textContent = 'Configurá Supabase para enviar solicitudes.'; return; }
       const { error } = await supabaseClient.auth.signUp({
-        email,
-        password,
-        options: { data: { nombre_completo: nombre, instrumento_cuerda: instrumentos } }
+        email: document.getElementById('reg-email').value.trim(),
+        password: document.getElementById('reg-password').value,
+        options: {
+          data: {
+            nombre_completo: document.getElementById('reg-nombre').value.trim(),
+            instrumento_cuerda: document.getElementById('reg-instrumentos').value.trim()
+          }
+        }
       });
-
       msg.textContent = error
-        ? 'Error: ' + error.message
+        ? traducirErrorSupabase(error, 'solicitud de ingreso')
         : 'Solicitud enviada. Dirección revisará tu admisión.';
     }
 
     function entrarModoVistaPrevia() {
+      rolActual = 'director';
+      perfilActual = {
+        id: 'preview-director',
+        nombre_completo: 'Dirección Antiguo Modo',
+        email: 'direccion@antiguomodo.com',
+        telefono: '',
+        domicilio: '',
+        instrumento_cuerda: 'Clave',
+        rol: 'director',
+        aprobado: true,
+        avatar_url: ''
+      };
+      integrantes = [
+        { id: 'preview-director', nombre: 'Dirección Antiguo Modo', rol: 'director', instrumento: 'Clave', avatarUrl: '' },
+        { id: 'u2', nombre: 'Clara Morales', rol: 'integrante', instrumento: 'Viola da gamba', avatarUrl: '' }
+      ];
+      usuariosAdmision = [
+        { id: 'u3', nombre_completo: 'Martín Sosa', email: 'martin@ejemplo.com', rol: 'integrante', aprobado: false }
+      ];
+      archivos = [
+        { id: 'demo-1', titulo: 'Ave Maria (muestra)', compositor: 'Josquin des Prez', anioPublicacion: 1502, formato: 'pdf', nombreArchivo: 'ave_maria_muestra.txt', rutaStorage: '', carpetaId: null, demoTexto: 'Partitura de demostración — Antiguo Modo (S. XVI). Subí tu PDF real en Biblioteca para descargarlo.' },
+        { id: 'demo-2', titulo: 'Tono de prueba (440 Hz)', compositor: 'Ensamble', anioPublicacion: null, formato: 'audio', nombreArchivo: 'tono_prueba.wav', rutaStorage: '', carpetaId: null, demoAudio: true }
+      ];
       document.getElementById('pantalla-auth').classList.add('hidden');
       document.getElementById('app-portal').classList.remove('hidden');
       document.getElementById('info-usuario-sesion').textContent = 'Vista Previa (director)';
-      document.getElementById('tab-admision').classList.remove('hidden');
-      renderizarVistaActiva();
+      document.getElementById('tab-admision').classList.toggle('hidden', !esDirector());
+      inicializarSelectorAnios();
+      cambiarTab('perfil');
     }
 
     async function cerrarSesion() {
-      limpiarUltimaPistaGuardada();
       cerrarReproductor();
-
-      const checkRecordar = document.getElementById('recordar-email');
-      if (!checkRecordar?.checked) {
-        try { window.localStorage?.removeItem(CLAVE_EMAIL_RECORDADO); } catch (_) {}
-      }
-
-      if (canalArchivos && supabaseClient) {
-        await supabaseClient.removeChannel(canalArchivos);
-        canalArchivos = null;
-      }
-      if (supabaseClient) {
-        await supabaseClient.auth.signOut();
-      }
-
-      sesionActual = null;
-      perfilActual = null;
-      const pass = document.getElementById('login-password');
-      if (pass) pass.value = '';
-
+      if (supabaseClient) await supabaseClient.auth.signOut();
+      sesionActual = null; perfilActual = null; rolActual = 'integrante';
       document.getElementById('app-portal').classList.add('hidden');
       document.getElementById('pantalla-auth').classList.remove('hidden');
       restaurarEmailRecordado();
     }
 
     async function inicializarSupabase() {
-      const esConfigurado = SUPABASE_URL && !SUPABASE_URL.startsWith('TU_') && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith('TU_');
-      if (!esConfigurado || !window.supabase) {
-        document.getElementById('auth-aviso-preview').classList.remove('hidden');
-        return;
-      }
-
+      const ok = SUPABASE_URL && !SUPABASE_URL.startsWith('TU_') && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith('TU_');
+      if (!ok || !window.supabase) { document.getElementById('auth-aviso-preview').classList.remove('hidden'); return; }
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
       const { data } = await supabaseClient.auth.getSession();
-      if (data.session) {
-        sesionActual = data.session;
-        await cargarPerfilYPortal();
-      }
+      if (data.session) { sesionActual = data.session; await cargarPerfilYPortal(); }
     }
 
     async function cargarPerfilYPortal() {
       const msg = document.getElementById('auth-mensaje');
       msg.textContent = 'Cargando tu perfil...';
-
-      const { data: perfil, error: errPerfil } = await supabaseClient
-        .from('perfiles')
-        .select('*')
-        .eq('id', sesionActual.user.id)
-        .maybeSingle();
-
-      if (errPerfil) {
-        msg.textContent = 'Error al leer perfil: ' + errPerfil.message;
-        return;
-      }
-
-      if (!perfil) {
-        msg.textContent = 'No se encontró tu fila de perfil en Supabase (ID: ' + sesionActual.user.id + ').';
-        return;
-      }
-
+      const { data: perfil, error } = await supabaseClient.from('perfiles').select('*').eq('id', sesionActual.user.id).maybeSingle();
+      if (error) { msg.textContent = traducirErrorSupabase(error, 'lectura de tu perfil'); return; }
+      if (!perfil) { msg.textContent = 'No se encontró tu fila de perfil en la base de datos.'; return; }
       perfilActual = perfil;
       rolActual = perfil.rol || 'integrante';
-
-      const estaAprobado = perfil.aprobado === true || rolActual === 'director' || rolActual === 'admin';
-      if (!estaAprobado) {
+      if (!perfil.aprobado && !['director', 'admin'].includes(rolActual)) {
         msg.textContent = 'Tu cuenta aún está pendiente de aprobación por Dirección.';
         return;
       }
-
       msg.textContent = '';
       document.getElementById('pantalla-auth').classList.add('hidden');
       document.getElementById('app-portal').classList.remove('hidden');
       document.getElementById('info-usuario-sesion').textContent = `${perfil.nombre_completo || perfil.email} (${rolActual})`;
-      document.getElementById('tab-admision').classList.toggle('hidden', !(rolActual === 'director' || rolActual === 'admin'));
-
-      await cargarTodoDesdeSupabase();
-      suscribirCambiosArchivos();
-      await restaurarUltimaPistaEnBarra();
+      document.getElementById('tab-admision').classList.toggle('hidden', !esDirector());
+      await cargarDatosSupabase();
+      inicializarSelectorAnios();
+      cambiarTab('perfil');
     }
 
-
-    async function cargarTodoDesdeSupabase() {
+    async function cargarDatosSupabase() {
       if (!supabaseClient) return;
-      try {
-        const esAdmin = (rolActual === 'director' || rolActual === 'admin');
-        const promesas = [
-          supabaseClient.from('carpetas').select('*').order('creado_en', { ascending: true }),
-          supabaseClient.from('archivos').select('*').order('creado_en', { ascending: false }),
-          supabaseClient.from('eventos_internos').select('*').order('fecha_hora', { ascending: true }),
-          supabaseClient.from('encuestas').select('*').order('creado_en', { ascending: false }),
-          supabaseClient.from('directorio_integrantes').select('*').order('nombre_completo', { ascending: true })
-        ];
-        if (esAdmin) {
-          promesas.push(supabaseClient.from('perfiles').select('*').order('creado_en', { ascending: false }));
-        }
-
-        const [resCarpetas, resArchivos, resEventos, resEncuestas, resDirectorio, resPerfiles] = await Promise.all(promesas);
-
-        if (resCarpetas?.data) {
-          carpetas = resCarpetas.data.map(c => ({ id: c.id, nombre: c.nombre, padreId: c.carpeta_padre_id, periodo: c.periodo || 'General' }));
-        }
-        if (resArchivos?.data) {
-          archivos = resArchivos.data.map(a => ({
-            id: a.id,
-            carpetaId: a.carpeta_id,
-            titulo: a.titulo_obra,
-            compositor: a.compositor || 'Anónimo',
-            anioPublicacion: a.anio_publicacion ?? null,
-            periodo: a.periodo || 'Renacentista',
-            formato: a.tipo_formato,
-            nombreArchivo: a.nombre_archivo,
-            rutaStorage: a.ruta_storage,
-            url: '#'
-          }));
-        }
-        if (resEventos?.data) {
-          ensayos = resEventos.data.map(e => ({
-            id: e.id,
-            titulo: e.titulo,
-            fecha: new Date(e.fecha_hora).toLocaleString('es-AR', { dateStyle: 'medium', timeStyle: 'short' }),
-            lugar: e.lugar || 'Por confirmar'
-          }));
-        }
-        if (resEncuestas?.data) {
-          encuestas = resEncuestas.data.map(q => ({
-            id: q.id,
-            pregunta: q.pregunta,
-            opciones: Array.isArray(q.opciones) ? q.opciones : []
-          }));
-        }
-        if (resDirectorio?.data) {
-          directorio = resDirectorio.data.map(d => ({
-            id: d.id,
-            nombre: d.nombre_completo,
-            avatarUrl: d.avatar_url || '',
-            rol: d.rol || 'integrante',
-            instrumento: d.instrumento_cuerda || ''
-          }));
-        }
-        if (esAdmin && resPerfiles?.data) {
-          usuarios = resPerfiles.data.map(u => ({
-            id: u.id,
-            nombre: u.nombre_completo,
-            email: u.email,
-            rol: u.rol,
-            aprobado: u.aprobado
-          }));
-        }
-
-        renderizarVistaActiva();
-      } catch (err) {
-        console.error('Error cargando desde Supabase:', err);
+      const [rCarp, rArch, rEv, rEnc, rDir, rDisp] = await Promise.all([
+        supabaseClient.from('carpetas').select('*').order('nombre', { ascending: true }),
+        supabaseClient.from('archivos').select('*').order('creado_en', { ascending: false }),
+        supabaseClient.from('eventos_internos').select('*').order('fecha_hora', { ascending: true }),
+        supabaseClient.from('encuestas').select('*').order('creado_en', { ascending: false }),
+        supabaseClient.from('directorio_integrantes').select('*').order('nombre_completo', { ascending: true }),
+        supabaseClient.from('disponibilidades').select('*')
+      ]);
+      if (rCarp?.data) carpetas = rCarp.data.map(c => ({ id: c.id, nombre: c.nombre, padreId: c.carpeta_padre_id || null }));
+      if (rArch?.data) archivos = rArch.data.map(a => ({ id: a.id, titulo: a.titulo_obra, compositor: a.compositor || 'Anónimo', anioPublicacion: a.anio_publicacion, formato: a.tipo_formato, nombreArchivo: a.nombre_archivo, rutaStorage: a.ruta_storage, carpetaId: a.carpeta_id || null }));
+      if (rEv?.data) eventos = rEv.data.map(e => ({ id: e.id, tipo: e.tipo || 'ensayo', titulo: e.titulo, fecha: (e.fecha_hora || '').slice(0, 16), lugar: e.lugar || '', material: e.material || '' }));
+      if (rEnc?.data) encuestas = rEnc.data.map(q => ({ id: q.id, pregunta: q.pregunta, opciones: Array.isArray(q.opciones) ? q.opciones : [] }));
+      if (rDir?.data) integrantes = rDir.data.map(d => ({ id: d.id, nombre: d.nombre_completo, rol: d.rol, instrumento: d.instrumento_cuerda || '', avatarUrl: d.avatar_url || '' }));
+      if (rDisp?.data) {
+        disponibilidades = {};
+        disponibilidadesPorUsuario = {};
+        rDisp.data.forEach(d => {
+          if (!disponibilidadesPorUsuario[d.usuario_id]) disponibilidadesPorUsuario[d.usuario_id] = {};
+          disponibilidadesPorUsuario[d.usuario_id][d.fecha_iso] = d.estado;
+          if (sesionActual && d.usuario_id === sesionActual.user.id) {
+            disponibilidades[d.fecha_iso] = d.estado;
+          }
+        });
+      }
+      if (esDirector()) {
+        const rPerf = await supabaseClient.from('perfiles').select('*').order('creado_en', { ascending: false });
+        if (rPerf?.data) usuariosAdmision = rPerf.data;
       }
     }
 
-    function suscribirCambiosArchivos() {
-      if (!supabaseClient || canalArchivos) return;
-      canalArchivos = supabaseClient
-        .channel('cambios-archivos-antiguo-modo')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'archivos' }, async payload => {
-          sincronizarPistaConCambioArchivo(payload.eventType, payload.new, payload.old);
-          await cargarTodoDesdeSupabase();
-        })
-        .subscribe();
-    }
-
-    // =========================================================================
-    // NAVEGACIÓN Y VISTAS
-    // =========================================================================
     function cambiarTab(tab) {
+      if (tab === 'admision' && !esDirector()) tab = 'perfil';
       tabActiva = tab;
-      document.querySelectorAll('.tab-btn').forEach(btn => {
-        const activa = btn.dataset.tab === tab;
-        btn.classList.toggle('text-[#f3d999]', activa);
-        btn.classList.toggle('border-[#c59b48]', activa);
-        btn.classList.toggle('text-[#d6c7b2]', !activa);
-        btn.classList.toggle('border-transparent', !activa);
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const act = b.dataset.tab === tab;
+        b.classList.toggle('text-[#f3d999]', act);
+        b.classList.toggle('border-[#c59b48]', act);
+        b.classList.toggle('text-[#d6c7b2]', !act);
+        b.classList.toggle('border-transparent', !act);
       });
-      ['archivo', 'ensayos', 'encuestas', 'directorio', 'perfil', 'admision'].forEach(nombre => {
-        document.getElementById(`vista-${nombre}`)?.classList.toggle('hidden', nombre !== tab);
+      ['perfil', 'calendario', 'biblioteca', 'ensayos', 'conciertos', 'encuestas', 'integrantes', 'admision'].forEach(v => {
+        document.getElementById(`vista-${v}`)?.classList.toggle('hidden', v !== tab);
       });
       renderizarVistaActiva();
     }
 
     function renderizarVistaActiva() {
-      if (tabActiva === 'archivo') renderizarCarpeta();
-      if (tabActiva === 'ensayos') renderizarEnsayos();
+      if (tabActiva === 'perfil') renderizarPerfil();
+      if (tabActiva === 'calendario') renderizarCalendarioAnual();
+      if (tabActiva === 'biblioteca') renderizarBiblioteca();
+      if (tabActiva === 'ensayos') renderizarEventosTipo('ensayo', 'lista-ensayos');
+      if (tabActiva === 'conciertos') renderizarEventosTipo('concierto', 'lista-conciertos');
       if (tabActiva === 'encuestas') renderizarEncuestas();
-      if (tabActiva === 'directorio') renderizarDirectorio();
-      if (tabActiva === 'perfil') renderizarMiPerfil();
+      if (tabActiva === 'integrantes') renderizarIntegrantes();
       if (tabActiva === 'admision') renderizarAdmision();
     }
 
-    // =========================================================================
-    // ARCHIVO, BÚSQUEDA, RANGOS Y ORDEN
-    // =========================================================================
-    function obtenerAnioArchivo(archivo) {
-      const raw = archivo?.anioPublicacion ?? archivo?.anio_publicacion ?? null;
-      if (raw === null || raw === undefined || String(raw).trim() === '') return null;
-      const anio = Number(raw);
-      return Number.isInteger(anio) ? anio : null;
+    // INSTRUMENTOS
+    function poblarSelectInstrumentos(valorActual = '') {
+      const sel = document.getElementById('perfil-instrumento-select');
+      if (!sel) return;
+      sel.innerHTML = `<option value="">Seleccionar instrumento o voz...</option>` +
+        catalogoInstrumentos.map(inst => `<option value="${esc(inst)}" ${inst === valorActual ? 'selected' : ''}>${esc(inst)}</option>`).join('');
+    }
+    function alternarNuevoInstrumento() {
+      document.getElementById('bloque-nuevo-instrumento').classList.toggle('hidden');
+      document.getElementById('nuevo-instrumento-texto').focus();
+    }
+    function agregarInstrumentoPersonalizado() {
+      const inp = document.getElementById('nuevo-instrumento-texto');
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!catalogoInstrumentos.some(i => i.toLowerCase() === val.toLowerCase())) catalogoInstrumentos.push(val);
+      poblarSelectInstrumentos(val);
+      sincronizarInstrumentoSeleccionado();
+      inp.value = '';
+      document.getElementById('bloque-nuevo-instrumento').classList.add('hidden');
+    }
+    function sincronizarInstrumentoSeleccionado() {
+      const sel = document.getElementById('perfil-instrumento-select').value;
+      const txt = document.getElementById('perfil-instrumentos');
+      if (!sel) return;
+      const actuales = txt.value.split(',').map(s => s.trim()).filter(Boolean);
+      if (!actuales.includes(sel)) { actuales.unshift(sel); txt.value = actuales.join(', '); }
     }
 
-    function archivoCoincideConBusqueda(archivo, consultaRaw) {
-      const consulta = normalizarTextoBusqueda(consultaRaw);
-      if (!consulta) return true;
-      const anio = obtenerAnioArchivo(archivo);
-      const textoUnido = normalizarTextoBusqueda([
-        archivo?.titulo,
-        archivo?.compositor,
-        anio !== null ? String(anio) : '',
-        archivo?.nombreArchivo,
-        archivo?.periodo
-      ].join(' '));
-      return consulta.split(/\s+/).filter(Boolean).every(t => textoUnido.includes(t));
+    // PERFIL
+    function previsualizarAvatar(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      if (file.size > 2 * 1024 * 1024) { document.getElementById('perfil-mensaje').textContent = 'La imagen supera el máximo de 2 MB.'; return; }
+      archivoAvatarSeleccionado = file;
+      quitarAvatarSolicitado = false;
+      document.getElementById('perfil-avatar-nombre').textContent = file.name;
+      const img = document.getElementById('perfil-avatar-preview');
+      img.src = URL.createObjectURL(file);
+      img.classList.remove('hidden');
+      document.getElementById('perfil-avatar-iniciales').classList.add('hidden');
+      document.getElementById('btn-quitar-avatar').classList.remove('hidden');
     }
-
-    function archivoCoincideConRango(archivo, rango) {
-      if (!rango || rango === 'todos') return true;
-      const anio = obtenerAnioArchivo(archivo);
-      const periodoNorm = normalizarTextoBusqueda(archivo?.periodo);
-      switch (rango) {
-        case 'sin-anio': return anio === null;
-        case 'medieval': return anio !== null ? anio <= 1400 : periodoNorm.includes('medieval');
-        case 'renacimiento': return anio !== null ? (anio >= 1401 && anio <= 1600) : periodoNorm.includes('renacent');
-        case 'barroco': return anio !== null ? (anio >= 1601 && anio <= 1750) : periodoNorm.includes('barroc');
-        case 's16': return anio !== null && anio >= 1501 && anio <= 1600;
-        case 's17': return anio !== null && anio >= 1601 && anio <= 1700;
-        case 's18': return anio !== null && anio >= 1701 && anio <= 1800;
-        default: return true;
-      }
+    function quitarAvatarPerfil() {
+      archivoAvatarSeleccionado = null; quitarAvatarSolicitado = true;
+      document.getElementById('perfil-avatar-input').value = '';
+      document.getElementById('perfil-avatar-nombre').textContent = 'Sin archivo seleccionado';
+      document.getElementById('perfil-avatar-preview').classList.add('hidden');
+      document.getElementById('perfil-avatar-iniciales').classList.remove('hidden');
+      document.getElementById('btn-quitar-avatar').classList.add('hidden');
     }
-
-    function ordenarArchivos(lista, criterio = 'titulo-asc') {
-      const collator = new Intl.Collator('es', { sensitivity: 'base' });
-      return [...lista].sort((a, b) => {
-        const tituloA = a?.titulo || a?.nombreArchivo || '';
-        const tituloB = b?.titulo || b?.nombreArchivo || '';
-        const compA = a?.compositor || 'Anónimo';
-        const compB = b?.compositor || 'Anónimo';
-        const anioA = obtenerAnioArchivo(a);
-        const anioB = obtenerAnioArchivo(b);
-
-        switch (criterio) {
-          case 'titulo-desc': return collator.compare(tituloB, tituloA);
-          case 'compositor-asc': return collator.compare(compA, compB) || collator.compare(tituloA, tituloB);
-          case 'anio-asc':
-            if (anioA === null && anioB === null) return collator.compare(tituloA, tituloB);
-            if (anioA === null) return 1;
-            if (anioB === null) return -1;
-            return (anioA - anioB) || collator.compare(tituloA, tituloB);
-          case 'anio-desc':
-            if (anioA === null && anioB === null) return collator.compare(tituloA, tituloB);
-            if (anioA === null) return 1;
-            if (anioB === null) return -1;
-            return (anioB - anioA) || collator.compare(tituloA, tituloB);
-          default: return collator.compare(tituloA, tituloB);
-        }
-      });
+    function renderizarPerfil() {
+      const p = perfilActual || { nombre_completo: '', email: '', telefono: '', domicilio: '', instrumento_cuerda: '', rol: 'integrante', aprobado: true, avatar_url: '' };
+      document.getElementById('perfil-badge-rol').textContent = `Rol: ${p.rol || 'integrante'}`;
+      document.getElementById('perfil-badge-estado').textContent = p.aprobado ? 'Estado: Admitido' : 'Estado: Pendiente';
+      document.getElementById('perfil-nombre').value = p.nombre_completo || '';
+      document.getElementById('perfil-email').value = p.email || sesionActual?.user?.email || '';
+      document.getElementById('perfil-telefono').value = p.telefono || '';
+      document.getElementById('perfil-domicilio').value = p.domicilio || '';
+      document.getElementById('perfil-instrumentos').value = p.instrumento_cuerda || '';
+      const primero = (p.instrumento_cuerda || '').split(',')[0].trim();
+      poblarSelectInstrumentos(primero);
+      const ini = (p.nombre_completo || 'AM').split(' ').filter(Boolean).slice(0, 2).map(x => x[0].toUpperCase()).join('') || 'AM';
+      document.getElementById('perfil-avatar-iniciales').textContent = ini;
+      const img = document.getElementById('perfil-avatar-preview');
+      if (p.avatar_url) { img.src = p.avatar_url; img.classList.remove('hidden'); document.getElementById('perfil-avatar-iniciales').classList.add('hidden'); document.getElementById('btn-quitar-avatar').classList.remove('hidden'); }
+      else { img.classList.add('hidden'); document.getElementById('perfil-avatar-iniciales').classList.remove('hidden'); document.getElementById('btn-quitar-avatar').classList.add('hidden'); }
     }
-
-    function sincronizarBotonLimpiarFiltro() {
-      const input = document.getElementById('filtro-archivos');
-      const btn = document.getElementById('btn-limpiar-filtro-archivos');
-      if (input && btn) btn.classList.toggle('hidden', !input.value.trim());
-    }
-
-    function limpiarFiltroArchivos() {
-      const input = document.getElementById('filtro-archivos');
-      if (!input) return;
-      input.value = '';
-      sincronizarBotonLimpiarFiltro();
-      renderizarCarpeta();
-      input.focus();
-    }
-
-    function restablecerFiltrosArchivos() {
-      const input = document.getElementById('filtro-archivos');
-      const rango = document.getElementById('filtro-rango-archivos');
-      if (input) input.value = '';
-      if (rango) rango.value = 'todos';
-      sincronizarBotonLimpiarFiltro();
-      renderizarCarpeta();
-      input?.focus();
-    }
-
-    function quitarFiltroIndividual(tipo) {
-      if (tipo === 'busqueda') {
-        const input = document.getElementById('filtro-archivos');
-        if (input) {
-          input.value = '';
-          sincronizarBotonLimpiarFiltro();
-          renderizarCarpeta();
-          input.focus();
-          return;
-        }
-      }
-      if (tipo === 'rango') {
-        const select = document.getElementById('filtro-rango-archivos');
-        if (select) {
-          select.value = 'todos';
-          renderizarCarpeta();
-          select.focus();
-          return;
-        }
-      }
-      renderizarCarpeta();
-    }
-
-    function obtenerEtiquetaRangoArchivos(valorRango) {
-      const select = document.getElementById('filtro-rango-archivos');
-      const opt = select ? Array.from(select.options).find(o => o.value === valorRango) : null;
-      return opt ? opt.textContent.trim() : '';
-    }
-
-    function construirResumenFiltrosActivos(filtroTexto, rangoValor, incluirBotonQuitar = true) {
-      const chips = [];
-      const textoLimpio = String(filtroTexto ?? '').trim();
-      if (textoLimpio) {
-        const btn = incluirBotonQuitar
-          ? `<button type="button" onclick="quitarFiltroIndividual('busqueda')" aria-label="Quitar búsqueda" class="ml-1 text-[#9e1b1b] font-bold">✕</button>`
-          : '';
-        chips.push(`<span class="inline-flex items-center gap-1 bg-[#f5efe6] text-[#1e140e] border border-[#c59b48]/70 px-2.5 py-0.5 rounded-full text-xs font-medium">Búsqueda: "${escaparHtml(textoLimpio)}"${btn}</span>`);
-      }
-      if (rangoValor && rangoValor !== 'todos') {
-        const etiqueta = obtenerEtiquetaRangoArchivos(rangoValor);
-        if (etiqueta) {
-          const btn = incluirBotonQuitar
-            ? `<button type="button" onclick="quitarFiltroIndividual('rango')" aria-label="Quitar período o rango" class="ml-1 text-[#9e1b1b] font-bold">✕</button>`
-            : '';
-          chips.push(`<span class="inline-flex items-center gap-1 bg-[#f5efe6] text-[#1e140e] border border-[#c59b48]/70 px-2.5 py-0.5 rounded-full text-xs font-medium">Período / rango: ${escaparHtml(etiqueta)}${btn}</span>`);
-        }
-      }
-      return chips.join('');
-    }
-
-    function actualizarContadorArchivos(mostradas, total, hayFiltrosActivos) {
-      const el = document.getElementById('contador-archivos');
-      if (!el) return;
-      if (total === 0) {
-        el.textContent = 'Sin obras en esta carpeta';
+    async function guardarMiPerfil(e) {
+      e.preventDefault();
+      const msg = document.getElementById('perfil-mensaje');
+      const nombre = document.getElementById('perfil-nombre').value.trim();
+      const email = document.getElementById('perfil-email').value.trim();
+      const tel = document.getElementById('perfil-telefono').value.trim();
+      const dom = document.getElementById('perfil-domicilio').value.trim();
+      const inst = document.getElementById('perfil-instrumentos').value.trim();
+      let avatarUrl = perfilActual?.avatar_url || null;
+      if (!supabaseClient || !sesionActual) {
+        perfilActual = { ...perfilActual, nombre_completo: nombre, email, telefono: tel, domicilio: dom, instrumento_cuerda: inst, avatar_url: archivoAvatarSeleccionado ? URL.createObjectURL(archivoAvatarSeleccionado) : (quitarAvatarSolicitado ? '' : avatarUrl) };
+        msg.textContent = 'Perfil guardado en vista previa.';
         return;
       }
-      el.textContent = `Mostrando ${mostradas} de ${total} ${total === 1 ? 'obra' : 'obras'}${hayFiltrosActivos ? ' (filtrado)' : ''}`;
+      if (archivoAvatarSeleccionado) {
+        const ext = archivoAvatarSeleccionado.name.split('.').pop().toLowerCase() || 'jpg';
+        const ruta = `${sesionActual.user.id}/avatar_${Date.now()}.${ext}`;
+        const { error } = await supabaseClient.storage.from(BUCKET_AVATARES).upload(ruta, archivoAvatarSeleccionado, { upsert: true });
+        if (error) { msg.textContent = traducirErrorSupabase(error, 'subida de la foto de perfil'); return; }
+        avatarUrl = supabaseClient.storage.from(BUCKET_AVATARES).getPublicUrl(ruta).data.publicUrl;
+      } else if (quitarAvatarSolicitado) avatarUrl = null;
+      const { error } = await supabaseClient.from('perfiles').update({ nombre_completo: nombre, email, telefono: tel, domicilio: dom, instrumento_cuerda: inst, avatar_url: avatarUrl }).eq('id', sesionActual.user.id);
+      if (error) { msg.textContent = traducirErrorSupabase(error, 'actualización del perfil'); return; }
+      perfilActual = { ...perfilActual, nombre_completo: nombre, email, telefono: tel, domicilio: dom, instrumento_cuerda: inst, avatar_url: avatarUrl };
+      archivoAvatarSeleccionado = null; quitarAvatarSolicitado = false;
+      await cargarDatosSupabase();
+      msg.textContent = 'Perfil actualizado correctamente.';
     }
 
-    function actualizarBarraFiltrosActivos(filtroTexto, rangoValor, hayCoincidencias) {
-      const barra = document.getElementById('barra-filtros-activos');
-      const chips = document.getElementById('chips-filtros-activos');
-      if (!barra || !chips) return;
-      const resumen = construirResumenFiltrosActivos(filtroTexto, rangoValor, true);
-      const mostrar = Boolean(resumen) && hayCoincidencias;
-      barra.classList.toggle('hidden', !mostrar);
-      barra.classList.toggle('flex', mostrar);
-      chips.innerHTML = mostrar ? resumen : '';
+    // CALENDARIO ANUAL
+    function inicializarSelectorAnios() {
+      const sel = document.getElementById('calendario-anio');
+      if (sel && sel.options.length === 0) {
+        const base = new Date().getFullYear();
+        [base, base + 1].forEach(y => { const o = document.createElement('option'); o.value = y; o.textContent = y; sel.appendChild(o); });
+      }
+    }
+    function renderizarCalendarioAnual() {
+      inicializarSelectorAnios();
+      const anio = Number(document.getElementById('calendario-anio').value || new Date().getFullYear());
+      const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+      const grilla = document.getElementById('grilla-calendario-anual');
+      grilla.innerHTML = meses.map((nombreMes, mIdx) => {
+        const primerDia = new Date(anio, mIdx, 1).getDay();
+        const offset = (primerDia + 6) % 7;
+        const totalDias = new Date(anio, mIdx + 1, 0).getDate();
+        let celdas = Array(offset).fill('<div></div>').join('');
+        for (let d = 1; d <= totalDias; d++) {
+          const iso = `${anio}-${String(mIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const estado = disponibilidades[iso] || '';
+          const color = estado === 'disponible' ? 'bg-emerald-600 text-white font-bold'
+            : estado === 'reservado' ? 'bg-amber-400 text-[#1e140e] font-bold'
+            : estado === 'no_disponible' ? 'bg-red-600 text-white font-bold'
+            : 'bg-[#f5efe6] text-[#1e140e] hover:bg-[#e8decb]';
+          const tieneEvento = eventos.some(e => (e.fecha || '').startsWith(iso));
+          celdas += `<button type="button" onclick="seleccionarDiaCalendario('${iso}')" class="relative h-8 rounded text-xs border border-[#c59b48]/30 ${color}">${d}${tieneEvento ? '<span class="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-[#1e140e]"></span>' : ''}</button>`;
+        }
+        return `<div class="bg-white border border-[#c59b48]/60 rounded-xl p-3 space-y-2">
+          <div class="font-bold text-sm text-[#1e140e] text-center">${nombreMes} ${anio}</div>
+          <div class="grid grid-cols-7 gap-1 text-[10px] text-center text-[#5c4332] font-bold"><span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span></div>
+          <div class="grid grid-cols-7 gap-1">${celdas}</div>
+        </div>`;
+      }).join('');
+      renderizarListaEventosCalendario();
+    }
+    function obtenerEstadoIntegranteEnDia(integranteId, iso) {
+      if (sesionActual && integranteId === sesionActual.user.id && disponibilidades[iso]) return disponibilidades[iso];
+      return disponibilidadesPorUsuario?.[integranteId]?.[iso] || 'sin_marcar';
+    }
+    function seleccionarDiaCalendario(iso) {
+      diaSeleccionado = iso;
+      const estadoPropio = (disponibilidades[iso] || 'sin marcar').replace('_', ' ');
+      const evs = eventos.filter(e => (e.fecha || '').startsWith(iso));
+      document.getElementById('dia-activo-titulo').textContent = `Día ${iso}`;
+      document.getElementById('dia-activo-resumen').textContent = `Tu estado actual: ${estadoPropio}`;
+      document.getElementById('dia-activo-eventos').innerHTML = evs.length
+        ? 'Actividades programadas: ' + evs.map(e => `<strong>${esc(e.titulo)}</strong> (${esc(e.tipo)})`).join(' · ')
+        : 'Sin actividades cargadas este día.';
+
+      const porInstrumento = {};
+      integrantes.forEach(int => {
+        const estado = obtenerEstadoIntegranteEnDia(int.id, iso);
+        (int.instrumento || 'Sin especificar').split(',').map(s => s.trim()).filter(Boolean).forEach(inst => {
+          if (!porInstrumento[inst]) porInstrumento[inst] = { disponible: 0, reservado: 0, no_disponible: 0, sin_marcar: 0 };
+          porInstrumento[inst][estado] = (porInstrumento[inst][estado] || 0) + 1;
+        });
+      });
+      const contChips = document.getElementById('dia-activo-plantilla-chips');
+      const entradas = Object.entries(porInstrumento).sort((a, b) => a[0].localeCompare(b[0]));
+      contChips.innerHTML = entradas.length ? entradas.map(([inst, c]) => `
+        <div class="bg-[#fdfaf4] border border-[#c59b48]/70 rounded-lg px-3 py-2 space-y-1 min-w-[170px]">
+          <div class="font-bold text-sm text-[#1e140e]">${esc(inst)}</div>
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
+            <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-900">Disp: ${c.disponible}</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">Res: ${c.reservado}</span>
+            <span class="px-1.5 py-0.5 rounded bg-red-100 text-red-900">No: ${c.no_disponible}</span>
+            <span class="px-1.5 py-0.5 rounded bg-stone-200 text-stone-700">Sin: ${c.sin_marcar}</span>
+          </div>
+        </div>
+      `).join('') : '<span class="italic">No hay integrantes cargados para resumir.</span>';
+    }
+    async function establecerDisponibilidadDia(estado) {
+      if (!diaSeleccionado) { alert('Primero tocá un día del calendario.'); return; }
+      disponibilidades[diaSeleccionado] = estado;
+      const uid = sesionActual?.user?.id || perfilActual?.id || 'preview-director';
+      if (!disponibilidadesPorUsuario[uid]) disponibilidadesPorUsuario[uid] = {};
+      disponibilidadesPorUsuario[uid][diaSeleccionado] = estado;
+      if (supabaseClient && sesionActual) {
+        const { error } = await supabaseClient.from('disponibilidades').upsert({
+          usuario_id: sesionActual.user.id,
+          fecha_iso: diaSeleccionado,
+          estado,
+          actualizado_en: new Date().toISOString()
+        }, { onConflict: 'usuario_id,fecha_iso' });
+        if (error) { alert(traducirErrorSupabase(error, 'guardado de disponibilidad')); return; }
+      }
+      renderizarCalendarioAnual();
+      seleccionarDiaCalendario(diaSeleccionado);
+    }
+    async function crearEventoCalendario(e) {
+      e.preventDefault();
+      const nuevo = {
+        id: 'ev-' + Date.now(),
+        tipo: document.getElementById('cal-tipo').value,
+        titulo: document.getElementById('cal-titulo').value.trim(),
+        fecha: document.getElementById('cal-fecha').value,
+        lugar: document.getElementById('cal-lugar').value.trim(),
+        material: ''
+      };
+      if (supabaseClient && sesionActual) {
+        const { error } = await supabaseClient.from('eventos_internos').insert({ tipo: nuevo.tipo, titulo: nuevo.titulo, fecha_hora: nuevo.fecha, lugar: nuevo.lugar, creado_por: sesionActual.user.id });
+        if (error) { alert(traducirErrorSupabase(error, 'creación del evento')); return; }
+        await cargarDatosSupabase();
+      } else eventos.unshift(nuevo);
+      e.target.reset();
+      renderizarCalendarioAnual();
+    }
+    function renderizarListaEventosCalendario() {
+      document.getElementById('lista-eventos-calendario').innerHTML = eventos.map(ev => `
+        <div class="bg-white border border-[#c59b48]/60 rounded-xl p-3.5">
+          <span class="text-[11px] uppercase font-bold px-2 py-0.5 rounded bg-[#1e140e] text-[#f3d999]">${esc(ev.tipo)}</span>
+          <div class="font-bold text-sm text-[#1e140e] mt-1">${esc(ev.titulo)}</div>
+          <div class="text-xs text-[#5c4332]">${esc(ev.fecha.replace('T', ' '))} ${ev.lugar ? '· ' + esc(ev.lugar) : ''}</div>
+        </div>
+      `).join('');
     }
 
-    function renderizarCarpeta() {
-      sincronizarBotonLimpiarFiltro();
+    // ENSAYOS Y CONCIERTOS
+    async function crearActividadEspecifica(e, tipo) {
+      e.preventDefault();
+      const pref = tipo === 'ensayo' ? 'ensayo' : 'concierto';
+      const nuevo = {
+        id: pref + '-' + Date.now(),
+        tipo,
+        titulo: document.getElementById(`${pref}-titulo`).value.trim(),
+        fecha: document.getElementById(`${pref}-fecha`).value,
+        lugar: document.getElementById(`${pref}-lugar`).value.trim(),
+        material: document.getElementById(`${pref}-material`).value.trim()
+      };
+      if (supabaseClient && sesionActual) {
+        const { error } = await supabaseClient.from('eventos_internos').insert({ tipo, titulo: nuevo.titulo, fecha_hora: nuevo.fecha, lugar: nuevo.lugar, material: nuevo.material, creado_por: sesionActual.user.id });
+        if (error) { alert(traducirErrorSupabase(error, 'creación de la actividad')); return; }
+        await cargarDatosSupabase();
+      } else eventos.unshift(nuevo);
+      e.target.reset();
+      renderizarVistaActiva();
+    }
+    function renderizarEventosTipo(tipo, contId) {
+      const lista = eventos.filter(e => e.tipo === tipo);
+      document.getElementById(contId).innerHTML = lista.length ? lista.map(ev => `
+        <div class="bg-white border border-[#c59b48]/70 rounded-xl p-4 space-y-1">
+          <div class="font-bold text-base text-[#1e140e]">${esc(ev.titulo)}</div>
+          <div class="text-sm text-[#5c4332]">${esc(ev.fecha.replace('T', ' '))} · ${esc(ev.lugar || 'A confirmar')}</div>
+          ${ev.material ? `<div class="text-sm text-[#9e1b1b] font-medium">Material: ${esc(ev.material)}</div>` : ''}
+        </div>
+      `).join('') : '<p class="text-sm italic text-[#5c4332]">Todavía no hay registros cargados.</p>';
+    }
 
-      const crumb = document.getElementById('breadcrumb-carpetas');
-      const actual = carpetas.find(c => c.id === carpetaActualId);
-      crumb.innerHTML = carpetaActualId
-        ? `<button type="button" onclick="carpetaActualId=null;renderizarCarpeta();" class="underline hover:text-[#1e140e]">Raíz</button><span>/</span><span>${escaparHtml(actual?.nombre || '')}</span>`
-        : `<span>Raíz del archivo</span>`;
+    // BIBLIOTECA, CARPETAS Y DESCARGA
+    function obtenerRutaMigas(id) {
+      const ruta = [];
+      let actual = id;
+      while (actual) {
+        const c = carpetas.find(x => x.id === actual);
+        if (!c) break;
+        ruta.unshift(c);
+        actual = c.padreId;
+      }
+      return ruta;
+    }
+    function obtenerSubcarpetasDescendientes(idRaiz) {
+      const ids = [idRaiz];
+      carpetas.filter(c => c.padreId === idRaiz).forEach(h => ids.push(...obtenerSubcarpetasDescendientes(h.id)));
+      return ids;
+    }
+    function entrarCarpetaBiblioteca(id) { carpetaBibliotecaId = id; renderizarBiblioteca(); }
 
-      const subcarpetas = carpetas.filter(c => (c.padreId || null) === carpetaActualId);
-      document.getElementById('grid-carpetas').innerHTML = subcarpetas.map(c => `
-        <button type="button" onclick="carpetaActualId='${c.id}';renderizarCarpeta();"
-                class="text-left bg-white border border-[#c59b48]/70 rounded-xl p-3.5 hover:bg-[#f5efe6] transition">
-          <div class="font-bold text-sm text-[#1e140e]">📁 ${escaparHtml(c.nombre)}</div>
-          <div class="text-[11px] text-[#5c4332] mt-0.5">${escaparHtml(c.periodo || 'General')}</div>
-        </button>
+    function renderizarBiblioteca() {
+      const migas = obtenerRutaMigas(carpetaBibliotecaId);
+      document.getElementById('migas-biblioteca').innerHTML =
+        `<button type="button" onclick="entrarCarpetaBiblioteca(null)" class="font-bold text-[#1e140e] hover:underline">Raíz</button>` +
+        migas.map(c => `<span>/</span><button type="button" onclick="entrarCarpetaBiblioteca('${c.id}')" class="font-bold text-[#1e140e] hover:underline">${esc(c.nombre)}</button>`).join('');
+
+      const subcarpetas = carpetas.filter(c => (c.padreId || null) === carpetaBibliotecaId);
+      document.getElementById('grid-subcarpetas-biblioteca').innerHTML = subcarpetas.map(c => `
+        <div class="bg-[#f5efe6] border border-[#c59b48]/70 rounded-xl p-3.5 flex items-center justify-between gap-2">
+          <button type="button" onclick="entrarCarpetaBiblioteca('${c.id}')" class="font-bold text-sm text-[#1e140e] text-left truncate hover:underline">
+            ${esc(c.nombre)}
+          </button>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button type="button" onclick="renombrarCarpeta('${c.id}', '${esc(c.nombre)}')" class="text-xs px-2 py-1 rounded bg-white border border-[#c59b48]">Renombrar</button>
+            <button type="button" onclick="eliminarCarpetaCompleta('${c.id}', '${esc(c.nombre)}')" class="text-xs px-2 py-1 rounded bg-[#9e1b1b] text-white">Eliminar</button>
+          </div>
+        </div>
       `).join('');
 
-      const archivosEnCarpeta = archivos.filter(a => (a.carpetaId || null) === carpetaActualId);
-      const filtroTexto = document.getElementById('filtro-archivos')?.value || '';
-      const rangoValor = document.getElementById('filtro-rango-archivos')?.value || 'todos';
-      const ordenValor = document.getElementById('orden-archivos')?.value || 'titulo-asc';
+      const q = (document.getElementById('filtro-biblioteca')?.value || '').toLowerCase().trim();
+      const ord = document.getElementById('orden-biblioteca')?.value || 'titulo';
+      let lista = archivos.filter(a => {
+        const enCarpeta = q ? true : ((a.carpetaId || null) === carpetaBibliotecaId);
+        const coincide = !q || `${a.titulo} ${a.compositor} ${a.anioPublicacion || ''}`.toLowerCase().includes(q);
+        return enCarpeta && coincide;
+      });
+      if (ord === 'compositor') lista.sort((a, b) => (a.compositor || '').localeCompare(b.compositor || ''));
+      else if (ord === 'anio') lista.sort((a, b) => (a.anioPublicacion || 9999) - (b.anioPublicacion || 9999));
+      else lista.sort((a, b) => (a.titulo || '').localeCompare(b.titulo || ''));
 
-      const archivosFiltrados = ordenarArchivos(
-        archivosEnCarpeta.filter(a => archivoCoincideConBusqueda(a, filtroTexto) && archivoCoincideConRango(a, rangoValor)),
-        ordenValor
-      );
-
-      const hayFiltrosActivos = Boolean(filtroTexto.trim()) || rangoValor !== 'todos';
-      actualizarContadorArchivos(archivosFiltrados.length, archivosEnCarpeta.length, hayFiltrosActivos);
-      actualizarBarraFiltrosActivos(filtroTexto, rangoValor, archivosFiltrados.length > 0);
-
-      const listaEl = document.getElementById('lista-archivos');
-      if (!archivosFiltrados.length) {
-        if (hayFiltrosActivos) {
-          const resumen = construirResumenFiltrosActivos(filtroTexto, rangoValor, false);
-          listaEl.innerHTML = `
-            <div class="col-span-full bg-[#fdfaf4] border border-dashed border-[#c59b48]/80 rounded-xl p-8 text-center space-y-3">
-              <p class="text-sm font-semibold text-[#1e140e]">No hay obras que coincidan con los filtros activos.</p>
-              ${resumen ? `<div class="flex flex-wrap items-center justify-center gap-2">${resumen}</div>` : ''}
-              <button type="button" onclick="restablecerFiltrosArchivos()"
-                      class="inline-flex items-center gap-1.5 bg-[#1e140e] text-[#f3d999] border border-[#c59b48] text-xs font-semibold px-4 py-2 rounded-lg">
-                ↺ Restablecer filtros
-              </button>
-            </div>
-          `;
-        } else {
-          listaEl.innerHTML = `<div class="col-span-full bg-[#fdfaf4] border border-dashed border-[#c59b48]/60 rounded-xl p-8 text-center text-sm italic text-[#5c4332]">Esta carpeta todavía no tiene obras cargadas.</div>`;
-        }
-        return;
-      }
-
-      listaEl.innerHTML = archivosFiltrados.map(a => {
-        const esAudio = ['audio', 'mp3', 'midi', 'mid'].includes((a.formato || '').toLowerCase());
-        const accion = esAudio
-          ? `<button type="button" onclick='reproducirArchivo(${JSON.stringify(a).replace(/'/g, "&#39;")})' class="text-xs bg-[#1e140e] text-[#f3d999] px-3 py-1.5 rounded-lg font-semibold">▶ Escuchar</button>`
-          : `<button type="button" onclick='abrirVisor(${JSON.stringify(a).replace(/'/g, "&#39;")}, this)' class="text-xs bg-[#f5efe6] text-[#1e140e] border border-[#c59b48] px-3 py-1.5 rounded-lg font-semibold">Ver</button>`;
+      document.getElementById('lista-biblioteca').innerHTML = lista.map(a => {
+        const esAudio = ['audio', 'mp3', 'wav', 'ogg', 'midi', 'mid'].includes((a.formato || '').toLowerCase());
         return `
-          <div class="bg-white border border-[#c59b48]/70 rounded-xl p-3.5 shadow-sm flex items-center justify-between gap-3">
-            <div class="min-w-0 flex-1">
-              <h4 class="font-bold text-sm text-[#1e140e] truncate">${escaparHtml(a.titulo || a.nombreArchivo)}</h4>
-              <p class="text-xs text-[#5c4332] truncate">${escaparHtml(formatearAutoriaArchivo(a))} · <span class="italic">${escaparHtml(a.periodo || 'Renacentista')}</span></p>
+          <div class="bg-white border border-[#c59b48]/70 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <div class="min-w-0">
+              <div class="font-bold text-sm text-[#1e140e] truncate">${esc(a.titulo)}</div>
+              <div class="text-xs text-[#5c4332] truncate">${esc(a.compositor || 'Anónimo')}${a.anioPublicacion ? ' · ' + a.anioPublicacion : ''}</div>
             </div>
-            ${accion}
+            <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+              ${esAudio
+                ? `<button type="button" onclick="reproducirObra('${a.id}')" class="bg-[#1e140e] text-[#f3d999] text-xs font-bold px-3 py-1.5 rounded-lg">Escuchar</button>`
+                : `<button type="button" onclick="abrirVisorObra('${a.id}')" class="bg-[#f5efe6] border border-[#c59b48] text-xs font-bold px-3 py-1.5 rounded-lg">Ver / Descargar</button>`}
+              <button type="button" onclick="editarDocumento('${a.id}')" class="text-xs px-2.5 py-1.5 rounded-lg border border-[#c59b48]">Editar</button>
+              <button type="button" onclick="eliminarDocumento('${a.id}')" class="text-xs px-2.5 py-1.5 rounded-lg bg-[#9e1b1b] text-white">Eliminar</button>
+            </div>
           </div>
         `;
-      }).join('');
+      }).join('') || '<p class="text-sm italic text-[#5c4332]">No hay materiales en esta ubicación.</p>';
     }
 
     async function crearCarpeta(e) {
       e.preventDefault();
-      const input = document.getElementById('nombre-nueva-carpeta');
-      const nombre = input.value.trim();
+      const inp = document.getElementById('nombre-nueva-carpeta');
+      const nombre = inp.value.trim();
       if (!nombre) return;
-      if (supabaseClient) {
-        await supabaseClient.from('carpetas').insert({ nombre, carpeta_padre_id: carpetaActualId, creado_por: sesionActual?.user?.id });
-        await cargarTodoDesdeSupabase();
-      } else {
-        carpetas.push({ id: 'c-' + Date.now(), nombre, padreId: carpetaActualId, periodo: 'General' });
-        renderizarCarpeta();
-      }
-      input.value = '';
+      if (supabaseClient && sesionActual) {
+        const { error } = await supabaseClient.from('carpetas').insert({ nombre, carpeta_padre_id: carpetaBibliotecaId, creado_por: sesionActual.user.id });
+        if (error) { alert(traducirErrorSupabase(error, 'creación de la carpeta')); return; }
+        await cargarDatosSupabase();
+      } else carpetas.push({ id: 'dir-' + Date.now(), nombre, padreId: carpetaBibliotecaId });
+      inp.value = '';
       cerrarModales();
+      renderizarBiblioteca();
     }
+
+    async function renombrarCarpeta(id, nombreActual) {
+      const nuevo = prompt('Nuevo nombre de la carpeta:', nombreActual);
+      if (!nuevo || !nuevo.trim()) return;
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('carpetas').update({ nombre: nuevo.trim() }).eq('id', id);
+        if (error) { alert(traducirErrorSupabase(error, 'cambio de nombre de carpeta')); return; }
+        await cargarDatosSupabase();
+      } else carpetas = carpetas.map(c => c.id === id ? { ...c, nombre: nuevo.trim() } : c);
+      renderizarBiblioteca();
+    }
+
+    async function eliminarCarpetaCompleta(id, nombre) {
+      if (!confirm(`¿Eliminar la carpeta "${nombre}" junto con todas sus subcarpetas y materiales?`)) return;
+      const idsBorrar = obtenerSubcarpetasDescendientes(id);
+      if (supabaseClient) {
+        const rutas = archivos.filter(a => idsBorrar.includes(a.carpetaId)).map(a => a.rutaStorage).filter(Boolean);
+        if (rutas.length) await supabaseClient.storage.from(BUCKET_ARCHIVOS).remove(rutas);
+        const { error } = await supabaseClient.from('carpetas').delete().in('id', idsBorrar);
+        if (error) { alert(traducirErrorSupabase(error, 'eliminación de la carpeta')); return; }
+        await cargarDatosSupabase();
+      } else {
+        archivos = archivos.filter(a => !idsBorrar.includes(a.carpetaId));
+        carpetas = carpetas.filter(c => !idsBorrar.includes(c.id));
+      }
+      if (idsBorrar.includes(carpetaBibliotecaId)) carpetaBibliotecaId = null;
+      renderizarBiblioteca();
+    }
+
+    async function editarDocumento(id) {
+      const doc = archivos.find(a => a.id === id);
+      if (!doc) return;
+      const titulo = prompt('Título de la obra:', doc.titulo);
+      if (!titulo || !titulo.trim()) return;
+      const compositor = prompt('Compositor:', doc.compositor || 'Anónimo') ?? doc.compositor;
+      const anioRaw = prompt('Año (opcional):', doc.anioPublicacion ?? '');
+      const anio = anioRaw && anioRaw.trim() ? Number(anioRaw.trim()) : null;
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('archivos').update({
+          titulo_obra: titulo.trim(),
+          compositor: (compositor || 'Anónimo').trim(),
+          anio_publicacion: Number.isInteger(anio) ? anio : null
+        }).eq('id', id);
+        if (error) { alert(traducirErrorSupabase(error, 'edición del documento')); return; }
+        await cargarDatosSupabase();
+      } else {
+        doc.titulo = titulo.trim();
+        doc.compositor = (compositor || 'Anónimo').trim();
+        doc.anioPublicacion = Number.isInteger(anio) ? anio : null;
+      }
+      renderizarBiblioteca();
+    }
+
+    async function eliminarDocumento(id) {
+      const doc = archivos.find(a => a.id === id);
+      if (!doc || !confirm(`¿Eliminar "${doc.titulo}"?`)) return;
+      if (supabaseClient) {
+        if (doc.rutaStorage) await supabaseClient.storage.from(BUCKET_ARCHIVOS).remove([doc.rutaStorage]);
+        const { error } = await supabaseClient.from('archivos').delete().eq('id', id);
+        if (error) { alert(traducirErrorSupabase(error, 'eliminación del documento')); return; }
+        await cargarDatosSupabase();
+      } else archivos = archivos.filter(a => a.id !== id);
+      renderizarBiblioteca();
+    }
+
+    function actualizarNombreArchivoSubida(e) {
+      const f = e.target.files?.[0];
+      document.getElementById('archivo-nombre-elegido').textContent = f ? f.name : 'Sin archivo seleccionado';
+    }
+
+    async function obtenerUrlObra(a) {
+      if (supabaseClient && a.rutaStorage) {
+        const { data } = await supabaseClient.storage.from(BUCKET_ARCHIVOS).createSignedUrl(a.rutaStorage, 600);
+        if (data?.signedUrl) return data.signedUrl;
+      }
+      if (a.url) return a.url;
+      if (a.demoTexto) return 'data:text/plain;charset=utf-8,' + encodeURIComponent(a.demoTexto);
+      return '';
+    }
+
+    async function abrirVisorObra(id) {
+      const a = archivos.find(x => x.id === id);
+      if (!a) return;
+      const url = await obtenerUrlObra(a);
+      document.getElementById('visor-titulo').textContent = a.titulo;
+      document.getElementById('visor-meta').textContent = `${a.compositor || 'Anónimo'}${a.anioPublicacion ? ' · ' + a.anioPublicacion : ''}`;
+      const dl = document.getElementById('visor-descargar');
+      dl.href = url || '#';
+      dl.setAttribute('download', a.nombreArchivo || 'partitura');
+      const cont = document.getElementById('visor-contenido');
+      if (a.demoTexto) cont.innerHTML = `<div class="bg-[#fdfaf4] text-[#1e140e] p-6 rounded-xl max-w-xl">${esc(a.demoTexto)}</div>`;
+      else if ((a.formato || '').toLowerCase() === 'pdf') cont.innerHTML = `<iframe src="${url}" class="w-full h-full bg-white rounded-lg"></iframe>`;
+      else cont.innerHTML = `<img src="${url}" alt="${esc(a.titulo)}" class="max-h-full max-w-full object-contain rounded-lg" />`;
+      document.getElementById('modal-visor').classList.remove('hidden');
+    }
+
+    async function reproducirObra(id) {
+      const a = archivos.find(x => x.id === id);
+      if (!a) return;
+      detenerDemoAudio();
+      const url = await obtenerUrlObra(a);
+      document.getElementById('rep-titulo').textContent = a.titulo;
+      const dl = document.getElementById('rep-descargar');
+      dl.href = url || '#';
+      dl.setAttribute('download', a.nombreArchivo || 'audio');
+      if (a.demoAudio || !url) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) {
+          audioCtxDemo = new Ctx();
+          oscDemo = audioCtxDemo.createOscillator();
+          oscDemo.frequency.value = 440;
+          oscDemo.connect(audioCtxDemo.destination);
+          oscDemo.start();
+          document.getElementById('rep-estado').textContent = 'Reproduciendo tono de prueba (440 Hz)';
+        }
+      } else {
+        audioElemento.src = url;
+        await audioElemento.play().catch(() => {});
+        document.getElementById('rep-estado').textContent = 'Reproduciendo';
+      }
+      document.getElementById('rep-btn-play').textContent = 'Pausar';
+      document.getElementById('reproductor-barra').classList.remove('hidden');
+    }
+    function detenerDemoAudio() { try { oscDemo?.stop(); audioCtxDemo?.close(); } catch (_) {} oscDemo = null; audioCtxDemo = null; }
+    function toggleAudio() {
+      if (oscDemo) { detenerDemoAudio(); document.getElementById('rep-btn-play').textContent = 'Reproducir'; return; }
+      if (audioElemento.paused) { audioElemento.play(); document.getElementById('rep-btn-play').textContent = 'Pausar'; }
+      else { audioElemento.pause(); document.getElementById('rep-btn-play').textContent = 'Reproducir'; }
+    }
+    function cerrarReproductor() { detenerDemoAudio(); audioElemento.pause(); document.getElementById('reproductor-barra').classList.add('hidden'); }
+    function abrirModalCarpeta() { document.getElementById('modal-carpeta').classList.remove('hidden'); }
+    function abrirModalArchivo() { document.getElementById('modal-archivo').classList.remove('hidden'); }
+    function cerrarModales() { document.getElementById('modal-carpeta').classList.add('hidden'); document.getElementById('modal-archivo').classList.add('hidden'); }
+    function cerrarVisor() { document.getElementById('modal-visor').classList.add('hidden'); }
 
     async function subirArchivo(e) {
       e.preventDefault();
       const msg = document.getElementById('archivo-mensaje');
       const titulo = document.getElementById('archivo-titulo').value.trim();
-      const compositor = document.getElementById('archivo-compositor').value.trim() || 'Anónimo';
-      const parsedAnio = parsearAnioPublicacion(document.getElementById('archivo-anio').value);
-      const periodo = document.getElementById('archivo-periodo').value;
+      const comp = document.getElementById('archivo-compositor').value.trim() || 'Anónimo';
+      const anio = document.getElementById('archivo-anio').value ? Number(document.getElementById('archivo-anio').value) : null;
       const file = document.getElementById('archivo-input').files?.[0];
-
-      if (!parsedAnio.valido) {
-        msg.textContent = 'Ingresá un año válido entre 400 y 2100 o dejalo vacío.';
-        return;
-      }
       if (!file) return;
-
       const ext = file.name.split('.').pop().toLowerCase();
-      const formato = ['mp3', 'wav', 'ogg'].includes(ext) ? 'audio' : ['mid', 'midi'].includes(ext) ? 'midi' : ['mp4', 'webm'].includes(ext) ? 'video' : ext;
-      const rutaStorage = `${carpetaActualId || 'raiz'}/${Date.now()}_${file.name}`;
-
+      const formato = ['mp3','wav','ogg','mid','midi'].includes(ext) ? 'audio' : ext;
       if (supabaseClient && sesionActual) {
-        const { error: upErr } = await supabaseClient.storage.from(BUCKET_ARCHIVOS).upload(rutaStorage, file);
-        if (upErr) { msg.textContent = upErr.message; return; }
-        const { error: insErr } = await supabaseClient.from('archivos').insert({
-          carpeta_id: carpetaActualId,
-          titulo_obra: titulo,
-          compositor,
-          anio_publicacion: parsedAnio.valor,
-          periodo,
-          tipo_formato: formato,
-          nombre_archivo: file.name,
-          ruta_storage: rutaStorage,
-          subido_por: sesionActual.user.id
+        const ruta = `${Date.now()}_${file.name}`;
+        const { error: errUp } = await supabaseClient.storage.from(BUCKET_ARCHIVOS).upload(ruta, file);
+        if (errUp) { msg.textContent = traducirErrorSupabase(errUp, 'subida del archivo'); return; }
+        const { error: errIns } = await supabaseClient.from('archivos').insert({
+          titulo_obra: titulo, compositor: comp, anio_publicacion: anio, tipo_formato: formato,
+          nombre_archivo: file.name, ruta_storage: ruta, carpeta_id: carpetaBibliotecaId, subido_por: sesionActual.user.id
         });
-        if (insErr) { msg.textContent = insErr.message; return; }
-        await cargarTodoDesdeSupabase();
+        if (errIns) { msg.textContent = traducirErrorSupabase(errIns, 'registro del archivo'); return; }
+        await cargarDatosSupabase();
       } else {
-        archivos.unshift({
-          id: 'local-' + Date.now(),
-          carpetaId: carpetaActualId,
-          titulo,
-          compositor,
-          anioPublicacion: parsedAnio.valor,
-          periodo,
-          formato,
-          nombreArchivo: file.name,
-          rutaStorage,
-          url: URL.createObjectURL(file)
-        });
-        renderizarCarpeta();
+        archivos.unshift({ id: 'loc-' + Date.now(), titulo, compositor: comp, anioPublicacion: anio, formato, nombreArchivo: file.name, carpetaId: carpetaBibliotecaId, url: URL.createObjectURL(file) });
       }
+      e.target.reset();
+      document.getElementById('archivo-nombre-elegido').textContent = 'Sin archivo seleccionado';
+      msg.textContent = '';
       cerrarModales();
+      renderizarBiblioteca();
     }
 
-    // =========================================================================
-    // MODALES, VISOR Y FOCO
-    // =========================================================================
-    function registrarDisparador(disparador = null) {
-      if (disparador instanceof HTMLElement) return disparador;
-      const act = document.activeElement;
-      return act instanceof HTMLElement ? (act.closest('button, a, [role="button"]') || act) : null;
+    // ENCUESTAS
+    async function crearEncuesta(e) {
+      e.preventDefault();
+      const preg = document.getElementById('encuesta-pregunta').value.trim();
+      const ops = document.getElementById('encuesta-opciones').value.split(',').map(s => s.trim()).filter(Boolean).map(t => ({ texto: t, votos: 0 }));
+      if (ops.length < 2) { alert('Ingresá al menos dos opciones separadas por coma.'); return; }
+      if (supabaseClient && sesionActual) {
+        const { error } = await supabaseClient.from('encuestas').insert({ pregunta: preg, opciones: ops, creada_por: sesionActual.user.id });
+        if (error) { alert(traducirErrorSupabase(error, 'creación de la encuesta')); return; }
+        await cargarDatosSupabase();
+      } else encuestas.unshift({ id: 'q-' + Date.now(), pregunta: preg, opciones: ops });
+      e.target.reset();
+      renderizarEncuestas();
+    }
+    function votarEncuesta(qId, idx) {
+      const q = encuestas.find(x => x.id === qId);
+      if (!q || !q.opciones[idx]) return;
+      q.opciones[idx].votos = (q.opciones[idx].votos || 0) + 1;
+      renderizarEncuestas();
+    }
+    function renderizarEncuestas() {
+      document.getElementById('lista-encuestas').innerHTML = encuestas.map(q => `
+        <div class="bg-white border border-[#c59b48]/70 rounded-xl p-4 space-y-2.5">
+          <div class="font-bold text-base text-[#1e140e]">${esc(q.pregunta)}</div>
+          <div class="flex flex-wrap gap-2">
+            ${(q.opciones || []).map((o, i) => `<button type="button" onclick="votarEncuesta('${q.id}', ${i})" class="bg-[#f5efe6] hover:bg-[#e8decb] border border-[#c59b48] rounded-lg px-3.5 py-2 text-sm font-semibold">${esc(o.texto)} (${o.votos || 0})</button>`).join('')}
+          </div>
+        </div>
+      `).join('');
     }
 
-    function restaurarFoco(elemento) {
-      if (!elemento || !elemento.isConnected) return;
-      requestAnimationFrame(() => elemento.focus({ preventScroll: false }));
+    // INTEGRANTES + EXCLUSIÓN (SOLO DIRECTOR)
+    async function excluirIntegrante(id, nombre) {
+      if (!esDirector()) return;
+      if (!confirm(`¿Excluir a ${nombre} del ensamble? Esta acción quitará su perfil del directorio.`)) return;
+      if (supabaseClient) {
+        const { error } = await supabaseClient.from('perfiles').delete().eq('id', id);
+        if (error) { alert(traducirErrorSupabase(error, 'exclusión del integrante')); return; }
+        await cargarDatosSupabase();
+      } else integrantes = integrantes.filter(i => i.id !== id);
+      renderizarIntegrantes();
+      renderizarAdmision();
     }
-
-    function abrirModalCarpeta(disparador = null) {
-      disparadorModalActivo = registrarDisparador(disparador);
-      document.getElementById('modal-carpeta').classList.remove('hidden');
-      document.body.classList.add('overflow-hidden');
-    }
-
-    function abrirModalArchivo(disparador = null) {
-      disparadorModalActivo = registrarDisparador(disparador);
-      document.getElementById('archivo-anio').value = '';
-      document.getElementById('archivo-mensaje').textContent = '';
-      document.getElementById('modal-archivo').classList.remove('hidden');
-      document.body.classList.add('overflow-hidden');
-    }
-
-    function cerrarModales() {
-      document.getElementById('modal-carpeta').classList.add('hidden');
-      document.getElementById('modal-archivo').classList.add('hidden');
-      if (document.getElementById('modal-visor').classList.contains('hidden')) {
-        document.body.classList.remove('overflow-hidden');
-      }
-      const objetivo = disparadorModalActivo;
-      disparadorModalActivo = null;
-      restaurarFoco(objetivo);
-    }
-
-    async function abrirVisor(archivo, disparador = null) {
-      disparadorVisorActivo = registrarDisparador(disparador);
-      let url = archivo?.url || '#';
-      if (supabaseClient && archivo?.rutaStorage) {
-        const { data } = await supabaseClient.storage.from(BUCKET_ARCHIVOS).createSignedUrl(archivo.rutaStorage, 300);
-        if (data?.signedUrl) url = data.signedUrl;
-      }
-
-      const esPdf = (archivo?.formato || '').toLowerCase() === 'pdf' || /\.pdf(\?|$)/i.test(url);
-      const esMovil = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-      const btnPestana = document.getElementById('visor-abrir-pestana');
-      const btnDescargar = document.getElementById('visor-descargar');
-      const contenido = document.getElementById('visor-contenido');
-
-      document.getElementById('visor-titulo').textContent = archivo?.titulo || archivo?.nombreArchivo || 'Documento';
-      document.getElementById('visor-meta').textContent = [formatearAutoriaArchivo(archivo), archivo?.periodo].filter(Boolean).join(' · ');
-      btnDescargar.href = url;
-      btnDescargar.setAttribute('download', archivo?.nombreArchivo || 'archivo');
-
-      if (esPdf) {
-        btnPestana.href = url;
-        btnPestana.classList.remove('hidden');
-        contenido.className = 'flex-1 bg-[#2a1d15] overflow-auto flex flex-col p-2 sm:p-4 gap-2';
-        contenido.innerHTML = `
-          ${esMovil ? `<div class="bg-[#fdfaf4] text-[#1e140e] border border-[#c59b48] rounded-lg px-3 py-2 text-xs flex items-center justify-between gap-2"><span>En móviles o tablets algunos PDFs rinden mejor en el visor nativo.</span><a href="${url}" target="_blank" rel="noopener noreferrer" class="font-bold text-[#9e1b1b] underline whitespace-nowrap">Abrir</a></div>` : ''}
-          <iframe src="${url}" class="w-full flex-1 min-h-[320px] rounded-lg bg-white border border-[#c59b48]/50"></iframe>
-        `;
-      } else if ((archivo?.formato || '').toLowerCase() === 'video') {
-        btnPestana.classList.add('hidden');
-        contenido.innerHTML = `<video src="${url}" controls playsinline class="max-h-full max-w-full rounded-lg"></video>`;
-      } else {
-        btnPestana.classList.add('hidden');
-        contenido.innerHTML = `<img src="${url}" alt="${escaparHtml(archivo?.titulo || '')}" class="max-h-full max-w-full object-contain rounded-lg" />`;
-      }
-
-      document.getElementById('modal-visor').classList.remove('hidden');
-      document.body.classList.add('overflow-hidden');
-    }
-
-    function cerrarVisor() {
-      document.getElementById('visor-contenido').innerHTML = '';
-      const btnPestana = document.getElementById('visor-abrir-pestana');
-      btnPestana.href = '#';
-      btnPestana.classList.add('hidden');
-      document.getElementById('modal-visor').classList.add('hidden');
-      if (document.getElementById('modal-carpeta').classList.contains('hidden') && document.getElementById('modal-archivo').classList.contains('hidden')) {
-        document.body.classList.remove('overflow-hidden');
-      }
-      const objetivo = disparadorVisorActivo;
-      disparadorVisorActivo = null;
-      restaurarFoco(objetivo);
-    }
-
-    function configurarCierreModales() {
-      ['modal-carpeta', 'modal-archivo', 'modal-visor'].forEach(id => {
-        const backdrop = document.getElementById(id);
-        backdrop?.addEventListener('click', ev => {
-          if (ev.target !== backdrop) return;
-          id === 'modal-visor' ? cerrarVisor() : cerrarModales();
+    function renderizarIntegrantes() {
+      const q = (document.getElementById('filtro-integrantes')?.value || '').toLowerCase().trim();
+      const conteo = {};
+      integrantes.forEach(i => {
+        (i.instrumento || 'Sin especificar').split(',').map(s => s.trim()).filter(Boolean).forEach(inst => {
+          conteo[inst] = (conteo[inst] || 0) + 1;
         });
       });
-
-      document.addEventListener('keydown', ev => {
-        if (ev.key !== 'Escape') return;
-        if (!document.getElementById('modal-visor')?.classList.contains('hidden')) {
-          ev.preventDefault();
-          cerrarVisor();
-          return;
-        }
-        if (['modal-carpeta', 'modal-archivo'].some(id => !document.getElementById(id)?.classList.contains('hidden'))) {
-          ev.preventDefault();
-          cerrarModales();
-        }
-      });
-    }
-
-    // =========================================================================
-    // REPRODUCTOR, PERSISTENCIA SESSION Y SINCRONIZACIÓN REALTIME
-    // =========================================================================
-    function actualizarPaddingReproductor(activo) {
-      const contenedor = document.getElementById('contenedor-principal') || document.querySelector('main');
-      if (!contenedor) return;
-      contenedor.classList.toggle('pb-28', activo);
-      contenedor.classList.toggle('sm:pb-24', activo);
-    }
-
-    function sincronizarPaddingReproductorInicial() {
-      const barra = document.getElementById('reproductor-barra');
-      actualizarPaddingReproductor(Boolean(barra && !barra.classList.contains('hidden')));
-    }
-
-    function obtenerAlmacenPista() {
-      if (MODO_PERSISTENCIA_PISTA === 'local') return window.localStorage;
-      if (MODO_PERSISTENCIA_PISTA === 'session') return window.sessionStorage;
-      return null;
-    }
-
-    function guardarUltimaPista(archivo) {
-      const storage = obtenerAlmacenPista();
-      if (!storage || !archivo) return;
-      try {
-        storage.setItem(CLAVE_ULTIMA_PISTA, JSON.stringify({
-          id: archivo.id || null,
-          titulo: archivo.titulo || archivo.nombreArchivo || 'Sin título',
-          compositor: archivo.compositor || '',
-          anioPublicacion: archivo.anioPublicacion ?? archivo.anio_publicacion ?? null,
-          periodo: archivo.periodo || '',
-          formato: archivo.formato || '',
-          nombreArchivo: archivo.nombreArchivo || '',
-          rutaStorage: archivo.rutaStorage || ''
-        }));
-      } catch (_) {}
-    }
-
-    function limpiarUltimaPistaGuardada() {
-      try {
-        window.sessionStorage?.removeItem(CLAVE_ULTIMA_PISTA);
-        window.localStorage?.removeItem(CLAVE_ULTIMA_PISTA);
-      } catch (_) {}
-    }
-
-    function leerUltimaPistaGuardada() {
-      const storage = obtenerAlmacenPista();
-      if (!storage) return null;
-      try {
-        const data = JSON.parse(storage.getItem(CLAVE_ULTIMA_PISTA) || 'null');
-        return data && (data.id || data.rutaStorage || data.titulo) ? data : null;
-      } catch (_) { return null; }
-    }
-
-    function actualizarFichaReproductor(pista) {
-      const tituloEl = document.getElementById('rep-titulo');
-      const metaEl = document.getElementById('rep-meta');
-      if (!pista) {
-        tituloEl.textContent = 'Sin pista activa';
-        metaEl.textContent = '';
-        metaEl.classList.add('hidden');
-        return;
-      }
-      const partes = [];
-      if (pista.compositor) partes.push(pista.compositor);
-      if (pista.anioPublicacion) partes.push(String(pista.anioPublicacion));
-      const meta = partes.join(' · ');
-      tituloEl.textContent = pista.titulo || pista.nombreArchivo || 'Sin título';
-      if (meta) {
-        metaEl.textContent = meta;
-        metaEl.classList.remove('hidden');
-      } else {
-        metaEl.textContent = '';
-        metaEl.classList.add('hidden');
-      }
-    }
-
-    function mostrarEstadoTemporalPista(mensaje, duracionMs = 4500) {
-      const estadoEl = document.getElementById('rep-estado');
-      if (!estadoEl) return;
-      estadoEl.textContent = mensaje;
-      if (temporizadorEstadoPista) clearTimeout(temporizadorEstadoPista);
-      temporizadorEstadoPista = setTimeout(() => {
-        temporizadorEstadoPista = null;
-        if (!pistaActual) return;
-        const reproduciendo = Boolean((audioElemento && !audioElemento.paused) || (window.Tone && Tone.Transport?.state === 'started'));
-        estadoEl.textContent = reproduciendo ? 'Reproduciendo' : 'Listo para reanudar';
-      }, duracionMs);
-    }
-
-    function sincronizarPistaConCambioArchivo(evento, filaNueva, filaVieja) {
-      if (!pistaActual) return;
-      const idObjetivo = filaNueva?.id || filaVieja?.id;
-      const rutaObjetivo = filaNueva?.ruta_storage || filaVieja?.ruta_storage;
-      const coincide = (pistaActual.id && idObjetivo && pistaActual.id === idObjetivo) ||
-        (pistaActual.rutaStorage && rutaObjetivo && pistaActual.rutaStorage === rutaObjetivo);
-      if (!coincide) return;
-
-      if (evento === 'DELETE') {
-        cerrarReproductor();
-        return;
-      }
-
-      if (evento === 'UPDATE' && filaNueva) {
-        const tituloAnterior = pistaActual.titulo;
-        const nombreAnterior = pistaActual.nombreArchivo;
-        const compositorAnterior = pistaActual.compositor ?? 'Anónimo';
-        const periodoAnterior = pistaActual.periodo ?? 'Renacentista';
-        const anioAnterior = pistaActual.anioPublicacion ?? null;
-
-        const tituloActualizado = filaNueva.titulo_obra || filaNueva.nombre_archivo || tituloAnterior || 'Sin título';
-        const nombreActualizado = filaNueva.nombre_archivo ?? nombreAnterior;
-        const compositorActualizado = filaNueva.compositor ?? compositorAnterior;
-        const periodoActualizado = filaNueva.periodo ?? periodoAnterior;
-        const anioActualizado = filaNueva.anio_publicacion !== undefined ? filaNueva.anio_publicacion : anioAnterior;
-
-        const fueRenombrada = tituloActualizado !== tituloAnterior || (nombreActualizado && nombreActualizado !== nombreAnterior);
-        const cambiosMeta = [];
-        if (compositorActualizado !== compositorAnterior) cambiosMeta.push('compositor');
-        if (anioActualizado !== anioAnterior) cambiosMeta.push('año de publicación');
-        if (periodoActualizado !== periodoAnterior) cambiosMeta.push('período');
-
-        pistaActual = {
-          ...pistaActual,
-          id: filaNueva.id ?? pistaActual.id,
-          carpetaId: filaNueva.carpeta_id ?? pistaActual.carpetaId,
-          titulo: tituloActualizado,
-          compositor: compositorActualizado,
-          anioPublicacion: anioActualizado,
-          periodo: periodoActualizado,
-          formato: filaNueva.tipo_formato ?? pistaActual.formato,
-          nombreArchivo: nombreActualizado,
-          rutaStorage: filaNueva.ruta_storage ?? pistaActual.rutaStorage
-        };
-
-        actualizarFichaReproductor(pistaActual);
-        guardarUltimaPista(pistaActual);
-
-        if (fueRenombrada && cambiosMeta.length) {
-          mostrarEstadoTemporalPista(`Título, ${cambiosMeta.join(' y ')} actualizados`);
-        } else if (fueRenombrada) {
-          mostrarEstadoTemporalPista('Título actualizado en el archivo');
-        } else if (cambiosMeta.length) {
-          mostrarEstadoTemporalPista(`${cambiosMeta.join(' y ').replace(/^./, c => c.toUpperCase())} actualizado en el archivo`);
-        }
-      }
-    }
-
-    async function reproducirArchivo(archivo) {
-      pistaActual = archivo;
-      let url = archivo?.url || '';
-      if (supabaseClient && archivo?.rutaStorage) {
-        const { data } = await supabaseClient.storage.from(BUCKET_ARCHIVOS).createSignedUrl(archivo.rutaStorage, 300);
-        if (data?.signedUrl) url = data.signedUrl;
-      }
-
-      if (url && url !== '#') {
-        audioElemento.src = url;
-        try { await audioElemento.play(); } catch (_) {}
-      }
-
-      actualizarFichaReproductor(pistaActual);
-      document.getElementById('rep-estado').textContent = 'Reproduciendo';
-      document.getElementById('rep-btn-play').textContent = '⏸ Pausar';
-      guardarUltimaPista(pistaActual);
-      document.getElementById('reproductor-barra').classList.remove('hidden');
-      actualizarPaddingReproductor(true);
-    }
-
-    async function toggleReproduccion() {
-      if (!pistaActual) return;
-      if (!audioElemento.src || audioElemento.src === window.location.href) {
-        await reproducirArchivo(pistaActual);
-        return;
-      }
-      if (audioElemento.paused) {
-        await audioElemento.play();
-        document.getElementById('rep-estado').textContent = 'Reproduciendo';
-        document.getElementById('rep-btn-play').textContent = '⏸ Pausar';
-      } else {
-        audioElemento.pause();
-        document.getElementById('rep-estado').textContent = 'Pausado';
-        document.getElementById('rep-btn-play').textContent = '▶ Reproducir';
-      }
-    }
-
-    function buscarPosicionAudio(pct) {
-      if (!audioElemento.duration) return;
-      audioElemento.currentTime = (Number(pct) / 100) * audioElemento.duration;
-    }
-
-    function cerrarReproductor() {
-      if (temporizadorEstadoPista) {
-        clearTimeout(temporizadorEstadoPista);
-        temporizadorEstadoPista = null;
-      }
-      audioElemento.pause();
-      audioElemento.removeAttribute('src');
-      pistaActual = null;
-      actualizarFichaReproductor(null);
-      limpiarUltimaPistaGuardada();
-      document.getElementById('reproductor-barra').classList.add('hidden');
-      actualizarPaddingReproductor(false);
-    }
-
-    async function restaurarUltimaPistaEnBarra() {
-      const guardada = leerUltimaPistaGuardada();
-      if (!guardada) {
-        sincronizarPaddingReproductorInicial();
-        return;
-      }
-      const coincidencia = archivos.find(a =>
-        (guardada.id && a.id === guardada.id) ||
-        (guardada.rutaStorage && a.rutaStorage === guardada.rutaStorage)
-      );
-      pistaActual = coincidencia || guardada;
-      actualizarFichaReproductor(pistaActual);
-      document.getElementById('rep-estado').textContent = 'Listo para reanudar (guardado en sesión)';
-      document.getElementById('rep-btn-play').textContent = '▶ Reproducir';
-      document.getElementById('reproductor-barra').classList.remove('hidden');
-      actualizarPaddingReproductor(true);
-    }
-
-    // =========================================================================
-    // DIRECTORIO, MI PERFIL Y ADMISIÓN
-    // =========================================================================
-    function renderizarDirectorio() {
-      const filtro = (document.getElementById('filtro-directorio')?.value || '').toLowerCase().trim();
-      const grid = document.getElementById('grid-directorio');
-      const lista = directorio.filter(d => !filtro ||
-        (d.nombre || '').toLowerCase().includes(filtro) ||
-        (d.instrumento || '').toLowerCase().includes(filtro) ||
-        (d.rol || '').toLowerCase().includes(filtro)
-      );
-
-      if (!lista.length) {
-        grid.innerHTML = `<div class="col-span-full text-center py-10 text-[#5c4332] italic">No se encontraron integrantes con ese criterio.</div>`;
-        return;
-      }
-
-      grid.innerHTML = lista.map(d => {
-        let badge = `<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-[#f5efe6] text-[#5c4332] border border-[#c59b48]/50">Integrante</span>`;
-        if (d.rol === 'director') badge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#1e140e] text-[#c59b48] border border-[#c59b48]">Director</span>`;
-        else if (d.rol === 'admin') badge = `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-[#9e1b1b] text-white">Administrador</span>`;
-
-        const iniciales = (d.nombre || 'AM').split(' ').filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('');
-        const avatar = d.avatarUrl
-          ? `<img src="${escaparHtml(d.avatarUrl)}" alt="${escaparHtml(d.nombre)}" class="w-12 h-12 rounded-full object-cover border-2 border-[#c59b48] shrink-0 bg-[#f5efe6]" />`
-          : `<div class="w-12 h-12 rounded-full bg-[#1e140e] text-[#c59b48] border-2 border-[#c59b48] flex items-center justify-center font-bold text-sm shrink-0">${iniciales}</div>`;
-
+      document.getElementById('estadisticas-plantilla').innerHTML = Object.entries(conteo).map(([k, v]) =>
+        `<span class="bg-[#f5efe6] border border-[#c59b48]/70 rounded-full px-3 py-1 text-xs font-bold text-[#1e140e]">${esc(k)}: ${v}</span>`
+      ).join('');
+      const lista = integrantes.filter(i => !q || `${i.nombre} ${i.instrumento}`.toLowerCase().includes(q));
+      document.getElementById('grid-integrantes').innerHTML = lista.map(i => {
+        const puedeExcluir = esDirector() && i.rol !== 'director' && i.id !== perfilActual?.id;
         return `
-          <div class="bg-white border border-[#c59b48]/70 rounded-xl p-4 shadow-sm flex items-center gap-3.5">
-            ${avatar}
+          <div class="bg-white border border-[#c59b48]/70 rounded-xl p-4 flex items-center gap-3">
+            ${i.avatarUrl
+              ? `<img src="${esc(i.avatarUrl)}" alt="${esc(i.nombre)}" class="w-12 h-12 rounded-full object-cover border-2 border-[#c59b48] shrink-0" />`
+              : `<div class="w-12 h-12 rounded-full bg-[#1e140e] text-[#f3d999] flex items-center justify-center font-bold shrink-0">${esc((i.nombre || 'AM').slice(0, 2).toUpperCase())}</div>`}
             <div class="min-w-0 flex-1">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <h4 class="font-bold text-[#1e140e] truncate">${escaparHtml(d.nombre)}</h4>
-                ${badge}
-              </div>
-              <p class="text-xs text-[#9e1b1b] font-medium mt-1">${escaparHtml(d.instrumento || 'Instrumento / registro sin especificar')}</p>
+              <div class="font-bold text-sm text-[#1e140e] truncate">${esc(i.nombre)}</div>
+              <div class="text-xs text-[#9e1b1b] font-medium truncate">${esc(i.instrumento || 'Sin especificar')}</div>
+              ${puedeExcluir ? `<button type="button" onclick="excluirIntegrante('${i.id}', '${esc(i.nombre)}')" class="mt-1.5 text-xs font-bold text-[#9e1b1b] hover:underline">Excluir del ensamble</button>` : ''}
             </div>
           </div>
         `;
       }).join('');
     }
 
-    function actualizarVistaPreviaAvatar(url, nombre) {
-      const img = document.getElementById('perfil-avatar-preview');
-      const ini = document.getElementById('perfil-avatar-iniciales');
-      const btnQuitar = document.getElementById('btn-quitar-avatar');
-      ini.textContent = (nombre || 'AM').split(' ').filter(Boolean).slice(0, 2).map(p => p[0].toUpperCase()).join('') || 'AM';
-      if (url) {
-        img.src = url;
-        img.classList.remove('hidden');
-        ini.classList.add('hidden');
-        btnQuitar.classList.remove('hidden');
-      } else {
-        img.src = '';
-        img.classList.add('hidden');
-        ini.classList.remove('hidden');
-        btnQuitar.classList.add('hidden');
+    // ADMISIÓN (SOLO DIRECTOR)
+    async function gestionarAdmision(id, accion) {
+      if (!esDirector()) return;
+      if (accion === 'aprobar' || accion === 'denegar') {
+        const aprobado = accion === 'aprobar';
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from('perfiles').update({ aprobado }).eq('id', id);
+          if (error) { alert(traducirErrorSupabase(error, 'actualización de admisión')); return; }
+          await cargarDatosSupabase();
+        } else usuariosAdmision = usuariosAdmision.map(u => u.id === id ? { ...u, aprobado } : u);
       }
-    }
-
-    function previsualizarAvatar(e) {
-      const file = e.target.files?.[0];
-      const msg = document.getElementById('perfil-mensaje');
-      if (!file) return;
-      if (file.size > 2 * 1024 * 1024) {
-        msg.textContent = 'La imagen supera los 2 MB.';
-        e.target.value = '';
-        return;
+      if (accion === 'eliminar') {
+        if (!confirm('¿Eliminar esta solicitud o registro de forma permanente?')) return;
+        if (supabaseClient) {
+          const { error } = await supabaseClient.from('perfiles').delete().eq('id', id);
+          if (error) { alert(traducirErrorSupabase(error, 'eliminación de la solicitud')); return; }
+          await cargarDatosSupabase();
+        } else usuariosAdmision = usuariosAdmision.filter(u => u.id !== id);
       }
-      archivoAvatarSeleccionado = file;
-      quitarAvatarSolicitado = false;
-      actualizarVistaPreviaAvatar(URL.createObjectURL(file), document.getElementById('perfil-nombre').value.trim());
+      renderizarAdmision();
+      renderizarIntegrantes();
     }
-
-    function quitarAvatarPerfil() {
-      archivoAvatarSeleccionado = null;
-      quitarAvatarSolicitado = true;
-      document.getElementById('perfil-avatar-input').value = '';
-      actualizarVistaPreviaAvatar('', document.getElementById('perfil-nombre').value.trim());
-    }
-
-    function renderizarMiPerfil() {
-      archivoAvatarSeleccionado = null;
-      quitarAvatarSolicitado = false;
-      document.getElementById('perfil-mensaje').textContent = '';
-      if (supabaseClient && perfilActual) {
-        document.getElementById('perfil-nombre').value = perfilActual.nombre_completo || '';
-        document.getElementById('perfil-email').value = perfilActual.email || sesionActual?.user?.email || '';
-        document.getElementById('perfil-telefono').value = perfilActual.telefono || '';
-        document.getElementById('perfil-domicilio').value = perfilActual.domicilio || '';
-        document.getElementById('perfil-instrumentos').value = perfilActual.instrumento_cuerda || '';
-        document.getElementById('perfil-badge-rol').textContent = `Rol: ${perfilActual.rol || 'integrante'}`;
-        document.getElementById('perfil-badge-estado').textContent = perfilActual.aprobado ? 'Estado: Admitido' : 'Estado: Pendiente';
-        actualizarVistaPreviaAvatar(perfilActual.avatar_url || '', perfilActual.nombre_completo || '');
-      } else {
-        document.getElementById('perfil-nombre').value = 'Integrante (Vista Previa)';
-        document.getElementById('perfil-email').value = 'integrante@antiguomodo.com';
-        document.getElementById('perfil-instrumentos').value = 'Flauta de pico, Soprano 1';
-        actualizarVistaPreviaAvatar('', 'Integrante Vista Previa');
-      }
-    }
-
-    async function guardarMiPerfil(e) {
-      e.preventDefault();
-      const msg = document.getElementById('perfil-mensaje');
-      if (!supabaseClient || !sesionActual) {
-        msg.textContent = 'Cambios simulados (Modo Vista Previa).';
-        return;
-      }
-
-      const nuevoNombre = document.getElementById('perfil-nombre').value.trim();
-      const nuevoEmail = document.getElementById('perfil-email').value.trim();
-      const nuevoTelefono = document.getElementById('perfil-telefono').value.trim();
-      const nuevoDomicilio = document.getElementById('perfil-domicilio').value.trim();
-      const nuevosInstrumentos = document.getElementById('perfil-instrumentos').value.trim();
-      let nuevoAvatarUrl = perfilActual?.avatar_url || null;
-
-      if (archivoAvatarSeleccionado) {
-        const ext = archivoAvatarSeleccionado.name.split('.').pop().toLowerCase() || 'jpg';
-        const ruta = `${sesionActual.user.id}/avatar_${Date.now()}.${ext}`;
-        const { error } = await supabaseClient.storage.from(BUCKET_AVATARES).upload(ruta, archivoAvatarSeleccionado, { upsert: true });
-        if (error) { msg.textContent = 'Error subiendo avatar: ' + error.message; return; }
-        nuevoAvatarUrl = supabaseClient.storage.from(BUCKET_AVATARES).getPublicUrl(ruta).data.publicUrl;
-      } else if (quitarAvatarSolicitado) {
-        nuevoAvatarUrl = null;
-      }
-
-      const { error } = await supabaseClient.from('perfiles').update({
-        nombre_completo: nuevoNombre,
-        email: nuevoEmail,
-        telefono: nuevoTelefono,
-        domicilio: nuevoDomicilio,
-        instrumento_cuerda: nuevosInstrumentos,
-        avatar_url: nuevoAvatarUrl
-      }).eq('id', sesionActual.user.id);
-
-      if (error) { msg.textContent = 'Error al guardar: ' + error.message; return; }
-
-      perfilActual = { ...perfilActual, nombre_completo: nuevoNombre, email: nuevoEmail, telefono: nuevoTelefono, domicilio: nuevoDomicilio, instrumento_cuerda: nuevosInstrumentos, avatar_url: nuevoAvatarUrl };
-      await cargarTodoDesdeSupabase();
-      msg.textContent = '✔ Perfil actualizado correctamente.';
-    }
-
-    function renderizarEnsayos() {
-      document.getElementById('lista-ensayos').innerHTML = ensayos.length
-        ? ensayos.map(e => `<div class="bg-white border border-[#c59b48]/70 rounded-xl p-4"><div class="font-bold text-[#1e140e]">${escaparHtml(e.titulo)}</div><div class="text-xs text-[#5c4332]">${escaparHtml(e.fecha)} · ${escaparHtml(e.lugar)}</div></div>`).join('')
-        : `<p class="text-xs italic text-[#5c4332]">No hay ensayos programados.</p>`;
-    }
-
-    function renderizarEncuestas() {
-      document.getElementById('lista-encuestas').innerHTML = encuestas.length
-        ? encuestas.map(q => `<div class="bg-white border border-[#c59b48]/70 rounded-xl p-4"><div class="font-bold text-[#1e140e]">${escaparHtml(q.pregunta)}</div></div>`).join('')
-        : `<p class="text-xs italic text-[#5c4332]">No hay encuestas activas.</p>`;
-    }
-
     function renderizarAdmision() {
-      document.getElementById('lista-admision').innerHTML = usuarios.length
-        ? usuarios.map(u => `<div class="bg-white border border-[#c59b48]/70 rounded-xl p-3 flex items-center justify-between gap-2"><div><div class="font-bold text-sm">${escaparHtml(u.nombre)}</div><div class="text-xs text-[#5c4332]">${escaparHtml(u.email)} · ${escaparHtml(u.rol)}</div></div><span class="text-xs font-semibold">${u.aprobado ? 'Admitido' : 'Pendiente'}</span></div>`).join('')
-        : `<p class="text-xs italic text-[#5c4332]">Sin registros cargados (conectá Supabase para administrar ingresos).</p>`;
+      const cont = document.getElementById('lista-admision');
+      if (!esDirector()) {
+        cont.innerHTML = '<p class="text-sm text-[#9e1b1b] font-semibold">Solo Dirección puede gestionar admisiones.</p>';
+        return;
+      }
+      cont.innerHTML = usuariosAdmision.length ? usuariosAdmision.map(u => {
+        const estadoBadge = u.aprobado
+          ? '<span class="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-300 px-2.5 py-1 rounded">Admitido</span>'
+          : '<span class="text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 px-2.5 py-1 rounded">Pendiente o denegado</span>';
+        return `
+          <div class="bg-white border border-[#c59b48]/70 rounded-xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="font-bold text-sm text-[#1e140e]">${esc(u.nombre_completo || 'Sin nombre')}</div>
+              <div class="text-xs text-[#5c4332]">${esc(u.email || '')} · ${esc(u.rol || 'integrante')}</div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${estadoBadge}
+              ${!u.aprobado
+                ? `<button type="button" onclick="gestionarAdmision('${u.id}', 'aprobar')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold px-3 py-2 rounded-lg">Admitir</button>`
+                : `<button type="button" onclick="gestionarAdmision('${u.id}', 'denegar')" class="bg-amber-400 hover:bg-amber-500 text-[#1e140e] text-xs font-bold px-3 py-2 rounded-lg">Denegar</button>`}
+              <button type="button" onclick="gestionarAdmision('${u.id}', 'eliminar')" class="bg-[#9e1b1b] hover:bg-[#7e1515] text-white text-xs font-bold px-3 py-2 rounded-lg">Eliminar</button>
+            </div>
+          </div>
+        `;
+      }).join('') : '<p class="text-sm italic text-[#5c4332]">No hay solicitudes ni registros por ahora.</p>';
     }
 
-    // =========================================================================
-    // ARRANQUE
-    // =========================================================================
     restaurarEmailRecordado();
-    configurarCierreModales();
-    renderizarCarpeta();
-    sincronizarPaddingReproductorInicial();
+    inicializarSelectorAnios();
     inicializarSupabase();
   </script>
 </body>
