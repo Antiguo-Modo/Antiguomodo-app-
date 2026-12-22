@@ -705,29 +705,45 @@
     }
 
     async function cargarPerfilYPortal() {
-      const { data: perfil } = await supabaseClient
+      const msg = document.getElementById('auth-mensaje');
+      msg.textContent = 'Cargando tu perfil...';
+
+      const { data: perfil, error: errPerfil } = await supabaseClient
         .from('perfiles')
         .select('*')
         .eq('id', sesionActual.user.id)
-        .single();
+        .maybeSingle();
 
-      perfilActual = perfil;
-      rolActual = perfil?.rol || 'integrante';
-
-      if (!perfil?.aprobado && rolActual !== 'director') {
-        document.getElementById('auth-mensaje').textContent = 'Tu cuenta aún está pendiente de aprobación por Dirección.';
+      if (errPerfil) {
+        msg.textContent = 'Error al leer perfil: ' + errPerfil.message;
         return;
       }
 
+      if (!perfil) {
+        msg.textContent = 'No se encontró tu fila de perfil en Supabase (ID: ' + sesionActual.user.id + ').';
+        return;
+      }
+
+      perfilActual = perfil;
+      rolActual = perfil.rol || 'integrante';
+
+      const estaAprobado = perfil.aprobado === true || rolActual === 'director' || rolActual === 'admin';
+      if (!estaAprobado) {
+        msg.textContent = 'Tu cuenta aún está pendiente de aprobación por Dirección.';
+        return;
+      }
+
+      msg.textContent = '';
       document.getElementById('pantalla-auth').classList.add('hidden');
       document.getElementById('app-portal').classList.remove('hidden');
-      document.getElementById('info-usuario-sesion').textContent = `${perfil.nombre_completo} (${rolActual})`;
+      document.getElementById('info-usuario-sesion').textContent = `${perfil.nombre_completo || perfil.email} (${rolActual})`;
       document.getElementById('tab-admision').classList.toggle('hidden', !(rolActual === 'director' || rolActual === 'admin'));
 
       await cargarTodoDesdeSupabase();
       suscribirCambiosArchivos();
       await restaurarUltimaPistaEnBarra();
     }
+
 
     async function cargarTodoDesdeSupabase() {
       if (!supabaseClient) return;
