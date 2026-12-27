@@ -3,1219 +3,1068 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Antiguo Modo — Portal Interno</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <title>Antiguo Modo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    :root {
+      --pergamino: #f4ece0;
+      --pergamino-oscuro: #e8dcc7;
+      --madera: #2c1d14;
+      --madera-clara: #4b3324;
+      --rubrica: #6f1d1b;
+      --oro: #b3893b;
+      --tinta: #241812;
+      --tinta-suave: #5d4738;
+      --borde: #c5b08a;
+    }
+
+    * { box-sizing: border-box; }
+
     body {
-      background-color: #efe5d3;
-      background-image: radial-gradient(circle at 18% 12%, rgba(197,155,72,.16), transparent 42%),
-                        radial-gradient(circle at 82% 88%, rgba(158,27,27,.08), transparent 45%);
-      color: #1e140e;
-      font-family: Georgia, "Times New Roman", serif;
-      overflow-x: hidden;
+      margin: 0;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 18px;
+      color: var(--tinta);
+      background:
+        radial-gradient(circle at top, rgba(179, 137, 59, 0.14), transparent 55%),
+        var(--pergamino);
+      min-height: 100vh;
     }
-    .marco { background: rgba(253,250,244,.95); border: 1px solid rgba(197,155,72,.68); box-shadow: 0 10px 28px rgba(30,20,14,.08); }
-    .fondo-vela { position: relative; overflow: hidden; }
-    .fondo-vela::before {
-      content: ""; position: absolute; inset: 0; pointer-events: none;
-      background-image: var(--img-vela); background-size: cover; background-position: center;
-      filter: blur(3px) saturate(.9); opacity: .16;
+
+    h1, h2, h3, .titulo-historico {
+      font-family: "Cinzel", Georgia, serif;
+      letter-spacing: 0.04em;
+      color: var(--madera);
+      margin-top: 0;
     }
-    .fondo-vela > * { position: relative; z-index: 1; }
-    .logo-claro { filter: brightness(0) saturate(100%) invert(86%) sepia(24%) saturate(600%) hue-rotate(356deg) brightness(102%); }
-    .texto-contenido { overflow-wrap: anywhere; word-break: break-word; }
+
+    .hidden { display: none !important; }
+
+    /* Feedback táctil en todos los botones */
+    button, .btn, [role="button"] {
+      font-family: "Cinzel", Georgia, serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.03em;
+      background: var(--madera);
+      color: var(--pergamino);
+      border: 1px solid var(--oro);
+      border-radius: 6px;
+      padding: 8px 14px;
+      cursor: pointer;
+      box-shadow: 0 2px 5px rgba(36, 24, 18, 0.22);
+      transition: transform 0.08s ease, box-shadow 0.12s ease, background-color 0.15s ease, filter 0.15s ease;
+    }
+    button:hover:not(:disabled), .btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+      box-shadow: 0 4px 10px rgba(36, 24, 18, 0.3);
+    }
+    button:active:not(:disabled), .btn:active:not(:disabled) {
+      transform: translateY(2px) scale(0.985);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+    button:focus-visible, .btn:focus-visible {
+      outline: 2px solid var(--oro);
+      outline-offset: 2px;
+    }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-rubrica { background: var(--rubrica); }
+    .btn-suave { background: var(--pergamino-oscuro); color: var(--madera); border-color: var(--borde); }
+    .btn-confirmado { background: #2d5a3c !important; border-color: #1e3e29 !important; color: #f4ece0 !important; }
+
+    /* Login sin texto redundante para destacar el logo */
+    #vista-login {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at center, #3b261b 0%, #1b110c 100%);
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--pergamino);
+      border: 2px solid var(--oro);
+      border-radius: 10px;
+      padding: 32px 28px;
+      text-align: center;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
+    }
+    .login-logo {
+      width: 190px;
+      max-width: 100%;
+      height: auto;
+      margin: 0 auto 20px;
+      display: block;
+    }
+
+    /* Shell principal */
+    header.topbar {
+      background: linear-gradient(180deg, #2b1c13 0%, #1d120c 100%);
+      color: var(--pergamino);
+      border-bottom: 2px solid var(--oro);
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img { width: 42px; height: 42px; object-fit: contain; }
+    .brand span { font-family: "Cinzel", serif; font-size: 1.05rem; color: var(--oro); }
+
+    nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+    nav.tabs button.active {
+      background: var(--rubrica);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
+      border-color: #e4be73;
+    }
+
+    .topbar-actions { display: flex; align-items: center; gap: 10px; }
+    .notif-badge {
+      background: var(--rubrica);
+      color: #fff;
+      border: 1px solid var(--oro);
+      border-radius: 999px;
+      padding: 1px 7px;
+      font-size: 0.75rem;
+      margin-left: 4px;
+    }
+
+    main.container { max-width: 1120px; margin: 24px auto; padding: 0 18px 60px; }
+    .panel {
+      background: rgba(255, 250, 240, 0.86);
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 18px;
+      box-shadow: 0 4px 14px rgba(44, 29, 20, 0.08);
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+    .fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    label { display: block; font-size: 0.9rem; font-weight: 700; color: var(--madera-clara); margin-top: 10px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--borde);
+      border-radius: 6px;
+      background: #fffdf8;
+      color: var(--tinta);
+      font-family: "Cormorant Garamond", serif;
+      font-size: 1rem;
+      margin-top: 4px;
+    }
+
+    /* Calendario */
+    .cal-weekdays {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+      text-align: center;
+      font-family: "Cinzel", serif;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--rubrica);
+      margin-bottom: 6px;
+    }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-day {
+      min-height: 76px;
+      border: 1px solid var(--borde);
+      border-radius: 6px;
+      padding: 6px;
+      background: #fffdf8;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      font-size: 0.9rem;
+    }
+    .cal-day.estado-disponible { background: #e8f3eb; border-color: #4f7d5c; }
+    .cal-day.estado-ocupado { background: #f8e6e4; border-color: var(--rubrica); }
+    .cal-day.estado-no_disponible { background: #ece7df; border-color: #8c7b6b; }
+    .cal-day.seleccionado { outline: 2px solid var(--oro); box-shadow: inset 0 0 0 2px var(--madera); }
+    .cal-evento-chip {
+      display: block;
+      font-size: 0.74rem;
+      background: var(--madera);
+      color: var(--pergamino);
+      border-radius: 4px;
+      padding: 2px 5px;
+      margin-top: 3px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    #btn-multi-select.is-active {
+      background: var(--rubrica);
+      color: #fff;
+      border-color: #e4be73;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Foro estilo chat */
+    .foro-chat { display: flex; flex-direction: column; gap: 10px; max-height: 430px; overflow-y: auto; padding: 10px; background: #f8f2e6; border: 1px solid var(--borde); border-radius: 6px; }
+    .burbuja { max-width: 76%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--borde); }
+    .burbuja.propia { align-self: flex-end; background: #eadbc0; border-right: 4px solid var(--rubrica); }
+    .burbuja.ajena { align-self: flex-start; background: #fffdf8; border-left: 4px solid var(--autor-color, var(--oro)); }
+    .burbuja .autor { font-size: 0.8rem; font-weight: 700; color: var(--autor-color, var(--madera)); margin-bottom: 3px; }
+
+    /* Drawer de notificaciones y toast */
+    .drawer { position: fixed; right: 16px; top: 68px; width: 340px; max-width: calc(100vw - 32px); background: var(--pergamino); border: 2px solid var(--oro); border-radius: 8px; padding: 16px; z-index: 50; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); }
+    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--madera); color: var(--pergamino); border: 1px solid var(--oro); padding: 12px 18px; border-radius: 8px; z-index: 60; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35); }
+    .aviso-privacidad { font-size: 0.88rem; color: var(--tinta-suave); background: var(--pergamino-oscuro); border-left: 3px solid var(--oro); padding: 10px 12px; border-radius: 4px; margin-top: 12px; }
+    .item-card { border: 1px solid var(--borde); border-radius: 6px; padding: 12px; background: #fffdf8; margin-bottom: 10px; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col text-base">
+<body>
 
-  <!-- ACCESO / NUEVO INTEGRANTE / RECUPERACIÓN -->
-  <section id="pantalla-auth" class="fondo-vela min-h-screen flex items-center justify-center p-4" style="--img-vela:url('vela-escritorio.jpg')">
-    <div class="marco w-full max-w-md rounded-2xl p-6 sm:p-8 space-y-5">
-      <div class="text-center space-y-2">
-        <img src="logo-oficial.png" alt="Antiguo Modo" onerror="this.src='avatar-rubrica.jpg'" class="h-14 mx-auto object-contain" />
-        <h1 class="text-2xl font-bold text-[#1e140e]">Antiguo Modo</h1>
-      </div>
-
-      <div class="grid grid-cols-2 gap-2 bg-[#f5efe6] p-1 rounded-xl border border-[#c59b48]/50">
-        <button type="button" id="btn-modo-login" onclick="cambiarModoAuth('login')" class="py-2.5 rounded-lg text-sm font-bold bg-[#1e140e] text-[#f3d999]">Iniciar sesión</button>
-        <button type="button" id="btn-modo-registro" onclick="cambiarModoAuth('registro')" class="py-2.5 rounded-lg text-sm font-bold text-[#5c4332]">Nuevo integrante</button>
-      </div>
-
-      <form id="form-login" onsubmit="iniciarSesion(event)" class="space-y-3.5">
-        <div>
-          <label class="block text-sm font-semibold text-[#5c4332] mb-1">Correo electrónico</label>
-          <input type="email" id="login-email" required class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
+  <!-- LOGIN (sin título "Antiguo Modo" redundante) -->
+  <section id="vista-login">
+    <div class="login-card">
+      <img src="assets/logo-antiguo-modo.png" alt="Logo Antiguo Modo" class="login-logo" />
+      <form id="form-login">
+        <label for="login-email">Correo electrónico</label>
+        <input id="login-email" type="email" required />
+        <label for="login-password">Contraseña</label>
+        <input id="login-password" type="password" required />
+        <div class="fila" style="justify-content:center; margin-top:16px;">
+          <button type="submit" id="btn-login">Ingresar</button>
+          <button type="button" id="btn-recuperar" class="btn-suave">Recuperar clave</button>
         </div>
-        <div>
-          <label class="block text-sm font-semibold text-[#5c4332] mb-1">Contraseña</label>
-          <div class="flex gap-2">
-            <input type="password" id="login-password" required class="flex-1 rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
-            <button type="button" onclick="togglePass('login-password', this)" class="px-3 rounded-lg border border-[#c59b48] bg-[#f5efe6] text-xs font-bold">Mostrar</button>
-          </div>
-        </div>
-        <div class="flex items-center justify-between text-xs">
-          <label class="inline-flex items-center gap-2 text-[#5c4332] cursor-pointer">
-            <input type="checkbox" id="recordar-email" class="w-4 h-4" /> Recordar correo
-          </label>
-          <button type="button" onclick="recuperarClave()" class="text-[#9e1b1b] font-semibold underline">Recuperar contraseña</button>
-        </div>
-        <button type="submit" class="w-full bg-[#1e140e] text-[#f3d999] border border-[#c59b48] font-bold py-3 rounded-lg text-sm">Entrar</button>
       </form>
-
-      <form id="form-registro" onsubmit="registrarUsuario(event)" class="hidden space-y-3">
-        <input type="text" id="reg-nombre" required placeholder="Nombre y apellido" class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
-        <input type="email" id="reg-email" required placeholder="Correo electrónico" class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
-        <input type="email" id="reg-email-2" required oninput="validarCoincidenciaAuth()" placeholder="Confirmá tu correo electrónico" class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
-        <input type="password" id="reg-pass" required minlength="6" oninput="validarCoincidenciaAuth()" placeholder="Contraseña (mínimo 6 caracteres)" class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
-        <input type="password" id="reg-pass-2" required minlength="6" oninput="validarCoincidenciaAuth()" placeholder="Confirmá tu contraseña" class="w-full rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
-        <p id="reg-aviso-coincidencia" class="text-xs font-semibold text-[#9e1b1b]"></p>
-        <button type="submit" class="w-full bg-[#9e1b1b] text-white font-bold py-3 rounded-lg text-sm">Enviar solicitud</button>
-      </form>
-
-      <p id="auth-mensaje" class="text-sm text-center text-[#9e1b1b] font-medium min-h-[1.25rem]"></p>
+      <p id="login-mensaje" style="margin-top:12px; color:var(--rubrica);"></p>
     </div>
   </section>
 
-  <!-- PORTAL -->
-   <div id="app-portal" class="hidden flex-1 flex flex-col pb-24">
-    <header class="bg-[#1e140e] text-[#f5efe6] border-b-2 border-[#c59b48] sticky top-0 z-30">
-      <div class="max-w-7xl mx-auto px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-3 min-w-0">
-          <img src="logo-oficial.png" alt="Antiguo Modo" onerror="this.src='avatar-rubrica.jpg'" class="h-9 w-auto object-contain logo-claro shrink-0" />
-          <div class="min-w-0">
-            <div id="info-usuario-sesion" class="text-sm font-bold text-[#f3d999] truncate">Integrante</div>
-            <div id="aviso-global-reciente" class="text-xs text-[#d6c7b2] truncate">Sin novedades recientes</div>
-          </div>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="alternarBandejaAvisos()" class="text-xs bg-[#3a281c] border border-[#c59b48]/60 px-3 py-2 rounded-lg font-bold">Avisos (<span id="contador-avisos">0</span>)</button>
-          <button type="button" onclick="cerrarSesion()" class="text-xs bg-[#3a281c] hover:bg-[#9e1b1b] border border-[#c59b48]/60 px-3 py-2 rounded-lg font-bold">Salir</button>
-        </div>
+  <!-- APP PRINCIPAL -->
+  <div id="vista-app" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <img src="assets/logo-antiguo-modo.png" alt="Logo" />
+        <span>Antiguo Modo</span>
       </div>
-      <nav class="bg-[#2a1d15] border-t border-[#c59b48]/30">
-        <div id="barra-tabs" class="max-w-7xl mx-auto px-3 flex items-center gap-1 overflow-x-auto">
-          <button type="button" data-tab="perfil" onclick="cambiarTab('perfil')" class="tab-btn px-3.5 py-3 text-sm font-bold whitespace-nowrap">Mi Perfil</button>
-          <button type="button" data-tab="biblioteca" onclick="cambiarTab('biblioteca')" class="tab-btn px-3.5 py-3 text-sm font-bold whitespace-nowrap">Biblioteca</button>
-          <button type="button" data-tab="calendario" onclick="cambiarTab('calendario')" class="tab-btn px-3.5 py-3 text-sm font-bold whitespace-nowrap">Calendario</button>
-          <button type="button" data-tab="ensayos" onclick="cambiarTab('ensayos')" class="tab-btn px-3.5 py-3 text-sm font-bold whitespace-nowrap">Ensayos</button>
-          <button type="button" data-tab="conciertos" onclick="cambiarTab('conciertos')" class="tab-btn px-3.5 py-3 text-sm font-bold whitespace-nowrap">Conciertos</button>
-          <button type="button" data-tab="talleres" onclick="cambiarTab('talleres')" class="tab-btn px-3.5 py-3 text-sm font-bold whitespace-nowrap">Talleres</button>
-          <button type="button" data-tab="encuestas" onclick="cambiarTab('encuestas')" class="tab-btn px-3.5 py-3 text-sm font-bold whitespace-nowrap">Encuestas</button>
-          <button type="button" data-tab="foro" onclick="cambiarTab('foro')" class="tab-btn px-3.5 py-3 text-sm font-bold whitespace-nowrap">Foro</button>
-          <button type="button" data-tab="integrantes" onclick="cambiarTab('integrantes')" class="tab-btn px-3.5 py-3 text-sm font-bold whitespace-nowrap">Integrantes</button>
-          <button type="button" id="tab-admision" data-tab="admision" onclick="cambiarTab('admision')" class="hidden tab-btn px-3.5 py-3 text-sm font-bold whitespace-nowrap">Admisión</button>
-        </div>
+      <nav class="tabs" id="nav-tabs">
+        <button data-tab="calendario" class="active">Calendario</button>
+        <button data-tab="ensayos">Ensayos</button>
+        <button data-tab="conciertos">Conciertos</button>
+        <button data-tab="talleres">Talleres</button>
+        <button data-tab="biblioteca">Biblioteca</button>
+        <button data-tab="encuestas">Encuestas</button>
+        <button data-tab="foro">Foro</button>
+        <button data-tab="integrantes">Integrantes</button>
+        <button data-tab="perfil">Mi perfil</button>
+        <button data-tab="admision" id="tab-admision" class="hidden">Admisión</button>
       </nav>
+      <div class="topbar-actions">
+        <button type="button" id="btn-notif-drawer" class="btn-suave">
+          Avisos <span id="notif-badge" class="notif-badge">0</span>
+        </button>
+        <button type="button" id="btn-logout" class="btn-rubrica">Salir</button>
+      </div>
     </header>
 
-    <div id="bandeja-avisos" class="hidden max-w-7xl w-full mx-auto px-4 pt-4">
-      <div class="marco fondo-vela rounded-2xl p-4 space-y-2" style="--img-vela:url('vela-reloj.jpg')">
-        <div class="flex items-center justify-between">
-          <h3 class="font-bold text-sm text-[#1e140e]">Gestor de avisos</h3>
-          <button type="button" onclick="alternarBandejaAvisos()" class="text-xs underline">Cerrar</button>
-        </div>
-        <div id="lista-avisos" class="space-y-1.5 text-sm"></div>
+    <aside id="notif-drawer" class="drawer hidden">
+      <div class="fila" style="justify-content:space-between;">
+        <h3 style="margin:0;">Notificaciones</h3>
+        <button type="button" id="btn-cerrar-drawer" class="btn-suave">Cerrar</button>
       </div>
-    </div>
+      <div id="notif-lista" style="margin-top:12px;"></div>
+    </aside>
 
-    <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-4 py-5 space-y-6">
-      <!-- MI PERFIL -->
-      <section id="vista-perfil" class="space-y-4">
-        <div class="marco rounded-2xl p-5 sm:p-6 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 class="text-xl font-bold">Mi Perfil</h2>
-              <p id="perfil-estado-solicitud" class="text-sm text-[#5c4332]">Estado: Admitido</p>
-            </div>
-            <div class="flex items-center gap-2 text-xs">
-              <img src="logo-medieval.png" alt="Medieval" onerror="this.classList.add('hidden')" class="h-6 opacity-75" />
-              <img src="logo-oficial.png" alt="Oficial" onerror="this.classList.add('hidden')" class="h-6 opacity-90" />
-              <img src="logo-barroco.png" alt="Barroco" onerror="this.classList.add('hidden')" class="h-6 opacity-75" />
-            </div>
-          </div>
-
-          <div class="bg-[#f5efe6] border border-[#c59b48]/60 rounded-xl p-3.5 text-xs sm:text-sm text-[#5c4332]">
-            <strong>Resguardo de datos:</strong> tus datos personales (correo, teléfono y domicilio) no se comparten ni dentro ni fuera del ensamble. En <strong>Integrantes</strong> solo se muestran tu nombre y apellido, avatar, voces/instrumentos y enlaces públicos que elijas sumar.
-          </div>
-
-          <form id="form-perfil" onsubmit="guardarPerfil(event)" class="space-y-4">
-            <div class="flex flex-wrap items-center gap-4">
-              <img id="perfil-avatar-img" src="avatar-rubrica.jpg" alt="Avatar" class="w-16 h-16 rounded-full object-cover border-2 border-[#c59b48]" />
-              <div class="space-y-1">
-                <input type="file" id="perfil-avatar-file" accept="image/*" class="text-xs" />
-                <p class="text-xs text-[#5c4332]">Si no cargás foto, se usa el emblema de rúbrica de Antiguo Modo.</p>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <input type="text" id="perfil-nombre" required placeholder="Nombre y apellido" class="rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
-              <input type="email" id="perfil-email" placeholder="Correo electrónico (privado)" class="rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
-              <input type="text" id="perfil-telefono" placeholder="Teléfono (privado)" class="rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
-              <input type="text" id="perfil-domicilio" placeholder="Domicilio (privado)" class="rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2.5 text-sm" />
-            </div>
-
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-[#f5efe6] p-4 rounded-xl border border-[#c59b48]/50">
-              <div>
-                <div class="text-sm font-bold mb-2">Voces (selección múltiple)</div>
-                <div id="lista-voces-check" class="grid grid-cols-2 gap-1.5 text-sm"></div>
-              </div>
-              <div>
-                <div class="text-sm font-bold mb-2">Instrumentos (selección múltiple)</div>
-                <div id="lista-instrumentos-check" class="grid grid-cols-2 gap-1.5 text-sm max-h-56 overflow-y-auto"></div>
-              </div>
-              <div class="md:col-span-2 flex flex-wrap gap-2 pt-2 border-t border-[#c59b48]/30">
-                <select id="nuevo-inst-cat" class="rounded-lg border border-[#c59b48] bg-white px-3 py-2 text-sm">
-                  <option value="instrumento">Instrumento</option>
-                  <option value="voz">Voz</option>
-                </select>
-                <input type="text" id="nuevo-inst-nombre" placeholder="Nombre si no figura en la lista" class="flex-1 min-w-[180px] rounded-lg border border-[#c59b48] bg-white px-3 py-2 text-sm" />
-                <button type="button" onclick="agregarInstrumentoCatalogo()" class="bg-[#9e1b1b] text-white text-sm font-bold px-4 py-2 rounded-lg">Agregar</button>
-              </div>
-            </div>
-
-            <div class="space-y-2">
-              <div class="flex items-center justify-between">
-                <label class="text-sm font-bold">Enlaces públicos opcionales (web, redes, YouTube)</label>
-                <button type="button" onclick="agregarFilaEnlace()" class="text-xs font-bold bg-[#f5efe6] border border-[#c59b48] px-3 py-1.5 rounded-lg">+ Sumar enlace</button>
-              </div>
-              <div id="contenedor-enlaces-perfil" class="space-y-2"></div>
-            </div>
-
-            <div class="bg-[#f5efe6] border border-[#c59b48]/50 rounded-xl p-4 space-y-2">
-              <div class="text-sm font-bold">Notificaciones emergentes en este dispositivo (desactivadas por defecto)</div>
-              <div class="flex flex-wrap gap-4 text-sm">
-                <label class="inline-flex items-center gap-2"><input type="checkbox" id="notif-calendario" /> Calendario</label>
-                <label class="inline-flex items-center gap-2"><input type="checkbox" id="notif-biblioteca" /> Biblioteca</label>
-                <label class="inline-flex items-center gap-2"><input type="checkbox" id="notif-encuestas" /> Encuestas</label>
-                <label class="inline-flex items-center gap-2"><input type="checkbox" id="notif-foro" /> Foro</label>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-3">
-              <p id="perfil-mensaje" class="text-sm font-medium text-[#5c4332]"></p>
-              <button type="submit" class="bg-[#1e140e] text-[#f3d999] border border-[#c59b48] font-bold px-6 py-3 rounded-lg text-sm">Guardar perfil</button>
-            </div>
-          </form>
-        </div>
-      </section>
-
-      <!-- BIBLIOTECA -->
-        <section id="vista-biblioteca" class="hidden space-y-4">
-        <div class="marco rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-xl font-bold">Biblioteca</h2>
-              <p class="text-sm text-[#5c4332]">Carpetas, subcarpetas, partituras completas y audios.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <label class="inline-flex items-center gap-1.5 text-xs bg-[#f5efe6] border border-[#c59b48] px-3 py-2 rounded-lg font-semibold">
-                <input type="checkbox" id="chk-notif-bib" onchange="toggleNotifSeccion('biblioteca', this.checked)" /> Notificarme
-              </label>
-              <button type="button" id="btn-avisar-bib" onclick="enviarNotificacionManual('biblioteca')" class="hidden bg-[#9e1b1b] text-white text-xs font-bold px-3 py-2 rounded-lg">Enviar notificación</button>
-              <button type="button" onclick="crearCarpetaPrompt()" class="bg-[#f5efe6] border border-[#c59b48] text-xs font-bold px-3 py-2 rounded-lg">+ Carpeta</button>
-              <button type="button" onclick="abrirModalSubida()" class="bg-[#1e140e] text-[#f3d999] border border-[#c59b48] text-xs font-bold px-3 py-2 rounded-lg">Subir obra</button>
-            </div>
-          </div>
-          <div id="migas-bib" class="flex flex-wrap gap-1.5 text-sm bg-[#f5efe6] px-3 py-2 rounded-lg border border-[#c59b48]/40"></div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input type="search" id="buscar-bib" oninput="renderizarBiblioteca()" placeholder="Buscar obra o compositor..." class="flex-1 rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2 text-sm" />
-            <input type="text" id="filtro-compositor-hist" list="lista-compositores-hist" oninput="renderizarBiblioteca()" placeholder="Compositor S. IV–XVIII..." class="rounded-lg border border-[#c59b48]/70 bg-white px-3.5 py-2 text-sm" />
-            <datalist id="lista-compositores-hist"></datalist>
-          </div>
-          <div id="grid-carpetas-bib" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-          <div id="lista-archivos-bib" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-        </div>
-      </section>
-
+    <main class="container">
       <!-- CALENDARIO -->
-      <section id="vista-calendario" class="hidden space-y-4">
-        <div class="marco rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 class="text-xl font-bold">Calendario anual</h2>
-              <p class="text-sm text-[#5c4332]">Eventos vinculados a Ensayos, Conciertos y Talleres. Disponibilidad privada para Dirección.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <label class="inline-flex items-center gap-1.5 text-xs bg-[#f5efe6] border border-[#c59b48] px-3 py-2 rounded-lg font-semibold">
-                <input type="checkbox" id="chk-notif-cal" onchange="toggleNotifSeccion('calendario', this.checked)" /> Notificarme
-              </label>
-              <button type="button" id="btn-avisar-cal" onclick="enviarNotificacionManual('calendario')" class="hidden bg-[#9e1b1b] text-white text-xs font-bold px-3 py-2 rounded-lg">Enviar notificación</button>
-              <select id="cal-anio" onchange="renderizarCalendario()" class="rounded-lg border border-[#c59b48] bg-white px-3 py-2 text-sm font-bold"></select>
-            </div>
+      <section id="sec-calendario" class="panel">
+        <div class="fila" style="justify-content:space-between; margin-bottom:12px;">
+          <div class="fila">
+            <button type="button" id="cal-prev" class="btn-suave">◀</button>
+            <h2 id="cal-titulo" style="margin:0;"></h2>
+            <button type="button" id="cal-next" class="btn-suave">▶</button>
           </div>
-
-          <div class="bg-[#f5efe6] border border-[#c59b48]/60 rounded-xl p-3.5 text-sm space-y-1">
-            <div class="font-bold">Guía rápida en 3 pasos</div>
-            <p class="text-[#5c4332]">1) Tocá un día o activá <strong>Selección múltiple</strong>. 2) Elegí <strong>No disponible</strong>, <strong>Reservado</strong>, <strong>Disponible</strong> o <strong>Limpiar</strong> (o tocá un mismo día: 1=rojo, 2=amarillo, 3=verde, 4=limpiar). 3) Tocá un evento para ir directo a su ficha.</p>
+          <div class="fila">
+            <button type="button" id="btn-multi-select">Selección múltiple</button>
+            <button type="button" data-estado="disponible" class="btn-suave">Disponible</button>
+            <button type="button" data-estado="ocupado" class="btn-suave">Ocupado</button>
+            <button type="button" data-estado="no_disponible" class="btn-suave">No disponible</button>
+            <button type="button" data-estado="" class="btn-suave">Limpiar</button>
+            <button type="button" id="btn-abrir-evento-cal" class="btn-rubrica hidden">+ Agregar evento</button>
+            <button type="button" id="btn-notif-calendario" class="btn-suave">Notificaciones: ON</button>
           </div>
-
-          <div class="flex flex-wrap items-center justify-between gap-2 bg-white border border-[#c59b48]/70 rounded-xl p-3.5">
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="btn-multi-cal" onclick="toggleModoMultiple()" class="text-xs font-bold px-3 py-2 rounded-lg border border-[#c59b48] bg-[#f5efe6]">Selección múltiple: OFF</button>
-              <span id="cal-seleccion-info" class="text-xs font-semibold text-[#5c4332]">Sin fechas seleccionadas</span>
-            </div>
-            <div class="flex flex-wrap gap-1.5">
-              <button type="button" onclick="aplicarEstadoSeleccion('no_disponible')" class="bg-red-600 text-white text-xs font-bold px-3 py-2 rounded-lg">No disponible</button>
-              <button type="button" onclick="aplicarEstadoSeleccion('reservado')" class="bg-amber-400 text-[#1e140e] text-xs font-bold px-3 py-2 rounded-lg">Reservado</button>
-              <button type="button" onclick="aplicarEstadoSeleccion('disponible')" class="bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg">Disponible</button>
-              <button type="button" onclick="aplicarEstadoSeleccion('limpiar')" class="bg-stone-200 text-[#1e140e] text-xs font-bold px-3 py-2 rounded-lg">Limpiar</button>
-            </div>
-          </div>
-
-          <div id="panel-eventos-dia" class="bg-white border border-[#c59b48]/70 rounded-xl p-3.5 space-y-2">
-            <div id="titulo-eventos-dia" class="font-bold text-sm">Eventos del día</div>
-            <div id="lista-eventos-dia" class="flex flex-wrap gap-2 text-sm"></div>
-            <div id="resumen-plantilla-dia" class="hidden pt-2 border-t border-[#e8decb] space-y-1.5"></div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-3 bg-[#f5efe6] p-3 rounded-xl border border-[#c59b48]/50 text-xs sm:text-sm">
-            <label class="inline-flex items-center gap-2 cursor-pointer">
-              <input type="checkbox" id="chk-gcal" onchange="toggleGoogleCalendar(this.checked)" />
-              <span>Vincular eventos (no disponibilidades) con Google Calendar</span>
-            </label>
-            <input type="email" id="gcal-email" placeholder="Correo para Google Calendar (opcional)" class="rounded-lg border border-[#c59b48] bg-white px-3 py-1.5 text-xs" />
-          </div>
-
-          <div id="grilla-calendario" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4"></div>
         </div>
+        <div class="cal-weekdays">
+          <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+        </div>
+        <div id="cal-grid" class="cal-grid"></div>
       </section>
 
       <!-- ENSAYOS / CONCIERTOS / TALLERES -->
-      <section id="vista-ensayos" class="hidden space-y-4"></section>
-      <section id="vista-conciertos" class="hidden space-y-4"></section>
-      <section id="vista-talleres" class="hidden space-y-4"></section>
+      <section id="sec-ensayos" class="panel hidden"></section>
+      <section id="sec-conciertos" class="panel hidden"></section>
+      <section id="sec-talleres" class="panel hidden"></section>
 
-      <!-- ENCUESTAS -->
-      <section id="vista-encuestas" class="hidden space-y-4">
-        <div class="marco rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-xl font-bold">Encuestas</h2>
-            <label class="inline-flex items-center gap-1.5 text-xs bg-[#f5efe6] border border-[#c59b48] px-3 py-2 rounded-lg font-semibold">
-              <input type="checkbox" id="chk-notif-enc" onchange="toggleNotifSeccion('encuestas', this.checked)" /> Notificarme
-            </label>
-          </div>
-          <form onsubmit="crearEncuesta(event)" class="bg-[#f5efe6] border border-[#c59b48]/60 rounded-xl p-4 space-y-3">
-            <input type="text" id="enc-pregunta" required placeholder="Pregunta o tema de la encuesta" class="w-full rounded-lg border border-[#c59b48] bg-white px-3.5 py-2.5 text-sm" />
-            <div id="enc-opciones-lista" class="space-y-2"></div>
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <button type="button" onclick="agregarOpcionEncuesta()" class="bg-white border border-[#c59b48] text-xs font-bold px-3 py-2 rounded-lg">+ Agregar opción</button>
-              <label class="inline-flex items-center gap-2 text-sm"><input type="checkbox" id="enc-multiple" /> Permitir más de una opción</label>
-              <button type="submit" class="bg-[#1e140e] text-[#f3d999] border border-[#c59b48] text-sm font-bold px-5 py-2.5 rounded-lg">Publicar encuesta</button>
+      <!-- FORMULARIO UNIFICADO DE EVENTO -->
+      <section id="panel-form-evento" class="panel hidden">
+        <h3 id="form-evento-titulo">Nuevo evento</h3>
+        <form id="form-evento">
+          <div class="grid-2">
+            <div>
+              <label for="ev-tipo">Tipo</label>
+              <select id="ev-tipo" required>
+                <option value="ensayo">Ensayo</option>
+                <option value="concierto">Concierto</option>
+                <option value="taller">Taller</option>
+              </select>
             </div>
-          </form>
-          <div id="lista-encuestas" class="space-y-3"></div>
-        </div>
+            <div>
+              <label for="ev-titulo">Título</label>
+              <input id="ev-titulo" type="text" required />
+            </div>
+            <div>
+              <label for="ev-fecha">Fecha</label>
+              <input id="ev-fecha" type="date" required />
+            </div>
+            <div class="fila">
+              <div style="flex:1;"><label for="ev-inicio">Inicio</label><input id="ev-inicio" type="time" required /></div>
+              <div style="flex:1;"><label for="ev-fin">Fin</label><input id="ev-fin" type="time" required /></div>
+            </div>
+          </div>
+          <label for="ev-lugar">Lugar</label>
+          <input id="ev-lugar" type="text" required />
+          <label for="ev-detalles">Detalles (repertorio, vestuario, indicaciones)</label>
+          <textarea id="ev-detalles" rows="4"></textarea>
+          <div class="fila" style="margin-top:14px;">
+            <button type="submit" id="btn-guardar-evento">Guardar evento</button>
+            <button type="button" id="btn-cancelar-evento" class="btn-suave">Cancelar</button>
+          </div>
+        </form>
       </section>
 
-      <!-- FORO / CHAT -->
-      <section id="vista-foro" class="hidden space-y-4">
-        <div class="marco rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-xl font-bold">Foro y conversaciones</h2>
-            <div class="flex flex-wrap gap-2">
-              <label class="inline-flex items-center gap-1.5 text-xs bg-[#f5efe6] border border-[#c59b48] px-3 py-2 rounded-lg font-semibold">
-                <input type="checkbox" id="chk-notif-foro" onchange="toggleNotifSeccion('foro', this.checked)" /> Notificarme
-              </label>
-              <button type="button" onclick="abrirModalHilo()" class="bg-[#1e140e] text-[#f3d999] border border-[#c59b48] text-sm font-bold px-4 py-2 rounded-lg">Iniciar conversación</button>
-            </div>
+      <!-- BIBLIOTECA -->
+      <section id="sec-biblioteca" class="panel hidden">
+        <div class="fila" style="justify-content:space-between;">
+          <h2>Biblioteca</h2>
+          <button type="button" id="btn-notif-biblioteca" class="btn-suave">Notificaciones: ON</button>
+        </div>
+        <form id="form-biblioteca" class="fila" style="margin-bottom:14px;">
+          <input id="bib-carpeta" type="text" placeholder="Carpeta (ej. Facsímiles)" style="max-width:240px;" />
+          <input id="bib-archivo" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt,.zip" style="max-width:340px;" />
+          <button type="submit" id="btn-subir-bib">Subir y notificar</button>
+        </form>
+        <div id="bib-preview" style="margin-bottom:12px; color:var(--tinta-suave);"></div>
+        <div id="bib-lista"></div>
+      </section>
+
+      <!-- ENCUESTAS -->
+      <section id="sec-encuestas" class="panel hidden">
+        <div class="fila" style="justify-content:space-between;">
+          <h2>Encuestas</h2>
+          <button type="button" id="btn-notif-encuestas" class="btn-suave">Notificaciones: ON</button>
+        </div>
+        <form id="form-encuesta" class="item-card">
+          <label for="enc-pregunta">Pregunta o título</label>
+          <input id="enc-pregunta" type="text" required />
+          <label for="enc-opciones">Opciones (una por línea)</label>
+          <textarea id="enc-opciones" rows="3" required></textarea>
+          <label class="fila" style="font-weight:400;">
+            <input id="enc-multiple" type="checkbox" style="width:auto; margin:0;" />
+            Permitir más de una selección
+          </label>
+          <button type="submit" id="btn-publicar-encuesta" style="margin-top:12px;">Publicar encuesta</button>
+        </form>
+        <div id="enc-lista"></div>
+      </section>
+
+      <!-- FORO -->
+      <section id="sec-foro" class="panel hidden">
+        <h2>Foro</h2>
+        <form id="form-hilo" class="fila" style="margin-bottom:14px;">
+          <input id="hilo-asunto" type="text" placeholder="Asunto de la conversación" required style="flex:1;" />
+          <button type="submit" id="btn-crear-hilo">Iniciar hilo</button>
+        </form>
+        <div class="grid-2">
+          <div>
+            <h3>Conversaciones</h3>
+            <div id="foro-hilos"></div>
           </div>
-          <div id="grid-hilos-foro" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-          <div id="panel-hilo-activo" class="hidden bg-white border-2 border-[#c59b48] rounded-2xl p-4 space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#e8decb] pb-3">
-              <div>
-                <h3 id="hilo-activo-asunto" class="font-bold text-lg"></h3>
-                <p id="hilo-activo-estado" class="text-xs text-[#5c4332]"></p>
-              </div>
-              <div class="flex gap-2">
-                <button type="button" id="btn-cerrar-hilo" onclick="finalizarHiloActivo()" class="bg-[#9e1b1b] text-white text-xs font-bold px-3 py-2 rounded-lg">Finalizar conversación</button>
-                <button type="button" onclick="cerrarPanelHilo()" class="bg-[#f5efe6] border border-[#c59b48] text-xs font-bold px-3 py-2 rounded-lg">Volver</button>
-              </div>
+          <div>
+            <div class="fila" style="justify-content:space-between;">
+              <h3 id="foro-hilo-actual">Seleccioná un hilo</h3>
+              <button type="button" id="btn-eliminar-hilo-actual" class="btn-rubrica hidden">Eliminar conversación</button>
             </div>
-            <div id="mensajes-hilo" class="space-y-2.5 max-h-96 overflow-y-auto"></div>
-            <form id="form-mensaje-hilo" onsubmit="enviarMensajeHilo(event)" class="space-y-2">
-              <div class="flex flex-wrap gap-1.5 bg-[#f5efe6] p-2 rounded-lg border border-[#c59b48]/50 text-xs">
-                <button type="button" onclick="fmtEditor('bold')" class="px-2 py-1 bg-white border rounded font-bold">N</button>
-                <button type="button" onclick="fmtEditor('italic')" class="px-2 py-1 bg-white border rounded italic">K</button>
-                <button type="button" onclick="fmtEditor('underline')" class="px-2 py-1 bg-white border rounded underline">S</button>
-                <button type="button" onclick="fmtEditor('strikeThrough')" class="px-2 py-1 bg-white border rounded line-through">T</button>
-                <button type="button" onclick="fmtEditor('insertUnorderedList')" class="px-2 py-1 bg-white border rounded">• Lista</button>
-                <button type="button" onclick="fmtEditor('insertOrderedList')" class="px-2 py-1 bg-white border rounded">1. Lista</button>
-                <button type="button" onclick="insertarEnlaceEditor()" class="px-2 py-1 bg-white border rounded">Enlace</button>
-                <button type="button" onclick="insertarEmojiEditor('♪')" class="px-2 py-1 bg-white border rounded">♪</button>
-                <button type="button" onclick="insertarEmojiEditor('✓')" class="px-2 py-1 bg-white border rounded">✓</button>
-              </div>
-              <div id="editor-mensaje-hilo" contenteditable="true" class="min-h-[90px] rounded-xl border border-[#c59b48] bg-[#fdfaf4] p-3 text-sm texto-contenido"></div>
-              <button type="submit" class="bg-[#1e140e] text-[#f3d999] border border-[#c59b48] text-sm font-bold px-5 py-2.5 rounded-lg">Enviar mensaje</button>
-            </form>
+            <div id="foro-mensajes" class="foro-chat"></div>
+            <div class="fila" style="margin-top:10px;">
+              <button type="button" id="btn-emoji-toggle" class="btn-suave">Emojis</button>
+              <input id="foro-texto" type="text" placeholder="Escribí un mensaje..." style="flex:1; margin:0;" />
+              <button type="button" id="btn-enviar-msg">Enviar</button>
+            </div>
+            <div id="emoji-picker" class="fila hidden" style="margin-top:8px;"></div>
           </div>
         </div>
       </section>
 
       <!-- INTEGRANTES -->
-        <section id="vista-integrantes" class="hidden space-y-4">
-        <div class="marco rounded-2xl p-5 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h2 class="text-xl font-bold">Integrantes</h2>
-            <input type="search" id="buscar-integrantes" oninput="renderizarIntegrantes()" placeholder="Buscar por nombre, voz o instrumento..." class="w-full sm:w-72 rounded-lg border border-[#c59b48] bg-white px-3.5 py-2 text-sm" />
-          </div>
-          <div id="grid-integrantes" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-        </div>
+      <section id="sec-integrantes" class="panel hidden">
+        <h2>Integrantes</h2>
+        <input id="buscar-integrante" type="search" placeholder="Buscar por nombre, rol o instrumento..." />
+        <div id="integrantes-lista" class="grid-2" style="margin-top:14px;"></div>
       </section>
 
-      <!-- ADMISIÓN Y ROLES (DIRECCIÓN) -->
-      <section id="vista-admision" class="hidden space-y-4">
-        <div class="marco rounded-2xl p-5 space-y-5">
-          <h2 class="text-xl font-bold">Admisión, roles y catálogo</h2>
-          <div id="lista-admision" class="space-y-2.5"></div>
-          <div class="pt-4 border-t border-[#e8decb] space-y-3">
-            <h3 class="font-bold text-base">Roles del ensamble</h3>
-            <div class="flex flex-wrap gap-2">
-              <input type="text" id="nuevo-rol-nombre" placeholder="Ej. coordinador de gira" class="rounded-lg border border-[#c59b48] bg-white px-3 py-2 text-sm" />
-              <button type="button" onclick="crearRolManual()" class="bg-[#1e140e] text-[#f3d999] text-sm font-bold px-4 py-2 rounded-lg">Crear rol</button>
-            </div>
-            <div id="lista-roles-chip" class="flex flex-wrap gap-2"></div>
-          </div>
-          <div class="pt-4 border-t border-[#e8decb] space-y-3">
-            <h3 class="font-bold text-base">Corregir voces e instrumentos del catálogo</h3>
-            <div id="lista-catalogo-admin" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
-          </div>
-        </div>
+      <!-- MI PERFIL -->
+      <section id="sec-perfil" class="panel hidden">
+        <h2>Mi perfil</h2>
+        <form id="form-perfil">
+          <label for="perfil-nombre">Nombre completo</label>
+          <input id="perfil-nombre" type="text" required />
+          <label for="perfil-fecha-nac">Fecha de nacimiento</label>
+          <input id="perfil-fecha-nac" type="date" />
+          <label for="perfil-avatar">URL de foto de perfil</label>
+          <input id="perfil-avatar" type="url" />
+          <p class="aviso-privacidad">
+            No se compartirán datos personales con los otros usuarios excepto tu <strong>nombre</strong>, <strong>foto de perfil</strong> y <strong>roles</strong>.
+          </p>
+          <button type="submit" id="btn-guardar-perfil" style="margin-top:14px;">Guardar perfil</button>
+        </form>
+      </section>
+
+      <!-- ADMISIÓN (solo Director) -->
+      <section id="sec-admision" class="panel hidden">
+        <h2>Admisión y Catálogo</h2>
+        <h3>Solicitudes de integrantes</h3>
+        <div id="admision-solicitudes"></div>
+        <h3 style="margin-top:20px;">Instrumentos y voces (por familia, orden alfabético)</h3>
+        <form id="form-catalogo" class="fila" style="margin-bottom:12px;">
+          <input id="cat-nombre" type="text" placeholder="Nombre (ej. Viola da gamba)" required style="max-width:240px;" />
+          <select id="cat-familia" style="max-width:220px;">
+            <option>Vientos</option>
+            <option>Cuerdas pulsadas</option>
+            <option>Cuerdas frotadas</option>
+            <option>Teclados</option>
+            <option>Percusión</option>
+          </select>
+          <button type="submit" id="btn-agregar-cat">Agregar</button>
+        </form>
+        <div id="catalogo-por-familia"></div>
       </section>
     </main>
   </div>
 
-  <!-- MODALES -->
-  <div id="modal-subida" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-    <div class="marco fondo-vela rounded-2xl w-full max-w-lg p-5 space-y-3" style="--img-vela:url('vela-pluma.jpg')">
-      <h3 class="font-bold text-base">Subir obra a Biblioteca</h3>
-      <form onsubmit="subirObra(event)" class="space-y-3">
-        <input type="text" id="obra-titulo" required placeholder="Título" class="w-full rounded-lg border border-[#c59b48] bg-white px-3 py-2 text-sm" />
-        <input type="text" id="obra-compositor" list="lista-compositores-hist" placeholder="Compositor (S. IV–XVIII)" class="w-full rounded-lg border border-[#c59b48] bg-white px-3 py-2 text-sm" />
-        <input type="number" id="obra-anio" placeholder="Año (opcional)" class="w-full rounded-lg border border-[#c59b48] bg-white px-3 py-2 text-sm" />
-        <input type="file" id="obra-archivo" required accept=".pdf,.doc,.docx,.mp3,.wav,.ogg,.mid,.midi,.png,.jpg,.jpeg" class="text-xs" />
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="cerrarModales()" class="px-3 py-2 text-sm rounded-lg border border-[#c59b48] bg-white">Cancelar</button>
-          <button type="submit" class="px-4 py-2 text-sm font-bold rounded-lg bg-[#1e140e] text-[#f3d999]">Guardar</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="modal-visor" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-2 sm:p-4">
-    <div id="visor-caja" class="fondo-vela bg-[#fdfaf4] border-2 border-[#c59b48] rounded-2xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden" style="--img-vela:url('vela-pluma.jpg')">
-      <div class="bg-[#1e140e] text-[#f5efe6] px-4 py-3 flex flex-wrap items-center justify-between gap-2">
-        <div class="min-w-0">
-          <h3 id="visor-titulo" class="font-bold text-sm text-[#f3d999] truncate"></h3>
-          <p id="visor-meta" class="text-xs text-[#d6c7b2] truncate"></p>
-        </div>
-        <div class="flex items-center gap-2">
-          <button type="button" onclick="alternarPantallaCompletaVisor()" class="text-xs bg-[#3a281c] border border-[#c59b48] px-3 py-1.5 rounded-lg font-bold">Pantalla completa</button>
-          <a id="visor-descargar" href="#" download class="text-xs bg-[#c59b48] text-[#1e140e] px-3 py-1.5 rounded-lg font-bold">Descargar</a>
-          <button type="button" onclick="cerrarVisor()" class="text-xs px-2 py-1">Cerrar</button>
-        </div>
-      </div>
-      <div id="visor-cuerpo" class="flex-1 overflow-auto p-3 flex flex-col items-center justify-center gap-3"></div>
-    </div>
-  </div>
-
-  <div id="modal-hilo" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
-    <div class="marco rounded-2xl w-full max-w-md p-5 space-y-3">
-      <h3 class="font-bold text-base">Iniciar conversación</h3>
-      <form onsubmit="crearHiloForo(event)" class="space-y-3">
-        <input type="text" id="hilo-asunto-input" required placeholder="Asunto de la conversación" class="w-full rounded-lg border border-[#c59b48] bg-white px-3 py-2.5 text-sm" />
-        <div class="flex justify-end gap-2">
-          <button type="button" onclick="cerrarModales()" class="px-3 py-2 text-sm rounded-lg border border-[#c59b48] bg-white">Cancelar</button>
-          <button type="submit" class="px-4 py-2 text-sm font-bold rounded-lg bg-[#1e140e] text-[#f3d999]">Iniciar hilo</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- REPRODUCTOR PERSISTENTE -->
-  <div id="reproductor-barra" class="hidden fondo-vela fixed bottom-0 inset-x-0 z-40 bg-[#1e140e] text-[#f5efe6] border-t-2 border-[#c59b48] px-4 py-3" style="--img-vela:url('vela-flauta.jpg')">
-    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
-      <div class="min-w-0">
-        <div id="rep-titulo" class="text-sm font-bold text-[#f3d999] truncate"></div>
-        <div id="rep-estado" class="text-xs text-[#d6c7b2]">Reproduciendo</div>
-      </div>
-      <div class="flex items-center gap-2">
-        <button type="button" id="rep-toggle" onclick="toggleAudio()" class="bg-[#c59b48] text-[#1e140e] text-xs font-bold px-4 py-2 rounded-lg">Pausar</button>
-        <a id="rep-descargar" href="#" download class="bg-[#3a281c] text-[#f3d999] border border-[#c59b48]/60 text-xs font-bold px-3 py-2 rounded-lg">Descargar</a>
-        <button type="button" onclick="cerrarReproductor()" class="text-xs px-2 py-1">Cerrar</button>
-      </div>
-    </div>
-  </div>
+  <div id="toast" class="toast hidden"></div>
 
   <script>
- const SUPABASE_URL = 'https://fxzwhitffbqhotocwnhh.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_eg0LJrOW5WsS5Ilq0IQlGA_xv5DG5yB';
-    const BUCKET_ARCHIVOS = 'archivo-ensamble';
-    const BUCKET_AVATARES = 'avatares';
-    const CLAVE_EMAIL = 'antiguo_modo_email_v2';
-
-    const COMPOSITORES_HIST = [
-      'Gregorio Magno (c. 540–604)','Hildegard von Bingen (1098–1179)','Pérotin (fl. c. 1200)','Guillaume de Machaut (c. 1300–1377)',
-      'Francesco Landini (c. 1325–1397)','John Dunstaple (c. 1390–1453)','Guillaume Du Fay (c. 1397–1474)','Johannes Ockeghem (c. 1410–1497)',
-      'Josquin des Prez (c. 1450–1521)','Heinrich Isaac (c. 1450–1517)','Pierre de La Rue (c. 1452–1518)','Clément Janequin (c. 1485–1558)',
-      'Cristóbal de Morales (c. 1500–1553)','Thomas Tallis (c. 1505–1585)','Giovanni Pierluigi da Palestrina (c. 1525–1594)','Orlando di Lasso (1532–1594)',
-      'William Byrd (c. 1540–1623)','Tomás Luis de Victoria (1548–1611)','Carlo Gesualdo (1566–1613)','Claudio Monteverdi (1567–1643)',
-      'Girolamo Frescobaldi (1583–1643)','Heinrich Schütz (1585–1672)','Barbara Strozzi (1619–1677)','Jean-Baptiste Lully (1632–1687)',
-      'Dietrich Buxtehude (c. 1637–1707)','Arcangelo Corelli (1653–1713)','Marin Marais (1656–1728)','Henry Purcell (1659–1695)',
-      'François Couperin (1668–1733)','Antonio Vivaldi (1678–1741)','Georg Philipp Telemann (1681–1767)','Jean-Philippe Rameau (1683–1764)',
-      'Johann Sebastian Bach (1685–1750)','Georg Friedrich Händel (1685–1759)','Domenico Scarlatti (1685–1757)'
-    ];
-    const PALETA_HILOS = ['#2c4c5b','#7c2d12','#3f5e3a','#5b3a63','#854d0e'];
-
-    let sb = null, sesion = null, perfil = null, rolActual = 'integrante', tabActiva = 'perfil';
-    let rolesCatalogo = ['director','integrante','administrador','gestor de conciertos','community manager','fotógrafo','diseñador de gráfica e imagen'];
-    let catalogoInst = {
-      voz: ['Alto 1','Alto 2','Bajo 1','Bajo 2','Soprano 1','Soprano 2','Tenor 1','Tenor 2'],
-      instrumento: ['Arpa','Chirimía','Clave','Cornetto','Flauta de pico','Laúd','Órgano positivo','Percusión histórica','Sacabuche','Tiorba','Traverso','Trompeta','Viola da gamba','Violín barroco','Violonchelo'].sort((a,b)=>a.localeCompare(b))
+    // === CONFIGURACIÓN (completar con tus credenciales de Supabase) ===
+    const SUPABASE_URL = "https://fxzwhitffbqhotocwnhh.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_eg0LJrOW5WsS5Ilq0IQlGA_xv5DG5yB";
+    const TABLAS = {
+      perfiles: "perfiles",
+      eventos: "eventos_internos",
+      disponibilidad: "disponibilidad_fechas",
+      biblioteca: "biblioteca_archivos",
+      encuestas: "encuestas",
+      hilos: "foro_hilos",
+      mensajes: "foro_mensajes",
+      catalogo: "catalogo_instrumentos"
     };
-    let carpetas = [], carpetaActual = null, archivos = [], eventos = [];
-    let encuestas = [], votosEncuestas = {}, hilosForo = [], mensajesForo = {}, hiloActivoId = null;
-    let integrantes = [], usuariosAdm = [], avisos = [];
-    let dispPropia = {}, dispPorUsuario = {}, seleccionMulti = new Set(), modoMultiple = false, cicloToque = {}, diaActivo = null;
-    let audioEl = new Audio(), audioCtx = null, osc = null;
+    const FAMILIAS = ["Vientos", "Cuerdas pulsadas", "Cuerdas frotadas", "Teclados", "Percusión"];
+    const EMOJIS = ["😀", "😂", "❤️", "👍", "👏", "🙏", "🎉", "🔥", "🤔", "🎶", "🎻", "🏛️"];
 
-    const esc = v => String(v ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
-    const esDirector = () => rolActual === 'director';
-    const puedeEditarSeccion = tab => esDirector() || Boolean(perfil?.permisos_tabs?.[tab]);
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    function traducirErrorSupabase(err, ctx = 'operación') {
-      if (!err) return `No se pudo completar la ${ctx}.`;
-      const t = `${err.code || ''} ${err.message || ''}`.toLowerCase();
-      if (t.includes('invalid login')) return 'El correo o la contraseña no son correctos.';
-      if (t.includes('email not confirmed')) return 'Todavía no confirmaste tu correo electrónico.';
-      if (t.includes('already registered')) return 'Ya existe una cuenta con ese correo.';
-      if (t.includes('password')) return 'La contraseña debe tener al menos 6 caracteres.';
-      if (t.includes('row-level security') || t.includes('permission denied')) return 'La acción está restringida por permisos de seguridad.';
-      if (t.includes('infinite recursion')) return 'Error de reglas en perfiles; avisá a Dirección.';
-      if (t.includes('jwt') || t.includes('session')) return 'Tu sesión venció; volvé a ingresar.';
-      if (t.includes('fetch') || t.includes('network')) return 'Sin conexión con el servidor.';
-      return `No se pudo completar la ${ctx}.`;
-    }
+    const state = {
+      user: null,
+      perfil: null,
+      esDirector: false,
+      calFecha: new Date(),
+      multiSelect: false,
+      fechasSeleccionadas: new Set(),
+      eventos: [],
+      disponibilidad: {},
+      hiloActual: null,
+      canalForo: null,
+      editandoEventoId: null
+    };
 
-    function cambiarModoAuth(m) {
-      const login = m === 'login';
-      document.getElementById('form-login').classList.toggle('hidden', !login);
-      document.getElementById('form-registro').classList.toggle('hidden', login);
-      document.getElementById('btn-modo-login').className = login ? 'py-2.5 rounded-lg text-sm font-bold bg-[#1e140e] text-[#f3d999]' : 'py-2.5 rounded-lg text-sm font-bold text-[#5c4332]';
-      document.getElementById('btn-modo-registro').className = !login ? 'py-2.5 rounded-lg text-sm font-bold bg-[#1e140e] text-[#f3d999]' : 'py-2.5 rounded-lg text-sm font-bold text-[#5c4332]';
-      document.getElementById('auth-mensaje').textContent = '';
-    }
-    function togglePass(id, btn) {
-      const el = document.getElementById(id);
-      el.type = el.type === 'password' ? 'text' : 'password';
-      btn.textContent = el.type === 'password' ? 'Mostrar' : 'Ocultar';
-    }
-    function validarCoincidenciaAuth() {
-      const e1 = document.getElementById('reg-email').value.trim(), e2 = document.getElementById('reg-email-2').value.trim();
-      const p1 = document.getElementById('reg-pass').value, p2 = document.getElementById('reg-pass-2').value;
-      const msgs = [];
-      if (e2 && e1 !== e2) msgs.push('Los correos no coinciden.');
-      if (p2 && p1 !== p2) msgs.push('Las contraseñas no coinciden.');
-      document.getElementById('reg-aviso-coincidencia').textContent = msgs.join(' ');
-      return msgs.length === 0;
-    }
-    async function recuperarClave() {
-      const email = document.getElementById('login-email').value.trim();
-      if (!email) { document.getElementById('auth-mensaje').textContent = 'Escribí tu correo arriba para enviar el enlace de recuperación.'; return; }
-      if (!sb) return;
-      const { error } = await sb.auth.resetPasswordForEmail(email);
-      document.getElementById('auth-mensaje').textContent = error ? traducirErrorSupabase(error, 'recuperación') : 'Te enviamos un correo para restablecer tu contraseña.';
-    }
-    async function iniciarSesion(e) {
-      e.preventDefault();
-      const email = document.getElementById('login-email').value.trim();
-      const password = document.getElementById('login-password').value;
-      try { document.getElementById('recordar-email').checked ? localStorage.setItem(CLAVE_EMAIL, email) : localStorage.removeItem(CLAVE_EMAIL); } catch (_) {}
-      if (!sb) { document.getElementById('auth-mensaje').textContent = 'Completá SUPABASE_URL y SUPABASE_ANON_KEY en index.html.'; return; }
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) { document.getElementById('auth-mensaje').textContent = traducirErrorSupabase(error, 'inicio de sesión'); return; }
-      sesion = data.session;
-      await cargarPerfilYPortal();
-    }
-    async function registrarUsuario(e) {
-      e.preventDefault();
-      if (!validarCoincidenciaAuth()) return;
-      if (!sb) return;
-      const { error } = await sb.auth.signUp({
-        email: document.getElementById('reg-email').value.trim(),
-        password: document.getElementById('reg-pass').value,
-        options: { data: { nombre_completo: document.getElementById('reg-nombre').value.trim() } }
-      });
-      document.getElementById('auth-mensaje').textContent = error ? traducirErrorSupabase(error, 'solicitud') : 'Solicitud enviada. Queda pendiente de aprobación por Dirección.';
-    }
-    async function cerrarSesion() {
-      cerrarReproductor();
-      if (sb) await sb.auth.signOut();
-      sesion = null; perfil = null; rolActual = 'integrante';
-      document.getElementById('app-portal').classList.add('hidden');
-      document.getElementById('pantalla-auth').classList.remove('hidden');
+    const $ = (id) => document.getElementById(id);
+
+    function toast(msg) {
+      const el = $("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => el.classList.add("hidden"), 2800);
     }
 
-    async function initApp() {
-      try { const s = localStorage.getItem(CLAVE_EMAIL); if (s) { document.getElementById('login-email').value = s; document.getElementById('recordar-email').checked = true; } } catch (_) {}
-      document.getElementById('lista-compositores-hist').innerHTML = COMPOSITORES_HIST.map(c => `<option value="${esc(c)}"></option>`).join('');
-      const selY = document.getElementById('cal-anio');
-      const y0 = new Date().getFullYear();
-      [y0, y0+1].forEach(y => { const o = document.createElement('option'); o.value = y; o.textContent = y; selY.appendChild(o); });
-      agregarOpcionEncuesta(); agregarOpcionEncuesta();
-      construirSeccionesEventos();
-
-      if (SUPABASE_URL && !SUPABASE_URL.startsWith('TU_') && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith('TU_') && window.supabase) {
-        sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-        const { data } = await sb.auth.getSession();
-        if (data.session) { sesion = data.session; await cargarPerfilYPortal(); }
-      }
+    function feedbackBoton(btn, texto = "Listo", ms = 1300) {
+      if (!btn) return;
+      const prev = btn.textContent;
+      btn.disabled = true;
+      btn.classList.add("btn-confirmado");
+      btn.textContent = texto;
+      setTimeout(() => {
+        btn.classList.remove("btn-confirmado");
+        btn.textContent = prev;
+        btn.disabled = false;
+      }, ms);
     }
 
-    async function cargarPerfilYPortal() {
-      const { data: p, error } = await sb.from('perfiles').select('*').eq('id', sesion.user.id).maybeSingle();
-      if (error) { document.getElementById('auth-mensaje').textContent = traducirErrorSupabase(error, 'perfil'); return; }
-      perfil = p; rolActual = p?.rol || 'integrante';
-      if (!p?.aprobado && !['director','admin'].includes(rolActual)) {
-        document.getElementById('auth-mensaje').textContent = 'Tu solicitud está pendiente de aprobación por Dirección.';
-        return;
-      }
-      document.getElementById('pantalla-auth').classList.add('hidden');
-      document.getElementById('app-portal').classList.remove('hidden');
-      document.getElementById('info-usuario-sesion').textContent = `${p.nombre_completo || sesion.user.email} · ${rolActual}`;
-      document.getElementById('tab-admision').classList.toggle('hidden', !esDirector());
-      await cargarDatos();
-      sincronizarChecksNotif();
-      cambiarTab('perfil');
+    function acentoAutor(id = "") {
+      const paleta = ["#6f1d1b", "#2d5a3c", "#2c4c6b", "#7a5828", "#5b366a"];
+      let h = 0;
+      for (let i = 0; i < id.length; i++) h = id.charCodeAt(i) + ((h << 5) - h);
+      return paleta[Math.abs(h) % paleta.length];
     }
 
-    async function cargarDatos() {   
-      const [rRoles, rCat, rCarp, rArch, rEv, rEnc, rVotos, rHilos, rMsgs, rDir, rDisp, rAvisos] = await Promise.all([
-        sb.from('roles_catalogo').select('*'),
-        sb.from('catalogo_instrumentos').select('*'),
-        sb.from('carpetas').select('*').order('nombre'),
-        sb.from('archivos').select('*').order('creado_en', { ascending: false }),
-        sb.from('eventos_internos').select('*').order('fecha_hora'),
-        sb.from('encuestas').select('*').order('creado_en', { ascending: false }),
-        sb.from('encuesta_votos').select('*'),
-        sb.from('foro_hilos').select('*').order('creado_en', { ascending: false }),
-        sb.from('foro_mensajes').select('*').order('creado_en'),
-        sb.from('directorio_integrantes').select('*').order('nombre_completo'),
-        sb.from('disponibilidades').select('*'),
-        sb.from('notificaciones_log').select('*').order('creado_en', { ascending: false }).limit(30)
-      ]);
-      if (rRoles?.data?.length) rolesCatalogo = rRoles.data.map(x => x.nombre);
-      if (rCat?.data?.length) {
-        catalogoInst.voz = rCat.data.filter(x => x.categoria === 'voz').map(x => x.nombre).sort((a,b)=>a.localeCompare(b));
-        catalogoInst.instrumento = rCat.data.filter(x => x.categoria === 'instrumento').map(x => x.nombre).sort((a,b)=>a.localeCompare(b));
-      }
-      if (rCarp?.data) carpetas = rCarp.data.map(c => ({ id: c.id, nombre: c.nombre, padreId: c.carpeta_padre_id || null }));
-      if (rArch?.data) archivos = rArch.data.map(a => ({ id: a.id, titulo: a.titulo_obra, compositor: a.compositor || '', anio: a.anio_publicacion, formato: a.tipo_formato, nombreArchivo: a.nombre_archivo, ruta: a.ruta_storage, carpetaId: a.carpeta_id || null }));
-      if (rEv?.data) eventos = rEv.data.map(e => ({ id: e.id, tipo: e.tipo || 'ensayo', titulo: e.titulo, fecha: (e.fecha_hora||'').slice(0,16), horaFin: e.hora_fin || '', lugar: e.lugar || '', material: e.material || '', vestuario: e.vestuario || '', vinculado: e.vinculado_calendario !== false }));
-      if (rEnc?.data) encuestas = rEnc.data;
-      votosEncuestas = {};
-      (rVotos?.data || []).forEach(v => {
-        if (!votosEncuestas[v.encuesta_id]) votosEncuestas[v.encuesta_id] = {};
-        if (!votosEncuestas[v.encuesta_id][v.opcion_idx]) votosEncuestas[v.encuesta_id][v.opcion_idx] = new Set();
-        votosEncuestas[v.encuesta_id][v.opcion_idx].add(v.usuario_id);
-      });
-      if (rHilos?.data) hilosForo = rHilos.data;
-      mensajesForo = {};
-      (rMsgs?.data || []).forEach(m => { (mensajesForo[m.hilo_id] = mensajesForo[m.hilo_id] || []).push(m); });
-      if (rDir?.data) integrantes = rDir.data;
-      dispPropia = {}; dispPorUsuario = {};
-      (rDisp?.data || []).forEach(d => {
-        (dispPorUsuario[d.usuario_id] = dispPorUsuario[d.usuario_id] || {})[d.fecha_iso] = d.estado;
-        if (d.usuario_id === sesion.user.id) dispPropia[d.fecha_iso] = d.estado;
-      });
-      if (rAvisos?.data) { avisos = rAvisos.data; renderizarAvisos(); }
-      if (esDirector()) {
-        const rAdm = await sb.from('perfiles').select('*').order('creado_en', { ascending: false });
-        if (rAdm?.data) usuariosAdm = rAdm.data;
-      }
-    }
-
-    function cambiarTab(tab) {
-      if (tab === 'admision' && !esDirector()) tab = 'perfil';
-      tabActiva = tab;
-      document.querySelectorAll('.tab-btn').forEach(b => {
-        const act = b.dataset.tab === tab;
-        b.className = `tab-btn px-3.5 py-3 text-sm font-bold whitespace-nowrap border-b-2 ${act ? 'text-[#f3d999] border-[#c59b48]' : 'text-[#d6c7b2] border-transparent'}`;
-      });
-      ['perfil','biblioteca','calendario','ensayos','conciertos','talleres','encuestas','foro','integrantes','admision'].forEach(v => {
-        document.getElementById(`vista-${v}`)?.classList.toggle('hidden', v !== tab);
-      });
-      if (tab === 'perfil') renderizarPerfil();
-      if (tab === 'biblioteca') renderizarBiblioteca();
-      if (tab === 'calendario') renderizarCalendario();
-      if (['ensayos','conciertos','talleres'].includes(tab)) renderizarEventosTipo(tab);
-      if (tab === 'encuestas') renderizarEncuestas();
-      if (tab === 'foro') renderizarForo();
-      if (tab === 'integrantes') renderizarIntegrantes();
-      if (tab === 'admision') renderizarAdmision();
-    }
-
-    // PERFIL
-    function renderizarPerfil() {
-      const p = perfil || {};
-      document.getElementById('perfil-estado-solicitud').textContent = p.aprobado ? `Rol: ${p.rol || 'integrante'} · Admitido` : 'Solicitud pendiente de aprobación';
-      document.getElementById('perfil-nombre').value = p.nombre_completo || '';
-      document.getElementById('perfil-email').value = p.email || sesion?.user?.email || '';
-      document.getElementById('perfil-telefono').value = p.telefono || '';
-      document.getElementById('perfil-domicilio').value = p.domicilio || '';
-      document.getElementById('perfil-avatar-img').src = p.avatar_url || 'avatar-rubrica.jpg';
-      const sel = new Set((p.instrumento_cuerda || '').split(',').map(s=>s.trim()).filter(Boolean));
-      document.getElementById('lista-voces-check').innerHTML = catalogoInst.voz.map(v => `<label class="inline-flex items-center gap-1.5"><input type="checkbox" class="chk-inst" value="${esc(v)}" ${sel.has(v)?'checked':''}/> ${esc(v)}</label>`).join('');
-      document.getElementById('lista-instrumentos-check').innerHTML = catalogoInst.instrumento.map(v => `<label class="inline-flex items-center gap-1.5"><input type="checkbox" class="chk-inst" value="${esc(v)}" ${sel.has(v)?'checked':''}/> ${esc(v)}</label>`).join('');
-      const enlaces = Array.isArray(p.enlaces_publicos) && p.enlaces_publicos.length ? p.enlaces_publicos : [{ etiqueta:'', url:'' }];
-      document.getElementById('contenedor-enlaces-perfil').innerHTML = enlaces.map(e => filaEnlaceHtml(e.etiqueta, e.url)).join('');
-      const np = p.notif_prefs || {};
-      ['calendario','biblioteca','encuestas','foro'].forEach(k => { document.getElementById(`notif-${k}`).checked = Boolean(np[k]); });
-    }
-    function filaEnlaceHtml(et='', url='') {
-      return `<div class="flex flex-wrap gap-2"><input type="text" value="${esc(et)}" placeholder="Plataforma (ej. YouTube, Web)" class="enlace-et flex-1 min-w-[130px] rounded-lg border border-[#c59b48] bg-white px-3 py-2 text-sm" /><input type="url" value="${esc(url)}" placeholder="https://..." class="enlace-url flex-[2] min-w-[200px] rounded-lg border border-[#c59b48] bg-white px-3 py-2 text-sm" /></div>`;
-    }
-    function agregarFilaEnlace() { document.getElementById('contenedor-enlaces-perfil').insertAdjacentHTML('beforeend', filaEnlaceHtml()); }
-    async function agregarInstrumentoCatalogo() {
-      const cat = document.getElementById('nuevo-inst-cat').value;
-      const nombre = document.getElementById('nuevo-inst-nombre').value.trim();
-      if (!nombre || !sb) return;
-      const { error } = await sb.from('catalogo_instrumentos').upsert({ categoria: cat, nombre }, { onConflict: 'nombre' });
-      if (error) { alert(traducirErrorSupabase(error, 'catálogo')); return; }
-      document.getElementById('nuevo-inst-nombre').value = '';
-      await cargarDatos(); renderizarPerfil();
-    }
-    async function guardarPerfil(e) {
-      e.preventDefault();
-      if (!sb || !sesion) return;
-      const inst = [...document.querySelectorAll('.chk-inst:checked')].map(x => x.value).join(', ');
-      const enlaces = [...document.querySelectorAll('#contenedor-enlaces-perfil > div')].map(d => ({
-        etiqueta: d.querySelector('.enlace-et').value.trim(),
-        url: d.querySelector('.enlace-url').value.trim()
-      })).filter(x => x.url);
-      const notif_prefs = {
-        calendario: document.getElementById('notif-calendario').checked,
-        biblioteca: document.getElementById('notif-biblioteca').checked,
-        encuestas: document.getElementById('notif-encuestas').checked,
-        foro: document.getElementById('notif-foro').checked
-      };
-      let avatarUrl = perfil?.avatar_url || null;
-      const f = document.getElementById('perfil-avatar-file').files?.[0];
-      if (f) {
-        const ruta = `${sesion.user.id}/avatar_${Date.now()}.${f.name.split('.').pop()}`;
-        const { error } = await sb.storage.from(BUCKET_AVATARES).upload(ruta, f, { upsert: true });
-        if (error) { document.getElementById('perfil-mensaje').textContent = traducirErrorSupabase(error, 'avatar'); return; }
-        avatarUrl = sb.storage.from(BUCKET_AVATARES).getPublicUrl(ruta).data.publicUrl;
-      }
-      const { error } = await sb.from('perfiles').update({
-        nombre_completo: document.getElementById('perfil-nombre').value.trim(),
-        email: document.getElementById('perfil-email').value.trim(),
-        telefono: document.getElementById('perfil-telefono').value.trim(),
-        domicilio: document.getElementById('perfil-domicilio').value.trim(),
-        instrumento_cuerda: inst,
-        enlaces_publicos: enlaces,
-        notif_prefs,
-        avatar_url: avatarUrl
-      }).eq('id', sesion.user.id);
-      if (error) { document.getElementById('perfil-mensaje').textContent = traducirErrorSupabase(error, 'perfil'); return; }
-      await cargarPerfilYPortal();
-      document.getElementById('perfil-mensaje').textContent = 'Perfil guardado.';
-    }
-
-    // NOTIFICACIONES
-    function sincronizarChecksNotif() {
-      const np = perfil?.notif_prefs || {};
-      const map = { calendario:'chk-notif-cal', biblioteca:'chk-notif-bib', encuestas:'chk-notif-enc', foro:'chk-notif-foro' };
-      Object.entries(map).forEach(([k,id]) => { const el = document.getElementById(id); if (el) el.checked = Boolean(np[k]); });
-      const puedeAvisar = puedeEditarSeccion('calendario');
-      document.getElementById('btn-avisar-cal').classList.toggle('hidden', !puedeAvisar);
-      document.getElementById('btn-avisar-bib').classList.toggle('hidden', !puedeEditarSeccion('biblioteca'));
-    }
-    async function toggleNotifSeccion(sec, activo) {
-      if (activo && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission();
-      const notif_prefs = { ...(perfil?.notif_prefs || {}), [sec]: activo };
-      if (sb && sesion) await sb.from('perfiles').update({ notif_prefs }).eq('id', sesion.user.id);
-      perfil = { ...(perfil || {}), notif_prefs };
-    }
-    async function registrarNotificacion(seccion, titulo, detalle, forzarManual = false) {
-      const hace24 = Date.now() - 86400000;
-      const recientes = avisos.filter(a => a.seccion === seccion && new Date(a.creado_en).getTime() > hace24);
-      if (!forzarManual && ['calendario','biblioteca'].includes(seccion) && recientes.length >= 2) return;
-      if (sb && sesion) {
-        await sb.from('notificaciones_log').insert({ seccion, titulo, detalle, enviada_por: sesion.user.id });
-        const { data } = await sb.from('notificaciones_log').select('*').order('creado_en', { ascending: false }).limit(30);
-        if (data) avisos = data;
-      }
-      renderizarAvisos();
-      if (perfil?.notif_prefs?.[seccion] && 'Notification' in window && Notification.permission === 'granted') {
-        new Notification(titulo, { body: detalle });
-      }
-    }
-    async function enviarNotificacionManual(sec) {
-      await registrarNotificacion(sec, `Novedades en ${sec}`, 'Dirección publicó actualizaciones recientes.', true);
-      alert('Notificación registrada.');
-    }
-    function alternarBandejaAvisos() { document.getElementById('bandeja-avisos').classList.toggle('hidden'); }
-    function renderizarAvisos() {
-      document.getElementById('contador-avisos').textContent = avisos.length;
-      document.getElementById('aviso-global-reciente').textContent = avisos[0] ? `${avisos[0].seccion}: ${avisos[0].titulo}` : 'Sin novedades recientes';
-      document.getElementById('lista-avisos').innerHTML = avisos.slice(0,10).map(a => `<div class="bg-white/90 border border-[#c59b48]/50 rounded-lg px-3 py-2"><strong>${esc(a.titulo)}</strong> · <span class="text-[#5c4332]">${esc(a.detalle||'')}</span></div>`).join('') || '<span class="italic">Sin avisos.</span>';
-    }
-
-    // CALENDARIO
-    function toggleModoMultiple() {
-      modoMultiple = !modoMultiple;
-      if (!modoMultiple) seleccionMulti.clear();
-      document.getElementById('btn-multi-cal').textContent = `Selección múltiple: ${modoMultiple ? 'ON' : 'OFF'}`;
-      actualizarInfoSeleccion(); renderizarCalendario();
-    }
-    function actualizarInfoSeleccion() {
-      document.getElementById('cal-seleccion-info').textContent = seleccionMulti.size ? `${seleccionMulti.size} fecha(s) seleccionada(s)` : (diaActivo ? `Día activo: ${diaActivo}` : 'Sin fechas seleccionadas');
-    }
-    function clickDia(iso) {
-      diaActivo = iso;
-      if (modoMultiple) {
-        seleccionMulti.has(iso) ? seleccionMulti.delete(iso) : seleccionMulti.add(iso);
-        actualizarInfoSeleccion(); renderizarCalendario(); mostrarEventosDia(iso); return;
-      }
-      const orden = ['no_disponible','reservado','disponible','limpiar'];
-      const actual = cicloToque[iso] ?? -1;
-      const next = (actual + 1) % orden.length;
-      cicloToque[iso] = next;
-      aplicarEstadoFechas([iso], orden[next]);
-      mostrarEventosDia(iso);
-    }
-    function aplicarEstadoSeleccion(estado) {
-      const fechas = seleccionMulti.size ? [...seleccionMulti] : (diaActivo ? [diaActivo] : []);
-      if (!fechas.length) { alert('Seleccioná al menos un día.'); return; }
-      aplicarEstadoFechas(fechas, estado);
-      seleccionMulti.clear(); actualizarInfoSeleccion();
-    }
-    async function aplicarEstadoFechas(fechas, estado) {
-      if (!sb || !sesion) return;
-      if (estado === 'limpiar') {
-        fechas.forEach(f => delete dispPropia[f]);
-        await sb.from('disponibilidades').delete().eq('usuario_id', sesion.user.id).in('fecha_iso', fechas);
-      } else {
-        const filas = fechas.map(f => { dispPropia[f] = estado; return { usuario_id: sesion.user.id, fecha_iso: f, estado, actualizado_en: new Date().toISOString() }; });
-        await sb.from('disponibilidades').upsert(filas, { onConflict: 'usuario_id,fecha_iso' });
-      }
-      renderizarCalendario();
-    }
-    function mostrarEventosDia(iso) {
-      const evs = eventos.filter(e => e.vinculado && (e.fecha||'').startsWith(iso));
-      document.getElementById('titulo-eventos-dia').textContent = `Eventos del ${iso}`;
-      document.getElementById('lista-eventos-dia').innerHTML = evs.length ? evs.map(e => `<button type="button" onclick="irAEvento('${e.tipo}','${e.id}')" class="bg-[#1e140e] text-[#f3d999] px-3 py-1.5 rounded-lg text-xs font-bold">${esc(e.titulo)} (${esc(e.tipo)})</button>`).join('') : '<span class="text-[#5c4332] italic">Sin eventos vinculados.</span>';
-      const box = document.getElementById('resumen-plantilla-dia');
-      if (!puedeEditarSeccion('calendario')) { box.classList.add('hidden'); return; }
-      const mapa = {};
-      integrantes.forEach(i => {
-        const st = (i.id === sesion?.user?.id ? dispPropia[iso] : dispPorUsuario[i.id]?.[iso]) || 'sin';
-        (i.instrumento_cuerda||'Sin especificar').split(',').map(s=>s.trim()).filter(Boolean).forEach(k => {
-          mapa[k] = mapa[k] || { disponible:0, reservado:0, no_disponible:0, sin:0 };
-          mapa[k][st] = (mapa[k][st]||0) + 1;
+    async function notificarPorCorreo(section, subject, message) {
+      try {
+        const { data, error } = await sb.functions.invoke("send-notifications", {
+          body: { section, subject, message, url: location.href }
         });
+        if (error) throw error;
+        toast(`Aviso enviado (${data?.sent ?? 0} correos según preferencias).`);
+      } catch (e) {
+        console.warn("Edge Function no configurada o error:", e);
+        toast("Aviso interno guardado (revisá Edge Function para correo).");
+      }
+    }
+
+    // === AUTENTICACIÓN ===
+    $("form-login").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = $("btn-login");
+      btn.disabled = true;
+      const { error } = await sb.auth.signInWithPassword({
+        email: $("login-email").value.trim(),
+        password: $("login-password").value
       });
-      box.classList.remove('hidden');
-      box.innerHTML = `<div class="text-xs font-bold">Resumen por instrumento/voz (Dirección / habilitados)</div><div class="flex flex-wrap gap-2">` +
-        Object.entries(mapa).map(([k,c]) => `<span class="bg-[#f5efe6] border border-[#c59b48] rounded-lg px-2.5 py-1 text-xs"><strong>${esc(k)}</strong>: ✓${c.disponible} ~${c.reservado} ✕${c.no_disponible}</span>`).join('') + `</div>`;
+      btn.disabled = false;
+      if (error) $("login-mensaje").textContent = error.message;
+      else await iniciarSesion();
+    });
+
+    $("btn-recuperar").addEventListener("click", async () => {
+      const email = $("login-email").value.trim();
+      if (!email) return toast("Ingresá tu correo primero.");
+      const { error } = await sb.auth.resetPasswordForEmail(email, {
+        redirectTo: location.origin + location.pathname
+      });
+      toast(error ? error.message : "Enlace de recuperación enviado.");
+    });
+
+    $("btn-logout").addEventListener("click", async () => {
+      await sb.auth.signOut();
+      location.reload();
+    });
+
+    async function iniciarSesion() {
+      const { data: { user } } = await sb.auth.getUser();
+      if (!user) return;
+      state.user = user;
+
+      const { data: perfil } = await sb.from(TABLAS.perfiles).select("*").eq("id", user.id).single();
+      state.perfil = perfil || { id: user.id, nombre: user.email, rol: "integrante", notif_prefs: {} };
+      const roles = Array.isArray(state.perfil.roles) ? state.perfil.roles : [state.perfil.rol];
+      state.esDirector = roles.includes("director");
+
+      $("vista-login").classList.add("hidden");
+      $("vista-app").classList.remove("hidden");
+      $("tab-admision").classList.toggle("hidden", !state.esDirector);
+      $("btn-abrir-evento-cal").classList.toggle("hidden", !state.esDirector);
+
+      cargarPerfilForm();
+      await Promise.all([cargarEventos(), cargarEncuestas(), cargarForoHilos(), cargarIntegrantes(), cargarBiblioteca()]);
+      if (state.esDirector) await cargarAdmision();
+      renderCalendario();
+      actualizarBotonesNotif();
     }
-    function irAEvento(tipo, id) {
-      const tab = tipo === 'concierto' ? 'conciertos' : tipo === 'taller' ? 'talleres' : 'ensayos';
-      cambiarTab(tab);
-      setTimeout(() => document.getElementById(`ev-card-${id}`)?.scrollIntoView({ behavior:'smooth', block:'center' }), 80);
+
+    // === NAVEGACIÓN ===
+    $("nav-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("button[data-tab]");
+      if (!btn) return;
+      const tab = btn.dataset.tab;
+      if (tab === "admision" && !state.esDirector) return;
+
+      document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("active", b === btn));
+      ["calendario", "ensayos", "conciertos", "talleres", "biblioteca", "encuestas", "foro", "integrantes", "perfil", "admision"]
+        .forEach((s) => $("sec-" + s).classList.toggle("hidden", s !== tab));
+
+      if (["ensayos", "conciertos", "talleres"].includes(tab)) renderSeccionEvento(tab);
+    });
+
+    // === NOTIFICACIONES (drawer + reset persistente) ===
+    $("btn-notif-drawer").addEventListener("click", async () => {
+      const drawer = $("notif-drawer");
+      drawer.classList.toggle("hidden");
+      if (!drawer.classList.contains("hidden") && state.user) {
+        await sb.from(TABLAS.perfiles).update({ notif_last_read_at: new Date().toISOString() }).eq("id", state.user.id);
+        $("notif-badge").textContent = "0";
+      }
+    });
+    $("btn-cerrar-drawer").addEventListener("click", () => $("notif-drawer").classList.add("hidden"));
+
+    function actualizarBotonesNotif() {
+      const prefs = state.perfil?.notif_prefs || {};
+      ["calendario", "biblioteca", "encuestas"].forEach((sec) => {
+        const btn = $("btn-notif-" + sec);
+        if (!btn) return;
+        const on = prefs[sec] !== false;
+        btn.textContent = `Notificaciones: ${on ? "ON" : "OFF"}`;
+        btn.onclick = async () => {
+          const nuevo = { ...prefs, [sec]: !on };
+          state.perfil.notif_prefs = nuevo;
+          await sb.from(TABLAS.perfiles).update({ notif_prefs: nuevo }).eq("id", state.user.id);
+          actualizarBotonesNotif();
+          feedbackBoton(btn, !on ? "Activadas" : "Pausadas");
+        };
+      });
     }
-    function renderizarCalendario() {
-      const y = Number(document.getElementById('cal-anio').value || new Date().getFullYear());
-      const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
-      document.getElementById('grilla-calendario').innerHTML = meses.map((m, mi) => {
-        const off = (new Date(y, mi, 1).getDay() + 6) % 7;
-        const tot = new Date(y, mi+1, 0).getDate();
-        let celdas = Array(off).fill('<div></div>').join('');
-        for (let d=1; d<=tot; d++) {
-          const iso = `${y}-${String(mi+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
-          const st = dispPropia[iso] || '';
-          const col = st==='disponible'?'bg-emerald-600 text-white':st==='reservado'?'bg-amber-400 text-[#1e140e]':st==='no_disponible'?'bg-red-600 text-white':'bg-[#f5efe6] text-[#1e140e]';
-          const ring = seleccionMulti.has(iso) ? 'ring-2 ring-[#1e140e]' : '';
-          const dot = eventos.some(e => e.vinculado && (e.fecha||'').startsWith(iso)) ? '<span class="absolute top-0.5 right-0.5 w-1.5 h-1.5 rounded-full bg-[#1e140e]"></span>' : '';
-          celdas += `<button type="button" onclick="clickDia('${iso}')" class="relative h-8 rounded text-xs font-bold ${col} ${ring}">${d}${dot}</button>`;
+
+    // === CALENDARIO ===
+    $("cal-prev").onclick = () => { state.calFecha.setMonth(state.calFecha.getMonth() - 1); renderCalendario(); };
+    $("cal-next").onclick = () => { state.calFecha.setMonth(state.calFecha.getMonth() + 1); renderCalendario(); };
+
+    $("btn-multi-select").onclick = () => {
+      state.multiSelect = !state.multiSelect;
+      $("btn-multi-select").classList.toggle("is-active", state.multiSelect);
+      if (!state.multiSelect) state.fechasSeleccionadas.clear();
+      renderCalendario();
+    };
+
+    document.querySelectorAll("button[data-estado]").forEach((btn) => {
+      btn.onclick = async () => {
+        if (!state.fechasSeleccionadas.size) return toast("Seleccioná al menos una fecha.");
+        const estado = btn.dataset.estado || null;
+        for (const fecha of state.fechasSeleccionadas) {
+          if (estado) {
+            state.disponibilidad[fecha] = estado;
+            await sb.from(TABLAS.disponibilidad).upsert({ usuario_id: state.user.id, fecha, estado });
+          } else {
+            delete state.disponibilidad[fecha];
+            await sb.from(TABLAS.disponibilidad).delete().eq("usuario_id", state.user.id).eq("fecha", fecha);
+          }
         }
-        return `<div class="bg-white border border-[#c59b48]/60 rounded-xl p-3 space-y-2"><div class="text-center text-sm font-bold">${m} ${y}</div><div class="grid grid-cols-7 gap-1">${celdas}</div></div>`;
-      }).join('');
-    }
-    function toggleGoogleCalendar(act) {
-      const em = document.getElementById('gcal-email').value.trim() || sesion?.user?.email || '';
-      if (act) alert(`Vinculación de eventos habilitada para ${em || 'tu cuenta'}. Exportá cada evento desde su ficha a Google Calendar.`);
+        feedbackBoton(btn, "Aplicado");
+        renderCalendario();
+      };
+    });
+
+    function renderCalendario() {
+      const year = state.calFecha.getFullYear();
+      const month = state.calFecha.getMonth();
+      $("cal-titulo").textContent = new Date(year, month, 1).toLocaleDateString("es-AR", { month: "long", year: "numeric" });
+
+      const primerDia = (new Date(year, month, 1).getDay() + 6) % 7; // Lun=0
+      const diasMes = new Date(year, month + 1, 0).getDate();
+      const grid = $("cal-grid");
+      grid.innerHTML = "";
+
+      for (let i = 0; i < primerDia; i++) grid.appendChild(document.createElement("div"));
+
+      for (let d = 1; d <= diasMes; d++) {
+        const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const cell = document.createElement("div");
+        cell.className = "cal-day";
+        const est = state.disponibilidad[iso];
+        if (est) cell.classList.add("estado-" + est);
+        if (state.fechasSeleccionadas.has(iso)) cell.classList.add("seleccionado");
+
+        cell.innerHTML = `<strong>${d}</strong>`;
+        state.eventos.filter((ev) => ev.fecha === iso).forEach((ev) => {
+          const chip = document.createElement("span");
+          chip.className = "cal-evento-chip";
+          chip.textContent = `${ev.tipo}: ${ev.titulo}`;
+          cell.appendChild(chip);
+        });
+
+        cell.onclick = () => {
+          if (state.multiSelect) {
+            state.fechasSeleccionadas.has(iso) ? state.fechasSeleccionadas.delete(iso) : state.fechasSeleccionadas.add(iso);
+          } else {
+            state.fechasSeleccionadas = new Set([iso]);
+            if (state.esDirector) abrirFormEvento(null, iso);
+          }
+          renderCalendario();
+        };
+        grid.appendChild(cell);
+      }
     }
 
-    // ENSAYOS / CONCIERTOS / TALLERES
-    function construirSeccionesEventos() {
-      const cfg = [
-        { id:'ensayos', tipo:'ensayo', titulo:'Ensayos', vela:'vela-escritorio.jpg' },
-        { id:'conciertos', tipo:'concierto', titulo:'Conciertos', vela:'vela-flauta.jpg' },
-        { id:'talleres', tipo:'taller', titulo:'Talleres', vela:'vela-reloj.jpg' }
-      ];
-      cfg.forEach(c => {
-        document.getElementById(`vista-${c.id}`).innerHTML = `
-          <div class="marco fondo-vela rounded-2xl p-5 space-y-4" style="--img-vela:url('${c.vela}')">
-            <h2 class="text-xl font-bold">${c.titulo}</h2>
-            <form id="form-ev-${c.tipo}" onsubmit="guardarEvento(event,'${c.tipo}')" class="hidden grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-[#f5efe6] p-4 rounded-xl border border-[#c59b48]">
-              <input type="text" required placeholder="Título" class="ev-tit rounded-lg border border-[#c59b48] bg-white px-3 py-2 text-sm" />
-              <input type="datetime-local" required class="ev-ini rounded-lg border border-[#c59b48] bg-white px-3 py-2 text-sm" />
-              <input type="time" placeholder="Hora fin" class="ev-fin rounded-lg border border-[#c59b48] bg-white px-3 py-2 text-sm" />
-              <input type="text" placeholder="Lugar" class="ev-lug rounded-lg border border-[#c59b48] bg-white px-3 py-2 text-sm" />
-              <input type="text" placeholder="Repertorio / material" class="ev-mat rounded-lg border border-[#c59b48] bg-white px-3 py-2 text-sm" />
-              <input type="text" placeholder="Código de vestuario" class="ev-ves rounded-lg border border-[#c59b48] bg-white px-3 py-2 text-sm" />
-              <label class="sm:col-span-2 lg:col-span-3 inline-flex items-center gap-2 text-sm"><input type="checkbox" class="ev-vinc" checked /> Agregar y vincular al Calendario</label>
-              <button type="submit" class="sm:col-span-2 lg:col-span-3 bg-[#1e140e] text-[#f3d999] font-bold py-2.5 rounded-lg text-sm">Guardar y publicar</button>
-            </form>
-            <div id="lista-ev-${c.tipo}" class="space-y-3"></div>
-          </div>`;
+    // === EVENTOS (Ensayos, Conciertos, Talleres + Calendario) ===
+    $("btn-abrir-evento-cal").onclick = () => abrirFormEvento();
+    $("btn-cancelar-evento").onclick = () => $("panel-form-evento").classList.add("hidden");
+
+    function abrirFormEvento(evento = null, fechaPrevia = "") {
+      state.editandoEventoId = evento?.id || null;
+      $("form-evento-titulo").textContent = evento ? "Editar evento" : "Nuevo evento";
+      $("ev-tipo").value = evento?.tipo || "ensayo";
+      $("ev-titulo").value = evento?.titulo || "";
+      $("ev-fecha").value = evento?.fecha || fechaPrevia || new Date().toISOString().slice(0, 10);
+      $("ev-inicio").value = evento?.hora_inicio || "18:00";
+      $("ev-fin").value = evento?.hora_fin || "20:00";
+      $("ev-lugar").value = evento?.lugar || "";
+      $("ev-detalles").value = evento?.detalles || "";
+      $("panel-form-evento").classList.remove("hidden");
+    }
+
+    $("form-evento").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        tipo: $("ev-tipo").value,
+        titulo: $("ev-titulo").value.trim(),
+        fecha: $("ev-fecha").value,
+        hora_inicio: $("ev-inicio").value,
+        hora_fin: $("ev-fin").value,
+        lugar: $("ev-lugar").value.trim(),
+        detalles: $("ev-detalles").value.trim(),
+        creado_por: state.user.id
+      };
+      const query = state.editandoEventoId
+        ? sb.from(TABLAS.eventos).update(payload).eq("id", state.editandoEventoId)
+        : sb.from(TABLAS.eventos).insert(payload);
+      const { error } = await query;
+      if (error) return toast("Error al guardar evento.");
+
+      feedbackBoton($("btn-guardar-evento"), "Guardado");
+      $("panel-form-evento").classList.add("hidden");
+      await cargarEventos();
+      renderCalendario();
+      await notificarPorCorreo(payload.tipo + "s", `Nuevo ${payload.tipo}: ${payload.titulo}`, `${payload.fecha} · ${payload.lugar}`);
+    });
+
+    async function cargarEventos() {
+      const { data } = await sb.from(TABLAS.eventos).select("*").order("fecha", { ascending: true });
+      state.eventos = data || [];
+      ["ensayos", "conciertos", "talleres"].forEach((s) => {
+        if (!$("sec-" + s).classList.contains("hidden")) renderSeccionEvento(s);
       });
     }
-    async function guardarEvento(e, tipo) {
-      e.preventDefault();
-      if (!puedeEditarSeccion('calendario')) return;
-      const f = e.target;
-      const titulo = f.querySelector('.ev-tit').value.trim();
-      const fecha = f.querySelector('.ev-ini').value;
-      const horaFin = f.querySelector('.ev-fin').value;
-      const lugar = f.querySelector('.ev-lug').value.trim();
-      const material = f.querySelector('.ev-mat').value.trim();
-      const vestuario = f.querySelector('.ev-ves').value.trim();
-      const vinculado = f.querySelector('.ev-vinc').checked;
-      const { error } = await sb.from('eventos_internos').insert({ tipo, titulo, fecha_hora: fecha, hora_fin: horaFin, lugar, material, vestuario, vinculado_calendario: vinculado, creado_por: sesion.user.id });
-      if (error) { alert(traducirErrorSupabase(error, 'evento')); return; }
-      f.reset();
-      await registrarNotificacion('calendario', `Nuevo ${tipo}: ${titulo}`, `${fecha.replace('T',' ')}${horaFin?'–'+horaFin:''}`);
-      await cargarDatos(); renderizarEventosTipo(tipo);
-    }
-    function renderizarEventosTipo(tipo) {
-      const form = document.getElementById(`form-ev-${tipo}`);
-      if (form) { form.classList.toggle('hidden', !puedeEditarSeccion('calendario')); form.classList.toggle('grid', puedeEditarSeccion('calendario')); }
-      const lista = eventos.filter(e => e.tipo === tipo);
-      document.getElementById(`lista-ev-${tipo}`).innerHTML = lista.map(e => {
-        const gUrl = `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent(e.titulo)}&location=${encodeURIComponent(e.lugar)}`;
-        return `<div id="ev-card-${e.id}" class="bg-white border border-[#c59b48]/70 rounded-xl p-4 space-y-1 texto-contenido">
-          <div class="font-bold text-base">${esc(e.titulo)}</div>
-          <div class="text-sm text-[#5c4332]">${esc(e.fecha.replace('T',' '))}${e.horaFin?' a '+esc(e.horaFin):''} · ${esc(e.lugar||'A confirmar')}</div>
-          ${e.material?`<div class="text-sm">Repertorio: ${esc(e.material)}</div>`:''}
-          ${e.vestuario?`<div class="text-sm text-[#9e1b1b]">Vestuario: ${esc(e.vestuario)}</div>`:''}
-          <a href="${gUrl}" target="_blank" rel="noopener" class="inline-block mt-1 text-xs font-bold underline text-[#1e140e]">Agregar a Google Calendar</a>
-        </div>`;
-      }).join('') || '<p class="text-sm italic text-[#5c4332]">Sin registros cargados.</p>';
+
+    function renderSeccionEvento(seccion) {
+      const tipo = seccion.slice(0, -1); // ensayo, concierto, taller
+      const sec = $("sec-" + seccion);
+      const lista = state.eventos.filter((ev) => ev.tipo === tipo);
+      sec.innerHTML = `
+        <div class="fila" style="justify-content:space-between; margin-bottom:12px;">
+          <h2 style="text-transform:capitalize;">${seccion}</h2>
+          ${state.esDirector ? `<button type="button" id="btn-nuevo-${tipo}" class="btn-rubrica">+ Agregar ${tipo}</button>` : ""}
+        </div>
+        ${lista.map((ev) => `
+          <div class="item-card">
+            <strong>${ev.titulo}</strong> — ${ev.fecha} (${ev.hora_inicio || ""}–${ev.hora_fin || ""}) · <em>${ev.lugar || ""}</em>
+            <p style="white-space:pre-line; margin:8px 0;">${ev.detalles || ""}</p>
+            ${state.esDirector ? `
+              <div class="fila">
+                <button type="button" class="btn-suave" onclick="editarEventoPorId('${ev.id}')">Editar</button>
+                <button type="button" class="btn-rubrica" onclick="eliminarEventoPorId('${ev.id}', '${ev.titulo.replace(/'/g, "")}')">Eliminar y avisar</button>
+              </div>
+            ` : ""}
+          </div>
+        `).join("") || "<p>No hay eventos registrados.</p>"}
+      `;
+      const btnNuevo = $("btn-nuevo-" + tipo);
+      if (btnNuevo) btnNuevo.onclick = () => { abrirFormEvento(); $("ev-tipo").value = tipo; };
     }
 
-    // BIBLIOTECA & VISOR COMPLETO
-    function crearCarpetaPrompt() {
-      const nombre = prompt('Nombre de la carpeta:');
-      if (!nombre?.trim() || !sb) return;
-      sb.from('carpetas').insert({ nombre: nombre.trim(), carpeta_padre_id: carpetaActual, creado_por: sesion.user.id }).then(() => cargarDatos().then(renderizarBiblioteca));
-    }
-    function abrirModalSubida() { document.getElementById('modal-subida').classList.remove('hidden'); }
-    function cerrarModales() { ['modal-subida','modal-hilo'].forEach(id => document.getElementById(id).classList.add('hidden')); }
-    async function subirObra(e) {
+    window.editarEventoPorId = (id) => {
+      const ev = state.eventos.find((x) => String(x.id) === String(id));
+      if (ev) abrirFormEvento(ev);
+    };
+
+    window.eliminarEventoPorId = async (id, titulo) => {
+      if (!confirm(`¿Eliminar "${titulo}" del calendario y su sección?`)) return;
+      await sb.from(TABLAS.eventos).delete().eq("id", id);
+      await cargarEventos();
+      renderCalendario();
+      await notificarPorCorreo("calendario", `Cancelado: ${titulo}`, `Se eliminó el evento "${titulo}" del calendario.`);
+    };
+
+    // === BIBLIOTECA ===
+    $("bib-archivo").addEventListener("change", (e) => {
+      const f = e.target.files?.[0];
+      $("bib-preview").textContent = f ? `Archivo listo: ${f.name} (${(f.size / 1024).toFixed(1)} KB)` : "";
+    });
+
+    $("form-biblioteca").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const f = document.getElementById('obra-archivo').files?.[0];
-      if (!f || !sb) return;
-      const ext = f.name.split('.').pop().toLowerCase();
-      const formato = ['mp3','wav','ogg','mid','midi'].includes(ext) ? 'audio' : ext;
-      const ruta = `${Date.now()}_${f.name}`;
-      const { error: e1 } = await sb.storage.from(BUCKET_ARCHIVOS).upload(ruta, f);
-      if (e1) { alert(traducirErrorSupabase(e1, 'subida')); return; }
-      const { error: e2 } = await sb.from('archivos').insert({
-        titulo_obra: document.getElementById('obra-titulo').value.trim(),
-        compositor: document.getElementById('obra-compositor').value.trim() || 'Anónimo',
-        anio_publicacion: Number(document.getElementById('obra-anio').value) || null,
-        tipo_formato: formato, nombre_archivo: f.name, ruta_storage: ruta, carpeta_id: carpetaActual, subido_por: sesion.user.id
+      const file = $("bib-archivo").files?.[0];
+      const carpeta = $("bib-carpeta").value.trim() || "General";
+      if (!file) return toast("Seleccioná un archivo.");
+      const ruta = `${carpeta}/${Date.now()}_${file.name}`;
+      const up = await sb.storage.from("biblioteca").upload(ruta, file);
+      if (up.error) return toast("Error al subir a Storage.");
+      await sb.from(TABLAS.biblioteca).insert({ nombre: file.name, carpeta, ruta, subido_por: state.user.id });
+      feedbackBoton($("btn-subir-bib"), "Subido");
+      await cargarBiblioteca();
+      await notificarPorCorreo("biblioteca", "Biblioteca actualizada", `Se agregó "${file.name}" en la carpeta "${carpeta}".`);
+    });
+
+    async function cargarBiblioteca() {
+      const { data } = await sb.from(TABLAS.biblioteca).select("*").order("id", { ascending: false });
+      $("bib-lista").innerHTML = (data || []).map((a) => `
+        <div class="item-card fila" style="justify-content:space-between;">
+          <div><strong>${a.nombre}</strong> <span style="color:var(--tinta-suave);">(${a.carpeta || "General"})</span></div>
+          ${state.esDirector ? `<button type="button" class="btn-rubrica" onclick="borrarArchivoBib('${a.id}', '${a.ruta}')">Eliminar</button>` : ""}
+        </div>
+      `).join("") || "<p>Sin archivos.</p>";
+    }
+
+    window.borrarArchivoBib = async (id, ruta) => {
+      if (!confirm("¿Eliminar archivo?")) return;
+      if (ruta) await sb.storage.from("biblioteca").remove([ruta]);
+      await sb.from(TABLAS.biblioteca).delete().eq("id", id);
+      await cargarBiblioteca();
+    };
+
+    // === ENCUESTAS (abiertas a todos) ===
+    $("form-encuesta").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const opciones = $("enc-opciones").value.split("\n").map((s) => s.trim()).filter(Boolean);
+      if (opciones.length < 2) return toast("Ingresá al menos 2 opciones.");
+      const { error } = await sb.from(TABLAS.encuestas).insert({
+        pregunta: $("enc-pregunta").value.trim(),
+        opciones,
+        multiple: $("enc-multiple").checked,
+        creado_por: state.user.id
       });
-      if (e2) { alert(traducirErrorSupabase(e2, 'registro')); return; }
-      e.target.reset(); cerrarModales(); await cargarDatos(); renderizarBiblioteca();
+      if (error) return toast("No se pudo completar la encuesta: " + error.message);
+      feedbackBoton($("btn-publicar-encuesta"), "Publicada");
+      $("form-encuesta").reset();
+      await cargarEncuestas();
+      await notificarPorCorreo("encuestas", "Nueva encuesta disponible", "Se publicó una nueva encuesta para votar.");
+    });
+
+    async function cargarEncuestas() {
+      const { data } = await sb.from(TABLAS.encuestas).select("*").order("id", { ascending: false });
+      $("enc-lista").innerHTML = (data || []).map((enc) => `
+        <div class="item-card">
+          <strong>${enc.pregunta}</strong> ${enc.multiple ? "<em>(Selección múltiple)</em>" : ""}
+          <ul style="margin:6px 0;">${(enc.opciones || []).map((op) => `<li>${op}</li>`).join("")}</ul>
+          ${(state.esDirector || enc.creado_por === state.user?.id) ? `<button type="button" class="btn-rubrica" onclick="borrarEncuesta('${enc.id}')">Eliminar</button>` : ""}
+        </div>
+      `).join("") || "<p>No hay encuestas.</p>";
     }
-    function renderizarBiblioteca() {
-      const migas = []; let cur = carpetaActual;
-      while (cur) { const c = carpetas.find(x => x.id === cur); if (!c) break; migas.unshift(c); cur = c.padreId; }
-      document.getElementById('migas-bib').innerHTML = `<button type="button" onclick="carpetaActual=null;renderizarBiblioteca()" class="font-bold underline">Raíz</button>` + migas.map(c => `<span>/</span><button type="button" onclick="carpetaActual='${c.id}';renderizarBiblioteca()" class="font-bold underline">${esc(c.nombre)}</button>`).join('');
-      const subs = carpetas.filter(c => (c.padreId||null) === carpetaActual);
-      document.getElementById('grid-carpetas-bib').innerHTML = subs.map(c => `<button type="button" onclick="carpetaActual='${c.id}';renderizarBiblioteca()" class="bg-[#f5efe6] border border-[#c59b48] rounded-xl p-3.5 text-left font-bold text-sm texto-contenido">${esc(c.nombre)}</button>`).join('');
-      const q = (document.getElementById('buscar-bib').value||'').toLowerCase().trim();
-      const comp = (document.getElementById('filtro-compositor-hist').value||'').toLowerCase().trim();
-      const lista = archivos.filter(a => ((a.carpetaId||null) === carpetaActual || q || comp) && (!q || `${a.titulo} ${a.compositor}`.toLowerCase().includes(q)) && (!comp || (a.compositor||'').toLowerCase().includes(comp)));
-      document.getElementById('lista-archivos-bib').innerHTML = lista.map(a => {
-        const esAudio = a.formato === 'audio';
-        return `<div class="bg-white border border-[#c59b48]/70 rounded-xl p-4 flex flex-wrap items-center justify-between gap-2 texto-contenido">
-          <div class="min-w-0"><div class="font-bold text-sm truncate">${esc(a.titulo)}</div><div class="text-xs text-[#5c4332]">${esc(a.compositor)} · ${esc(a.formato.toUpperCase())}</div></div>
-          <button type="button" onclick="${esAudio?`reproducirAudio('${a.id}')`:`abrirVisor('${a.id}')`}" class="bg-[#1e140e] text-[#f3d999] text-xs font-bold px-3.5 py-2 rounded-lg">${esAudio?'Escuchar':'Ver completa'}</button>
-        </div>`;
-      }).join('') || '<p class="text-sm italic text-[#5c4332]">Sin obras en esta carpeta.</p>';
+
+    window.borrarEncuesta = async (id) => {
+      await sb.from(TABLAS.encuestas).delete().eq("id", id);
+      await cargarEncuestas();
+    };
+
+    // === FORO (tiempo real + estilo chat + emojis variados + eliminar) ===
+    $("emoji-picker").innerHTML = EMOJIS.map((em) => `<button type="button" class="btn-suave" onclick="insertarEmoji('${em}')">${em}</button>`).join("");
+    $("btn-emoji-toggle").onclick = () => $("emoji-picker").classList.toggle("hidden");
+    window.insertarEmoji = (em) => { $("foro-texto").value += em; $("foro-texto").focus(); };
+
+    $("form-hilo").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const { data, error } = await sb.from(TABLAS.hilos).insert({ asunto: $("hilo-asunto").value.trim(), autor_id: state.user.id }).select().single();
+      if (error) return toast("No se pudo iniciar el hilo.");
+      $("hilo-asunto").value = "";
+      await cargarForoHilos();
+      abrirHilo(data);
+    });
+
+    async function cargarForoHilos() {
+      const { data } = await sb.from(TABLAS.hilos).select("*").order("id", { ascending: false });
+      $("foro-hilos").innerHTML = (data || []).map((h) => `
+        <div class="item-card fila" style="justify-content:space-between;">
+          <a href="#" onclick="abrirHiloPorId('${h.id}'); return false;" style="color:var(--madera); font-weight:700;">${h.asunto}</a>
+          ${state.esDirector ? `<button type="button" class="btn-rubrica" onclick="eliminarHilo('${h.id}')">Eliminar</button>` : ""}
+        </div>
+      `).join("") || "<p>Sin conversaciones.</p>";
     }
-    async function urlFirmada(a) {
-      if (!sb || !a.ruta) return '';
-      const { data } = await sb.storage.from(BUCKET_ARCHIVOS).createSignedUrl(a.ruta, 900);
-      return data?.signedUrl || '';
+
+    window.abrirHiloPorId = async (id) => {
+      const { data } = await sb.from(TABLAS.hilos).select("*").eq("id", id).single();
+      if (data) abrirHilo(data);
+    };
+
+    async function abrirHilo(hilo) {
+      state.hiloActual = hilo;
+      $("foro-hilo-actual").textContent = hilo.asunto;
+      $("btn-eliminar-hilo-actual").classList.toggle("hidden", !state.esDirector);
+      await cargarMensajesHilo(hilo.id);
+
+      if (state.canalForo) sb.removeChannel(state.canalForo);
+      state.canalForo = sb.channel("foro-" + hilo.id)
+        .on("postgres_changes", { event: "INSERT", schema: "public", table: TABLAS.mensajes, filter: `hilo_id=eq.${hilo.id}` }, (payload) => {
+          pintarMensaje(payload.new);
+        })
+        .subscribe();
     }
-    async function abrirVisor(id) {
-      const a = archivos.find(x => x.id === id); if (!a) return;
-      const url = await urlFirmada(a);
-      document.getElementById('visor-titulo').textContent = a.titulo;
-      document.getElementById('visor-meta').textContent = `${a.compositor} · ${a.nombreArchivo}`;
-      const dl = document.getElementById('visor-descargar'); dl.href = url; dl.setAttribute('download', a.nombreArchivo);
-      const cuerpo = document.getElementById('visor-cuerpo');
-      if (a.formato === 'pdf') {
-        cuerpo.innerHTML = `<object data="${url}#view=FitH" type="application/pdf" class="w-full h-full rounded-lg bg-white"></object><a href="${url}" target="_blank" rel="noopener" class="text-xs bg-[#f3d999] text-[#1e140e] font-bold px-4 py-2 rounded-lg">Abrir PDF completo en pestaña</a>`;
-      } else if (['png','jpg','jpeg','webp'].includes(a.formato)) {
-        cuerpo.innerHTML = `<img src="${url}" alt="${esc(a.titulo)}" class="max-h-full max-w-full object-contain rounded-lg" />`;
-      } else {
-        cuerpo.innerHTML = `<div class="bg-[#fdfaf4] text-[#1e140e] p-6 rounded-xl text-center space-y-3"><p class="text-sm">Este documento (${esc(a.nombreArchivo)}) se abre mejor descargándolo o en su visor nativo.</p><a href="${url}" target="_blank" rel="noopener" class="inline-block bg-[#1e140e] text-[#f3d999] px-4 py-2 rounded-lg text-sm font-bold">Abrir / Descargar</a></div>`;
+
+    async function cargarMensajesHilo(hiloId) {
+      $("foro-mensajes").innerHTML = "";
+      const { data } = await sb.from(TABLAS.mensajes).select("*").eq("hilo_id", hiloId).order("id", { ascending: true });
+      (data || []).forEach(pintarMensaje);
+    }
+
+    function pintarMensaje(m) {
+      const propia = m.autor_id === state.user.id;
+      const div = document.createElement("div");
+      div.className = "burbuja " + (propia ? "propia" : "ajena");
+      div.style.setProperty("--autor-color", acentoAutor(m.autor_id || ""));
+      div.innerHTML = `<div class="autor">${propia ? "Vos" : (m.autor_nombre || "Integrante")}</div><div>${m.contenido}</div>`;
+      $("foro-mensajes").appendChild(div);
+      $("foro-mensajes").scrollTop = $("foro-mensajes").scrollHeight;
+    }
+
+    $("btn-enviar-msg").onclick = async () => {
+      const texto = $("foro-texto").value.trim();
+      if (!texto || !state.hiloActual) return;
+      await sb.from(TABLAS.mensajes).insert({
+        hilo_id: state.hiloActual.id,
+        autor_id: state.user.id,
+        autor_nombre: state.perfil?.nombre || state.user.email,
+        contenido: texto
+      });
+      $("foro-texto").value = "";
+    };
+
+    $("btn-eliminar-hilo-actual").onclick = () => state.hiloActual && eliminarHilo(state.hiloActual.id);
+
+    window.eliminarHilo = async (id) => {
+      if (!confirm("¿Eliminar por completo esta conversación y sus mensajes?")) return;
+      await sb.from(TABLAS.mensajes).delete().eq("hilo_id", id);
+      await sb.from(TABLAS.hilos).delete().eq("id", id);
+      if (state.hiloActual?.id === id) {
+        state.hiloActual = null;
+        $("foro-hilo-actual").textContent = "Seleccioná un hilo";
+        $("foro-mensajes").innerHTML = "";
+        $("btn-eliminar-hilo-actual").classList.add("hidden");
       }
-      document.getElementById('modal-visor').classList.remove('hidden');
-    }
-    function alternarPantallaCompletaVisor() {
-      const caja = document.getElementById('visor-caja');
-      document.fullscreenElement ? document.exitFullscreen() : caja.requestFullscreen?.().catch(()=>{});
-    }
-    function cerrarVisor() { if (document.fullscreenElement) document.exitFullscreen?.(); document.getElementById('modal-visor').classList.add('hidden'); }
-    async function reproducirAudio(id) {
-      const a = archivos.find(x => x.id === id); if (!a) return;
-      const url = await urlFirmada(a);
-      document.getElementById('rep-titulo').textContent = a.titulo;
-      document.getElementById('rep-descargar').href = url;
-      audioEl.src = url; await audioEl.play().catch(()=>{});
-      document.getElementById('rep-toggle').textContent = 'Pausar';
-      document.getElementById('reproductor-barra').classList.remove('hidden');
-    }
-    function toggleAudio() { audioEl.paused ? (audioEl.play(), document.getElementById('rep-toggle').textContent='Pausar') : (audioEl.pause(), document.getElementById('rep-toggle').textContent='Reproducir'); }
-    function cerrarReproductor() { audioEl.pause(); document.getElementById('reproductor-barra').classList.add('hidden'); }
+      await cargarForoHilos();
+    };
 
-    // ENCUESTAS REVERSIBLES
-    function agregarOpcionEncuesta(val = '') {
-      const div = document.createElement('div');
-      div.className = 'flex gap-2';
-      div.innerHTML = `<input type="text" value="${esc(val)}" placeholder="Opción de respuesta" class="enc-op flex-1 rounded-lg border border-[#c59b48] bg-white px-3 py-2 text-sm" /><button type="button" onclick="this.parentElement.remove()" class="px-2.5 rounded-lg border border-[#c59b48] bg-white text-xs">✕</button>`;
-      document.getElementById('enc-opciones-lista').appendChild(div);
-    }
-    async function crearEncuesta(e) {
-      e.preventDefault();
-      const opciones = [...document.querySelectorAll('.enc-op')].map(i => i.value.trim()).filter(Boolean);
-      if (opciones.length < 2) { alert('Agregá al menos 2 opciones.'); return; }
-      const pregunta = document.getElementById('enc-pregunta').value.trim();
-      const permite_multiple = document.getElementById('enc-multiple').checked;
-      const { error } = await sb.from('encuestas').insert({ pregunta, opciones, permite_multiple, creada_por: sesion.user.id });
-      if (error) { alert(traducirErrorSupabase(error, 'encuesta')); return; }
-      document.getElementById('enc-pregunta').value = '';
-      document.getElementById('enc-opciones-lista').innerHTML = '';
-      agregarOpcionEncuesta(); agregarOpcionEncuesta();
-      await registrarNotificacion('encuestas', 'Nueva encuesta abierta', pregunta);
-      await cargarDatos(); renderizarEncuestas();
-    }
-    async function toggleVotoEncuesta(encId, idx, permiteMultiple) {
-      const setIdx = votosEncuestas[encId]?.[idx] || new Set();
-      const yaVoto = setIdx.has(sesion.user.id);
-      if (yaVoto) {
-        await sb.from('encuesta_votos').delete().eq('encuesta_id', encId).eq('usuario_id', sesion.user.id).eq('opcion_idx', idx);
-      } else {
-        if (!permiteMultiple) await sb.from('encuesta_votos').delete().eq('encuesta_id', encId).eq('usuario_id', sesion.user.id);
-        await sb.from('encuesta_votos').insert({ encuesta_id: encId, usuario_id: sesion.user.id, opcion_idx: idx });
-      }
-      await cargarDatos(); renderizarEncuestas();
-    }
-    async function eliminarEncuesta(enc) {
-      if (!esDirector() && enc.creada_por !== sesion.user.id) return;
-      if (!confirm('¿Eliminar esta encuesta?')) return;
-      await sb.from('encuestas').delete().eq('id', enc.id);
-      await cargarDatos(); renderizarEncuestas();
-    }
-    function renderizarEncuestas() {
-      const totalInt = Math.max(integrantes.length, 1);
-      document.getElementById('lista-encuestas').innerHTML = encuestas.map(q => {
-        const puedeMod = esDirector() || q.creada_por === sesion?.user?.id;
-        const mapaIdx = votosEncuestas[q.id] || {};
-        const votantesUnicos = new Set(Object.values(mapaIdx).flatMap(s => [...s])).size;
-        const pctPart = Math.round((votantesUnicos / totalInt) * 100);
-        return `<div class="bg-white border border-[#c59b48]/70 rounded-xl p-4 space-y-3 texto-contenido">
-          <div class="flex items-start justify-between gap-2">
-            <div><div class="font-bold text-base">${esc(q.pregunta)}</div><div class="text-xs text-[#5c4332]">Participación: ${votantesUnicos}/${totalInt} (${pctPart}%) · ${q.permite_multiple?'Selección múltiple':'Selección única'}</div></div>
-            ${puedeMod?`<button type="button" onclick='eliminarEncuesta(${JSON.stringify({id:q.id,creada_por:q.creada_por})})' class="text-xs bg-[#9e1b1b] text-white px-2.5 py-1 rounded-lg">Eliminar</button>`:''}
-          </div>
-          <div class="space-y-2">
-            ${(q.opciones||[]).map((op, i) => {
-              const s = mapaIdx[i] || new Set();
-              const marcada = s.has(sesion?.user?.id);
-              const cant = s.size;
-              const ancho = Math.min(100, Math.round((cant / totalInt) * 100));
-              return `<button type="button" onclick="toggleVotoEncuesta('${q.id}',${i},${Boolean(q.permite_multiple)})" class="w-full text-left border ${marcada?'border-[#1e140e] bg-[#f5efe6]':'border-[#c59b48]/60 bg-white'} rounded-lg p-2.5 space-y-1">
-                <div class="flex justify-between text-sm font-semibold"><span>${marcada?'✓ ':''}${esc(op)}</span><span>${cant} voto(s)</span></div>
-                <div class="h-2 bg-[#efe5d3] rounded-full overflow-hidden"><div class="h-full bg-[#9e1b1b]" style="width:${ancho}%"></div></div>
-              </button>`;
-            }).join('')}
-          </div>
-        </div>`;
-      }).join('') || '<p class="text-sm italic text-[#5c4332]">No hay encuestas.</p>';
+    // === INTEGRANTES & PERFIL ===
+    let integrantesCache = [];
+    async function cargarIntegrantes() {
+      const { data } = await sb.from(TABLAS.perfiles).select("id, nombre, avatar_url, rol, roles, instrumentos");
+      integrantesCache = data || [];
+      renderIntegrantes("");
     }
 
-    // FORO / CHAT
-    function abrirModalHilo() { document.getElementById('modal-hilo').classList.remove('hidden'); }
-    async function crearHiloForo(e) {
-      e.preventDefault();
-      const asunto = document.getElementById('hilo-asunto-input').value.trim();
-      const ultimos4 = new Set(hilosForo.slice(0,4).map(h => h.color_hex));
-      const color = PALETA_HILOS.find(c => !ultimos4.has(c)) || PALETA_HILOS[hilosForo.length % PALETA_HILOS.length];
-      const { error } = await sb.from('foro_hilos').insert({ asunto, color_hex: color, creado_por: sesion.user.id });
-      if (error) { alert(traducirErrorSupabase(error, 'conversación')); return; }
-      document.getElementById('hilo-asunto-input').value = '';
-      cerrarModales();
-      await registrarNotificacion('foro', `Nueva conversación: ${asunto}`, 'Se abrió un hilo en el foro.');
-      await cargarDatos(); renderizarForo();
-    }
-    function renderizarForo() {
-      document.getElementById('grid-hilos-foro').innerHTML = hilosForo.map(h => {
-        const autor = integrantes.find(i => i.id === h.creado_por)?.nombre_completo || 'Integrante';
-        return `<button type="button" onclick="abrirHilo('${h.id}')" class="text-left rounded-xl p-4 text-white shadow space-y-1 texto-contenido" style="background:${esc(h.color_hex||'#2c4c5b')}">
-          <div class="text-xs uppercase opacity-85">${h.cerrado?'Finalizada':'Abierta'} · ${esc(autor)}</div>
-          <div class="font-bold text-base">${esc(h.asunto)}</div>
-        </button>`;
-      }).join('') || '<p class="text-sm italic text-[#5c4332]">Todavía no hay conversaciones.</p>';
-    }
-    function abrirHilo(id) {
-      hiloActivoId = id;
-      const h = hilosForo.find(x => x.id === id); if (!h) return;
-      document.getElementById('panel-hilo-activo').classList.remove('hidden');
-      document.getElementById('hilo-activo-asunto').textContent = h.asunto;
-      document.getElementById('hilo-activo-estado').textContent = h.cerrado ? 'Conversación finalizada' : 'Conversación abierta';
-      const puedeCerrar = !h.cerrado && (esDirector() || h.creado_por === sesion?.user?.id);
-      document.getElementById('btn-cerrar-hilo').classList.toggle('hidden', !puedeCerrar);
-      document.getElementById('form-mensaje-hilo').classList.toggle('hidden', Boolean(h.cerrado));
-      renderizarMensajesHilo();
-    }
-    function cerrarPanelHilo() { hiloActivoId = null; document.getElementById('panel-hilo-activo').classList.add('hidden'); }
-    async function finalizarHiloActivo() {
-      if (!hiloActivoId) return;
-      await sb.from('foro_hilos').update({ cerrado: true }).eq('id', hiloActivoId);
-      await cargarDatos(); abrirHilo(hiloActivoId); renderizarForo();
-    }
-    function fmtEditor(cmd) { document.execCommand(cmd, false, null); }
-    function insertarEnlaceEditor() { const u = prompt('URL del enlace:'); if (u) document.execCommand('createLink', false, u); }
-    function insertarEmojiEditor(em) { document.execCommand('insertText', false, em); }
-    async function enviarMensajeHilo(e) {
-      e.preventDefault();
-      const ed = document.getElementById('editor-mensaje-hilo');
-      const html = ed.innerHTML.trim();
-      if (!html || !hiloActivoId) return;
-      await sb.from('foro_mensajes').insert({ hilo_id: hiloActivoId, autor_id: sesion.user.id, contenido_html: html });
-      ed.innerHTML = '';
-      await cargarDatos(); renderizarMensajesHilo();
-    }
-    async function editarMensaje(m) {
-      const nuevo = prompt('Editar mensaje:', m.contenido_html.replace(/<[^>]+>/g,''));
-      if (!nuevo?.trim()) return;
-      await sb.from('foro_mensajes').update({ contenido_html: esc(nuevo.trim()), editado: true, actualizado_en: new Date().toISOString() }).eq('id', m.id);
-      await cargarDatos(); renderizarMensajesHilo();
-    }
-    async function borrarMensaje(m) {
-      await sb.from('foro_mensajes').update({ eliminado: true, contenido_html: '' }).eq('id', m.id);
-      await cargarDatos(); renderizarMensajesHilo();
-    }
-    function renderizarMensajesHilo() {
-      const msgs = mensajesForo[hiloActivoId] || [];
-      document.getElementById('mensajes-hilo').innerHTML = msgs.map(m => {
-        const autor = integrantes.find(i => i.id === m.autor_id)?.nombre_completo || 'Integrante';
-        const puedeMod = esDirector() || m.autor_id === sesion?.user?.id;
-        return `<div class="bg-[#fdfaf4] border border-[#c59b48]/50 rounded-xl p-3 space-y-1 texto-contenido">
-          <div class="flex items-center justify-between text-xs text-[#5c4332]">
-            <strong>${esc(autor)}</strong>
-            <span>${m.editado?'Editado ':''}${puedeMod && !m.eliminado?`<button type="button" onclick='editarMensaje(${JSON.stringify({id:m.id,contenido_html:m.contenido_html})})' class="underline ml-2">Editar</button><button type="button" onclick='borrarMensaje(${JSON.stringify({id:m.id})})' class="underline text-[#9e1b1b] ml-2">Borrar</button>`:''}</span>
-          </div>
-          <div class="text-sm">${m.eliminado?'<em class="text-[#5c4332]">Mensaje eliminado.</em>':m.contenido_html}</div>
-        </div>`;
-      }).join('') || '<p class="text-sm italic text-[#5c4332]">Sin intervenciones aún.</p>';
-    }
+    $("buscar-integrante").addEventListener("input", (e) => renderIntegrantes(e.target.value.toLowerCase()));
 
-    // INTEGRANTES
-    function renderizarIntegrantes() {
-      const q = (document.getElementById('buscar-integrantes').value||'').toLowerCase().trim();
-      const lista = integrantes.filter(i => !q || `${i.nombre_completo} ${i.instrumento_cuerda}`.toLowerCase().includes(q));
-      document.getElementById('grid-integrantes').innerHTML = lista.map(i => {
-        const links = Array.isArray(i.enlaces_publicos) ? i.enlaces_publicos : [];
-        return `<div class="bg-white border border-[#c59b48]/70 rounded-xl p-4 space-y-2 texto-contenido">
-          <div class="flex items-center gap-3">
-            <img src="${esc(i.avatar_url||'avatar-rubrica.jpg')}" alt="${esc(i.nombre_completo)}" class="w-12 h-12 rounded-full object-cover border-2 border-[#c59b48] shrink-0" />
-            <div class="min-w-0">
-              <div class="font-bold text-sm truncate">${esc(i.nombre_completo)}</div>
-              <div class="text-xs text-[#9e1b1b]">${esc(i.instrumento_cuerda||'Sin especificar')}</div>
-            </div>
-          </div>
-          ${links.length?`<div class="flex flex-wrap gap-2 pt-1">${links.map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener" class="text-xs underline text-[#1e140e]">${esc(l.etiqueta||'Enlace')}</a>`).join('')}</div>`:''}
-        </div>`;
-      }).join('');
-    }
-
-    // ADMISIÓN Y ROLES (DIRECCIÓN)
-    async function crearRolManual() {
-      const nombre = document.getElementById('nuevo-rol-nombre').value.trim().toLowerCase();
-      if (!nombre || !esDirector()) return;
-      await sb.from('roles_catalogo').upsert({ nombre }, { onConflict: 'nombre' });
-      document.getElementById('nuevo-rol-nombre').value = '';
-      await cargarDatos(); renderizarAdmision();
-    }
-    async function cambiarRolUsuario(uid, rol) {
-      await sb.from('perfiles').update({ rol }).eq('id', uid);
-      await cargarDatos(); renderizarAdmision();
-    }
-    async function togglePermisoUsuario(uid, tab, act, actualObj) {
-      const permisos_tabs = { ...(actualObj||{}), [tab]: act };
-      await sb.from('perfiles').update({ permisos_tabs }).eq('id', uid);
-      await cargarDatos(); renderizarAdmision();
-    }
-    async function accionAdmision(uid, aprobado) {
-      await sb.from('perfiles').update({ aprobado }).eq('id', uid);
-      await cargarDatos(); renderizarAdmision(); renderizarIntegrantes();
-    }
-    async function excluirUsuario(uid) {
-      if (!confirm('¿Excluir este perfil del ensamble?')) return;
-      await sb.from('perfiles').delete().eq('id', uid);
-      await cargarDatos(); renderizarAdmision(); renderizarIntegrantes();
-    }
-    function renderizarAdmision() {
-      if (!esDirector()) return;
-      document.getElementById('lista-roles-chip').innerHTML = rolesCatalogo.map(r => `<span class="bg-[#f5efe6] border border-[#c59b48] rounded-full px-3 py-1 text-xs font-bold">${esc(r)}</span>`).join('');
-      document.getElementById('lista-admision').innerHTML = usuariosAdm.map(u => {
-        const pt = u.permisos_tabs || {};
-        return `<div class="bg-white border border-[#c59b48]/70 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+    function renderIntegrantes(q) {
+      const filtrados = integrantesCache.filter((p) =>
+        `${p.nombre || ""} ${p.rol || ""} ${(p.roles || []).join(" ")} ${(p.instrumentos || []).join(" ")}`.toLowerCase().includes(q)
+      );
+      $("integrantes-lista").innerHTML = filtrados.map((p) => `
+        <div class="item-card fila">
+          <img src="${p.avatar_url || "assets/logo-antiguo-modo.png"}" alt="" style="width:52px; height:52px; border-radius:50%; object-fit:cover;" />
           <div>
-            <div class="font-bold text-sm">${esc(u.nombre_completo||'Sin nombre')}</div>
-            <div class="text-xs text-[#5c4332]">${esc(u.email||'')} · ${u.aprobado?'Admitido':'Pendiente'}</div>
-            <label class="inline-flex items-center gap-1.5 text-xs mt-1"><input type="checkbox" ${pt.calendario?'checked':''} onchange="togglePermisoUsuario('${u.id}','calendario',this.checked,${esc(JSON.stringify(pt))})" /> Puede editar Calendario/Eventos/Biblioteca</label>
+            <strong>${p.nombre || "Sin nombre"}</strong><br />
+            <small>${(p.roles || [p.rol]).filter(Boolean).join(", ")} · ${(p.instrumentos || []).join(", ")}</small>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <select onchange="cambiarRolUsuario('${u.id}',this.value)" class="rounded-lg border border-[#c59b48] bg-white px-2.5 py-1.5 text-xs">
-              ${rolesCatalogo.map(r => `<option value="${esc(r)}" ${u.rol===r?'selected':''}>${esc(r)}</option>`).join('')}
-            </select>
-            <button type="button" onclick="accionAdmision('${u.id}',true)" class="bg-emerald-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">Admitir</button>
-            <button type="button" onclick="accionAdmision('${u.id}',false)" class="bg-amber-400 text-[#1e140e] text-xs font-bold px-3 py-1.5 rounded-lg">Denegar</button>
-            <button type="button" onclick="excluirUsuario('${u.id}')" class="bg-[#9e1b1b] text-white text-xs font-bold px-3 py-1.5 rounded-lg">Excluir</button>
-          </div>
-        </div>`;
-      }).join('');
-      const todos = [...catalogoInst.voz.map(n=>({cat:'voz',n})), ...catalogoInst.instrumento.map(n=>({cat:'instrumento',n}))];
-      document.getElementById('lista-catalogo-admin').innerHTML = todos.map(x => `<div class="bg-[#f5efe6] border border-[#c59b48]/50 rounded-lg px-3 py-2 flex items-center justify-between text-xs"><span><strong>${esc(x.n)}</strong> (${x.cat})</span><button type="button" onclick="renombrarCatalogo('${esc(x.n)}')" class="underline font-bold">Corregir</button></div>`).join('');
-    }
-    async function renombrarCatalogo(nombreViejo) {
-      const nuevo = prompt('Corregir nombre en catálogo y perfiles:', nombreViejo);
-      if (!nuevo?.trim() || nuevo.trim() === nombreViejo) return;
-      const limpio = nuevo.trim();
-      await sb.from('catalogo_instrumentos').update({ nombre: limpio }).eq('nombre', nombreViejo);
-      for (const u of usuariosAdm) {
-        const partes = (u.instrumento_cuerda||'').split(',').map(s=>s.trim()).filter(Boolean);
-        if (partes.includes(nombreViejo)) {
-          const act = [...new Set(partes.map(p => p === nombreViejo ? limpio : p))].join(', ');
-          await sb.from('perfiles').update({ instrumento_cuerda: act }).eq('id', u.id);
-        }
-      }
-      await cargarDatos(); renderizarAdmision(); renderizarIntegrantes();
+        </div>
+      `).join("");
     }
 
-    initApp();
+    function cargarPerfilForm() {
+      $("perfil-nombre").value = state.perfil?.nombre || "";
+      $("perfil-fecha-nac").value = state.perfil?.fecha_nacimiento || "";
+      $("perfil-avatar").value = state.perfil?.avatar_url || "";
+    }
+
+    $("form-perfil").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await sb.from(TABLAS.perfiles).update({
+        nombre: $("perfil-nombre").value.trim(),
+        fecha_nacimiento: $("perfil-fecha-nac").value || null,
+        avatar_url: $("perfil-avatar").value.trim() || null
+      }).eq("id", state.user.id);
+      feedbackBoton($("btn-guardar-perfil"), "Guardado");
+      await cargarIntegrantes();
+    });
+
+    // === ADMISIÓN & CATÁLOGO ===
+    async function cargarAdmision() {
+      const { data: sols } = await sb.from(TABLAS.perfiles).select("*").eq("estado", "pendiente");
+      $("admision-solicitudes").innerHTML = (sols || []).map((s) => `
+        <div class="item-card fila" style="justify-content:space-between;">
+          <span>${s.nombre || s.email}</span>
+          <div class="fila">
+            <button type="button" onclick="admitirUsuario('${s.id}', this)">Admitir</button>
+            <button type="button" class="btn-rubrica" onclick="rechazarUsuario('${s.id}', this)">Eliminar</button>
+          </div>
+        </div>
+      `).join("") || "<p>No hay solicitudes pendientes.</p>";
+
+      const { data: cat } = await sb.from(TABLAS.catalogo).select("*");
+      const grupos = {};
+      FAMILIAS.forEach((f) => (grupos[f] = []));
+      (cat || []).forEach((it) => {
+        const fam = FAMILIAS.includes(it.familia) ? it.familia : "Cuerdas frotadas";
+        grupos[fam].push(it);
+      });
+      $("catalogo-por-familia").innerHTML = FAMILIAS.map((fam) => {
+        const items = grupos[fam].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
+        return `
+          <h4>${fam}</h4>
+          ${items.map((it) => `
+            <div class="item-card fila" style="justify-content:space-between;">
+              <span>${it.nombre}</span>
+              <div class="fila">
+                <button type="button" class="btn-suave" onclick="corregirCatalogo('${it.id}', '${it.nombre.replace(/'/g, "")}')">Corregir</button>
+                <button type="button" class="btn-rubrica" onclick="eliminarCatalogo('${it.id}')">Eliminar</button>
+              </div>
+            </div>
+          `).join("") || "<p><small>Sin instrumentos en esta familia.</small></p>"}
+        `;
+      }).join("");
+    }
+
+    window.admitirUsuario = async (id, btn) => {
+      await sb.from(TABLAS.perfiles).update({ estado: "activo" }).eq("id", id);
+      feedbackBoton(btn, "Admitido");
+      await cargarAdmision();
+    };
+
+    window.rechazarUsuario = async (id, btn) => {
+      if (!confirm("¿Eliminar esta solicitud?")) return;
+      await sb.from(TABLAS.perfiles).delete().eq("id", id);
+      feedbackBoton(btn, "Eliminado");
+      await cargarAdmision();
+    };
+
+    $("form-catalogo").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await sb.from(TABLAS.catalogo).insert({
+        nombre: $("cat-nombre").value.trim(),
+        familia: $("cat-familia").value,
+        tipo: "instrumento"
+      });
+      $("cat-nombre").value = "";
+      feedbackBoton($("btn-agregar-cat"), "Agregado");
+      await cargarAdmision();
+    });
+
+    window.corregirCatalogo = async (id, actual) => {
+      const nuevo = prompt("Nuevo nombre:", actual);
+      if (!nuevo || !nuevo.trim()) return;
+      await sb.from(TABLAS.catalogo).update({ nombre: nuevo.trim() }).eq("id", id);
+      await cargarAdmision();
+    };
+
+    window.eliminarCatalogo = async (id) => {
+      if (!confirm("¿Eliminar este instrumento o voz del catálogo?")) return;
+      await sb.from(TABLAS.catalogo).delete().eq("id", id);
+      await cargarAdmision();
+    };
+
+    // Arranque automático si ya hay sesión
+    (async () => {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) await iniciarSesion();
+    })();
   </script>
 </body>
 </html>
-    
