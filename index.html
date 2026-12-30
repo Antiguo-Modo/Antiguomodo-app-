@@ -425,6 +425,38 @@
       document.getElementById("pantalla-acceso").style.display = "none";
       document.getElementById("app").style.display = "block";
       actualizarEncabezado();
+          function iniciarSesion(correo, nombre, roles) {
+      estado.usuario = {
+        nombre, correo, roles,
+        fechaNacimiento: "", voces: [], enlaces: [],
+        avatar: "avatar-rubrica.jpg", epoca: "oficial", perfilCompleto: false
+      };
+      document.getElementById("pantalla-acceso").style.display = "none";
+      document.getElementById("app").style.display = "block";
+      actualizarEncabezado();
+
+      // Acá: consulta si ya existe el vínculo en Supabase para mantener el botón en verde
+      if (sb) {
+        sb.auth.getSession().then(async ({ data: sess }) => {
+          const uid = sess?.session?.user?.id;
+          if (!uid) return;
+          const { data } = await sb
+            .from("user_google_calendar_tokens")
+            .select("user_id")
+            .eq("user_id", uid)
+            .maybeSingle();
+          estado.googleCalendarActivo = Boolean(data);
+          actualizarEncabezado();
+        });
+      }
+
+      renderPestanas();
+      renderContenido();
+      if (!estado.usuario.perfilCompleto) {
+        toast("Completá tu perfil en Mi perfil (nombre, correo, avatar, voces o instrumentos y enlaces).");
+      }
+    }
+
       renderPestanas();
       renderContenido();
       if (!estado.usuario.perfilCompleto) {
