@@ -4,1067 +4,1023 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Antiguo Modo</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
-      --pergamino: #f4ece0;
-      --pergamino-oscuro: #e8dcc7;
-      --madera: #2c1d14;
-      --madera-clara: #4b3324;
-      --rubrica: #6f1d1b;
-      --oro: #b3893b;
-      --tinta: #241812;
-      --tinta-suave: #5d4738;
-      --borde: #c5b08a;
+      --pergamino: #f3ead8;
+      --pergamino-oscuro: #e6d7bc;
+      --madera: #241711;
+      --madera-clara: #3b261d;
+      --rubi: #7b1e26;
+      --rubi-oscuro: #581218;
+      --dorado: #b88b3a;
+      --dorado-claro: #e2be76;
+      --tinta: #231812;
+      --tinta-suave: #5a4638;
+      --borde: rgba(123, 30, 38, 0.25);
+      --ok: #1f6e3d;
+      --off: #9e2424;
     }
 
     * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      font-family: "Cormorant Garamond", Georgia, serif;
-      font-size: 18px;
+      font-family: Georgia, "Times New Roman", serif;
       color: var(--tinta);
       background:
-        radial-gradient(circle at top, rgba(179, 137, 59, 0.14), transparent 55%),
-        var(--pergamino);
+        radial-gradient(circle at top, rgba(184, 139, 58, 0.14), transparent 55%),
+        linear-gradient(180deg, #efe4ce 0%, var(--pergamino) 100%);
       min-height: 100vh;
+      padding-bottom: 92px;
     }
 
-    h1, h2, h3, .titulo-historico {
-      font-family: "Cinzel", Georgia, serif;
-      letter-spacing: 0.04em;
-      color: var(--madera);
-      margin-top: 0;
+    button, input, select, textarea {
+      font-family: inherit;
     }
 
-    .hidden { display: none !important; }
-
-    /* Feedback táctil en todos los botones */
-    button, .btn, [role="button"] {
-      font-family: "Cinzel", Georgia, serif;
-      font-size: 0.82rem;
-      letter-spacing: 0.03em;
-      background: var(--madera);
-      color: var(--pergamino);
-      border: 1px solid var(--oro);
-      border-radius: 6px;
-      padding: 8px 14px;
+    button {
       cursor: pointer;
-      box-shadow: 0 2px 5px rgba(36, 24, 18, 0.22);
-      transition: transform 0.08s ease, box-shadow 0.12s ease, background-color 0.15s ease, filter 0.15s ease;
+      border: 1px solid var(--dorado);
+      background: linear-gradient(180deg, var(--madera-clara), var(--madera));
+      color: var(--pergamino);
+      padding: 9px 15px;
+      border-radius: 6px;
+      font-size: 0.95rem;
+      transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: 0 2px 0 rgba(36, 23, 17, 0.45);
     }
-    button:hover:not(:disabled), .btn:hover:not(:disabled) {
-      filter: brightness(1.08);
-      box-shadow: 0 4px 10px rgba(36, 24, 18, 0.3);
-    }
-    button:active:not(:disabled), .btn:active:not(:disabled) {
-      transform: translateY(2px) scale(0.985);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
-    }
-    button:focus-visible, .btn:focus-visible {
-      outline: 2px solid var(--oro);
-      outline-offset: 2px;
-    }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    .btn-rubrica { background: var(--rubrica); }
-    .btn-suave { background: var(--pergamino-oscuro); color: var(--madera); border-color: var(--borde); }
-    .btn-confirmado { background: #2d5a3c !important; border-color: #1e3e29 !important; color: #f4ece0 !important; }
+    button:hover { filter: brightness(1.06); }
+    button:active {
+      transform: translateY(1px);
+      box-shadow: 0 1px 0 rgba(36, 23, 17, 0.45);
+    }
 
-    /* Login sin texto redundante para destacar el logo */
-    #vista-login {
+    button.secundario {
+      background: var(--pergamino);
+      color: var(--madera);
+      border-color: var(--rubi);
+      box-shadow: none;
+    }
+
+    button.peligro {
+      background: linear-gradient(180deg, var(--rubi), var(--rubi-oscuro));
+      color: #fff7ea;
+    }
+
+    .estado-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      border: 1px solid currentColor;
+      background: rgba(255, 255, 255, 0.55);
+    }
+    .estado-pill.on { color: var(--ok); }
+    .estado-pill.off { color: var(--off); }
+
+    /* Pantalla de acceso */
+    #pantalla-acceso {
       min-height: 100vh;
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      background: radial-gradient(circle at center, #3b261b 0%, #1b110c 100%);
-    }
-    .login-card {
-      width: 100%;
-      max-width: 420px;
-      background: var(--pergamino);
-      border: 2px solid var(--oro);
-      border-radius: 10px;
-      padding: 32px 28px;
-      text-align: center;
-      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.5);
-    }
-    .login-logo {
-      width: 190px;
-      max-width: 100%;
-      height: auto;
-      margin: 0 auto 20px;
-      display: block;
+      padding: 28px 16px;
     }
 
-    /* Shell principal */
-    header.topbar {
-      background: linear-gradient(180deg, #2b1c13 0%, #1d120c 100%);
+    .caja-acceso {
+      width: 100%;
+      max-width: 440px;
+      background: linear-gradient(180deg, rgba(255, 250, 240, 0.94), var(--pergamino-oscuro));
+      border: 2px solid var(--dorado);
+      border-radius: 14px;
+      padding: 32px 26px;
+      text-align: center;
+      box-shadow: 0 14px 36px rgba(36, 23, 17, 0.22);
+    }
+
+    .logo-acceso {
+      width: min(290px, 82vw);
+      height: auto;
+      display: block;
+      margin: 0 auto 24px;
+      filter: drop-shadow(0 4px 12px rgba(184, 139, 58, 0.55)) contrast(1.06);
+      border-radius: 10px;
+    }
+
+    .campo {
+      text-align: left;
+      margin-bottom: 14px;
+    }
+    .campo label {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--madera);
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+    .campo input, .campo select, .campo textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--borde);
+      background: #fffdf8;
+      color: var(--tinta);
+    }
+
+    .btn-ingresar {
+      width: 100%;
+      padding: 12px;
+      font-size: 1.05rem;
+      letter-spacing: 0.04em;
+      background: linear-gradient(180deg, var(--rubi), var(--rubi-oscuro));
+      border-color: var(--dorado-claro);
+    }
+
+    .enlace-recuperar {
+      margin-top: 12px;
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      color: var(--rubi);
+      text-decoration: underline;
+      font-size: 0.9rem;
+    }
+
+    /* App principal */
+    #app { display: none; }
+
+    header.encabezado {
+      background: linear-gradient(180deg, var(--madera-clara), var(--madera));
       color: var(--pergamino);
-      border-bottom: 2px solid var(--oro);
-      padding: 12px 20px;
+      border-bottom: 3px solid var(--dorado);
+      padding: 12px 18px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .brand img { width: 42px; height: 42px; object-fit: contain; }
-    .brand span { font-family: "Cinzel", serif; font-size: 1.05rem; color: var(--oro); }
-
-    nav.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
-    nav.tabs button.active {
-      background: var(--rubrica);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.45);
-      border-color: #e4be73;
     }
 
-    .topbar-actions { display: flex; align-items: center; gap: 10px; }
-    .notif-badge {
-      background: var(--rubrica);
-      color: #fff;
-      border: 1px solid var(--oro);
-      border-radius: 999px;
-      padding: 1px 7px;
-      font-size: 0.75rem;
-      margin-left: 4px;
+    .marca {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .marca img {
+      width: 46px;
+      height: 46px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 1px solid var(--dorado-claro);
+    }
+    .marca-titulo {
+      font-size: 1.25rem;
+      font-weight: bold;
+      color: var(--dorado-claro);
     }
 
-    main.container { max-width: 1120px; margin: 24px auto; padding: 0 18px 60px; }
+    nav.pestanas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 10px 18px;
+      background: var(--pergamino-oscuro);
+      border-bottom: 1px solid var(--borde);
+    }
+
+    nav.pestanas button.activa {
+      background: linear-gradient(180deg, var(--rubi), var(--rubi-oscuro));
+      color: #fff7ea;
+      border-color: var(--dorado-claro);
+    }
+
+    main.contenedor {
+      max-width: 1080px;
+      margin: 22px auto;
+      padding: 0 16px;
+    }
+
     .panel {
-      background: rgba(255, 250, 240, 0.86);
+      background: rgba(255, 251, 243, 0.92);
+      border: 1px solid var(--borde);
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 6px 20px rgba(36, 23, 17, 0.08);
+      margin-bottom: 18px;
+    }
+
+    .fila {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .grilla-velas {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .tarjeta-vela {
       border: 1px solid var(--borde);
       border-radius: 8px;
-      padding: 20px;
-      margin-bottom: 18px;
-      box-shadow: 0 4px 14px rgba(44, 29, 20, 0.08);
+      overflow: hidden;
+      background: var(--pergamino);
     }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
-    .fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    label { display: block; font-size: 0.9rem; font-weight: 700; color: var(--madera-clara); margin-top: 10px; }
-    input, select, textarea {
+    .tarjeta-vela img {
       width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--borde);
-      border-radius: 6px;
-      background: #fffdf8;
-      color: var(--tinta);
-      font-family: "Cormorant Garamond", serif;
-      font-size: 1rem;
-      margin-top: 4px;
+      height: 110px;
+      object-fit: cover;
+      display: block;
+    }
+    .tarjeta-vela div {
+      padding: 8px 10px;
+      font-size: 0.9rem;
     }
 
     /* Calendario */
-    .cal-weekdays {
+    .grilla-calendario {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 6px;
-      text-align: center;
-      font-family: "Cinzel", serif;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--rubrica);
-      margin-bottom: 6px;
+      margin-top: 12px;
     }
-    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-    .cal-day {
-      min-height: 76px;
+    .dia-celda {
+      min-height: 78px;
       border: 1px solid var(--borde);
       border-radius: 6px;
       padding: 6px;
       background: #fffdf8;
       cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      font-size: 0.9rem;
+      text-align: left;
     }
-    .cal-day.estado-disponible { background: #e8f3eb; border-color: #4f7d5c; }
-    .cal-day.estado-ocupado { background: #f8e6e4; border-color: var(--rubrica); }
-    .cal-day.estado-no_disponible { background: #ece7df; border-color: #8c7b6b; }
-    .cal-day.seleccionado { outline: 2px solid var(--oro); box-shadow: inset 0 0 0 2px var(--madera); }
-    .cal-evento-chip {
-      display: block;
-      font-size: 0.74rem;
-      background: var(--madera);
-      color: var(--pergamino);
-      border-radius: 4px;
-      padding: 2px 5px;
-      margin-top: 3px;
-      white-space: nowrap;
+    .dia-celda.con-evento {
+      border-color: var(--rubi);
+      background: #fdf2e6;
+    }
+    .dia-num { font-weight: bold; font-size: 0.9rem; }
+    .dia-marca {
+      margin-top: 4px;
+      font-size: 0.75rem;
+      color: var(--rubi);
       overflow: hidden;
       text-overflow: ellipsis;
-    }
-    #btn-multi-select.is-active {
-      background: var(--rubrica);
-      color: #fff;
-      border-color: #e4be73;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.4);
+      white-space: nowrap;
     }
 
-    /* Foro estilo chat */
-    .foro-chat { display: flex; flex-direction: column; gap: 10px; max-height: 430px; overflow-y: auto; padding: 10px; background: #f8f2e6; border: 1px solid var(--borde); border-radius: 6px; }
-    .burbuja { max-width: 76%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--borde); }
-    .burbuja.propia { align-self: flex-end; background: #eadbc0; border-right: 4px solid var(--rubrica); }
-    .burbuja.ajena { align-self: flex-start; background: #fffdf8; border-left: 4px solid var(--autor-color, var(--oro)); }
-    .burbuja .autor { font-size: 0.8rem; font-weight: 700; color: var(--autor-color, var(--madera)); margin-bottom: 3px; }
+    /* Integrantes */
+    .lista-integrantes {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .tarjeta-integrante {
+      border: 1px solid var(--borde);
+      border-radius: 8px;
+      padding: 14px;
+      background: #fffdf8;
+    }
+    .tarjeta-integrante img {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--dorado);
+    }
+    .integrante-nombre { font-weight: bold; font-size: 1.05rem; margin-top: 8px; }
+    .integrante-rol { color: var(--rubi); font-size: 0.9rem; font-weight: bold; }
+    .integrante-voces { color: var(--tinta-suave); font-size: 0.88rem; margin-top: 4px; }
 
-    /* Drawer de notificaciones y toast */
-    .drawer { position: fixed; right: 16px; top: 68px; width: 340px; max-width: calc(100vw - 32px); background: var(--pergamino); border: 2px solid var(--oro); border-radius: 8px; padding: 16px; z-index: 50; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35); }
-    .toast { position: fixed; bottom: 20px; right: 20px; background: var(--madera); color: var(--pergamino); border: 1px solid var(--oro); padding: 12px 18px; border-radius: 8px; z-index: 60; box-shadow: 0 8px 22px rgba(0, 0, 0, 0.35); }
-    .aviso-privacidad { font-size: 0.88rem; color: var(--tinta-suave); background: var(--pergamino-oscuro); border-left: 3px solid var(--oro); padding: 10px 12px; border-radius: 4px; margin-top: 12px; }
-    .item-card { border: 1px solid var(--borde); border-radius: 6px; padding: 12px; background: #fffdf8; margin-bottom: 10px; }
+    /* Reproductor persistente */
+    #reproductor {
+      position: fixed;
+      left: 0; right: 0; bottom: 0;
+      background: var(--madera);
+      color: var(--pergamino);
+      border-top: 2px solid var(--dorado);
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 40;
+    }
+
+    /* Modal */
+    .modal-fondo {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 12, 8, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+    .modal-fondo.abierto { display: flex; }
+    .modal-caja {
+      width: 100%;
+      max-width: 560px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--pergamino);
+      border: 2px solid var(--dorado);
+      border-radius: 10px;
+      padding: 20px;
+    }
+
+    .aviso-toast {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      background: var(--madera);
+      color: var(--dorado-claro);
+      border: 1px solid var(--dorado);
+      padding: 10px 16px;
+      border-radius: 8px;
+      z-index: 80;
+      display: none;
+      max-width: 340px;
+    }
   </style>
 </head>
 <body>
+  <div id="toast" class="aviso-toast"></div>
 
-  <!-- LOGIN (sin título "Antiguo Modo" redundante) -->
-  <section id="vista-login">
-    <div class="login-card">
-      <img src="assets/logo-antiguo-modo.png" alt="Logo Antiguo Modo" class="login-logo" />
-      <form id="form-login">
-        <label for="login-email">Correo electrónico</label>
-        <input id="login-email" type="email" required />
-        <label for="login-password">Contraseña</label>
-        <input id="login-password" type="password" required />
-        <div class="fila" style="justify-content:center; margin-top:16px;">
-          <button type="submit" id="btn-login">Ingresar</button>
-          <button type="button" id="btn-recuperar" class="btn-suave">Recuperar clave</button>
+  <!-- ACCESO -->
+  <section id="pantalla-acceso">
+    <div class="caja-acceso">
+      <img src="logo-oficial.png" alt="Antiguo Modo" class="logo-acceso" />
+      <form id="form-ingreso">
+        <div class="campo">
+          <label for="correo-ingreso">Correo electrónico</label>
+          <input id="correo-ingreso" type="email" required placeholder="nombre@ejemplo.com" />
         </div>
+        <div class="campo">
+          <label for="clave-ingreso">Contraseña</label>
+          <input id="clave-ingreso" type="password" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="btn-ingresar">Ingresar</button>
       </form>
-      <p id="login-mensaje" style="margin-top:12px; color:var(--rubrica);"></p>
+      <button type="button" class="enlace-recuperar" id="btn-recuperar">Recuperar contraseña</button>
     </div>
   </section>
 
-  <!-- APP PRINCIPAL -->
-  <div id="vista-app" class="hidden">
-    <header class="topbar">
-      <div class="brand">
-        <img src="assets/logo-antiguo-modo.png" alt="Logo" />
-        <span>Antiguo Modo</span>
+  <!-- APLICACIÓN -->
+  <div id="app">
+    <header class="encabezado">
+      <div class="marca">
+        <img id="logo-epoca" src="logo-oficial.png" alt="Antiguo Modo" />
+        <div>
+          <div class="marca-titulo">Antiguo Modo</div>
+          <div id="usuario-activo" style="font-size:0.85rem; opacity:0.9;"></div>
+        </div>
       </div>
-      <nav class="tabs" id="nav-tabs">
-        <button data-tab="calendario" class="active">Calendario</button>
-        <button data-tab="ensayos">Ensayos</button>
-        <button data-tab="conciertos">Conciertos</button>
-        <button data-tab="talleres">Talleres</button>
-        <button data-tab="biblioteca">Biblioteca</button>
-        <button data-tab="encuestas">Encuestas</button>
-        <button data-tab="foro">Foro</button>
-        <button data-tab="integrantes">Integrantes</button>
-        <button data-tab="perfil">Mi perfil</button>
-        <button data-tab="admision" id="tab-admision" class="hidden">Admisión</button>
-      </nav>
-      <div class="topbar-actions">
-        <button type="button" id="btn-notif-drawer" class="btn-suave">
-          Avisos <span id="notif-badge" class="notif-badge">0</span>
+      <div class="fila">
+        <button type="button" class="secundario" id="btn-toggle-gcal">
+          Google Calendar: <span id="estado-gcal">Desactivado</span>
         </button>
-        <button type="button" id="btn-logout" class="btn-rubrica">Salir</button>
+        <button type="button" class="peligro" id="btn-salir">Salir</button>
       </div>
     </header>
 
-    <aside id="notif-drawer" class="drawer hidden">
-      <div class="fila" style="justify-content:space-between;">
-        <h3 style="margin:0;">Notificaciones</h3>
-        <button type="button" id="btn-cerrar-drawer" class="btn-suave">Cerrar</button>
-      </div>
-      <div id="notif-lista" style="margin-top:12px;"></div>
-    </aside>
+    <nav class="pestanas" id="barra-pestanas"></nav>
 
-    <main class="container">
-      <!-- CALENDARIO -->
-      <section id="sec-calendario" class="panel">
-        <div class="fila" style="justify-content:space-between; margin-bottom:12px;">
-          <div class="fila">
-            <button type="button" id="cal-prev" class="btn-suave">◀</button>
-            <h2 id="cal-titulo" style="margin:0;"></h2>
-            <button type="button" id="cal-next" class="btn-suave">▶</button>
-          </div>
-          <div class="fila">
-            <button type="button" id="btn-multi-select">Selección múltiple</button>
-            <button type="button" data-estado="disponible" class="btn-suave">Disponible</button>
-            <button type="button" data-estado="ocupado" class="btn-suave">Ocupado</button>
-            <button type="button" data-estado="no_disponible" class="btn-suave">No disponible</button>
-            <button type="button" data-estado="" class="btn-suave">Limpiar</button>
-            <button type="button" id="btn-abrir-evento-cal" class="btn-rubrica hidden">+ Agregar evento</button>
-            <button type="button" id="btn-notif-calendario" class="btn-suave">Notificaciones: ON</button>
-          </div>
-        </div>
-        <div class="cal-weekdays">
-          <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
-        </div>
-        <div id="cal-grid" class="cal-grid"></div>
-      </section>
-
-      <!-- ENSAYOS / CONCIERTOS / TALLERES -->
-      <section id="sec-ensayos" class="panel hidden"></section>
-      <section id="sec-conciertos" class="panel hidden"></section>
-      <section id="sec-talleres" class="panel hidden"></section>
-
-      <!-- FORMULARIO UNIFICADO DE EVENTO -->
-      <section id="panel-form-evento" class="panel hidden">
-        <h3 id="form-evento-titulo">Nuevo evento</h3>
-        <form id="form-evento">
-          <div class="grid-2">
-            <div>
-              <label for="ev-tipo">Tipo</label>
-              <select id="ev-tipo" required>
-                <option value="ensayo">Ensayo</option>
-                <option value="concierto">Concierto</option>
-                <option value="taller">Taller</option>
-              </select>
-            </div>
-            <div>
-              <label for="ev-titulo">Título</label>
-              <input id="ev-titulo" type="text" required />
-            </div>
-            <div>
-              <label for="ev-fecha">Fecha</label>
-              <input id="ev-fecha" type="date" required />
-            </div>
-            <div class="fila">
-              <div style="flex:1;"><label for="ev-inicio">Inicio</label><input id="ev-inicio" type="time" required /></div>
-              <div style="flex:1;"><label for="ev-fin">Fin</label><input id="ev-fin" type="time" required /></div>
-            </div>
-          </div>
-          <label for="ev-lugar">Lugar</label>
-          <input id="ev-lugar" type="text" required />
-          <label for="ev-detalles">Detalles (repertorio, vestuario, indicaciones)</label>
-          <textarea id="ev-detalles" rows="4"></textarea>
-          <div class="fila" style="margin-top:14px;">
-            <button type="submit" id="btn-guardar-evento">Guardar evento</button>
-            <button type="button" id="btn-cancelar-evento" class="btn-suave">Cancelar</button>
-          </div>
-        </form>
-      </section>
-
-      <!-- BIBLIOTECA -->
-      <section id="sec-biblioteca" class="panel hidden">
-        <div class="fila" style="justify-content:space-between;">
-          <h2>Biblioteca</h2>
-          <button type="button" id="btn-notif-biblioteca" class="btn-suave">Notificaciones: ON</button>
-        </div>
-        <form id="form-biblioteca" class="fila" style="margin-bottom:14px;">
-          <input id="bib-carpeta" type="text" placeholder="Carpeta (ej. Facsímiles)" style="max-width:240px;" />
-          <input id="bib-archivo" type="file" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.txt,.zip" style="max-width:340px;" />
-          <button type="submit" id="btn-subir-bib">Subir y notificar</button>
-        </form>
-        <div id="bib-preview" style="margin-bottom:12px; color:var(--tinta-suave);"></div>
-        <div id="bib-lista"></div>
-      </section>
-
-      <!-- ENCUESTAS -->
-      <section id="sec-encuestas" class="panel hidden">
-        <div class="fila" style="justify-content:space-between;">
-          <h2>Encuestas</h2>
-          <button type="button" id="btn-notif-encuestas" class="btn-suave">Notificaciones: ON</button>
-        </div>
-        <form id="form-encuesta" class="item-card">
-          <label for="enc-pregunta">Pregunta o título</label>
-          <input id="enc-pregunta" type="text" required />
-          <label for="enc-opciones">Opciones (una por línea)</label>
-          <textarea id="enc-opciones" rows="3" required></textarea>
-          <label class="fila" style="font-weight:400;">
-            <input id="enc-multiple" type="checkbox" style="width:auto; margin:0;" />
-            Permitir más de una selección
-          </label>
-          <button type="submit" id="btn-publicar-encuesta" style="margin-top:12px;">Publicar encuesta</button>
-        </form>
-        <div id="enc-lista"></div>
-      </section>
-
-      <!-- FORO -->
-      <section id="sec-foro" class="panel hidden">
-        <h2>Foro</h2>
-        <form id="form-hilo" class="fila" style="margin-bottom:14px;">
-          <input id="hilo-asunto" type="text" placeholder="Asunto de la conversación" required style="flex:1;" />
-          <button type="submit" id="btn-crear-hilo">Iniciar hilo</button>
-        </form>
-        <div class="grid-2">
-          <div>
-            <h3>Conversaciones</h3>
-            <div id="foro-hilos"></div>
-          </div>
-          <div>
-            <div class="fila" style="justify-content:space-between;">
-              <h3 id="foro-hilo-actual">Seleccioná un hilo</h3>
-              <button type="button" id="btn-eliminar-hilo-actual" class="btn-rubrica hidden">Eliminar conversación</button>
-            </div>
-            <div id="foro-mensajes" class="foro-chat"></div>
-            <div class="fila" style="margin-top:10px;">
-              <button type="button" id="btn-emoji-toggle" class="btn-suave">Emojis</button>
-              <input id="foro-texto" type="text" placeholder="Escribí un mensaje..." style="flex:1; margin:0;" />
-              <button type="button" id="btn-enviar-msg">Enviar</button>
-            </div>
-            <div id="emoji-picker" class="fila hidden" style="margin-top:8px;"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- INTEGRANTES -->
-      <section id="sec-integrantes" class="panel hidden">
-        <h2>Integrantes</h2>
-        <input id="buscar-integrante" type="search" placeholder="Buscar por nombre, rol o instrumento..." />
-        <div id="integrantes-lista" class="grid-2" style="margin-top:14px;"></div>
-      </section>
-
-      <!-- MI PERFIL -->
-      <section id="sec-perfil" class="panel hidden">
-        <h2>Mi perfil</h2>
-        <form id="form-perfil">
-          <label for="perfil-nombre">Nombre completo</label>
-          <input id="perfil-nombre" type="text" required />
-          <label for="perfil-fecha-nac">Fecha de nacimiento</label>
-          <input id="perfil-fecha-nac" type="date" />
-          <label for="perfil-avatar">URL de foto de perfil</label>
-          <input id="perfil-avatar" type="url" />
-          <p class="aviso-privacidad">
-            No se compartirán datos personales con los otros usuarios excepto tu <strong>nombre</strong>, <strong>foto de perfil</strong> y <strong>roles</strong>.
-          </p>
-          <button type="submit" id="btn-guardar-perfil" style="margin-top:14px;">Guardar perfil</button>
-        </form>
-      </section>
-
-      <!-- ADMISIÓN (solo Director) -->
-      <section id="sec-admision" class="panel hidden">
-        <h2>Admisión y Catálogo</h2>
-        <h3>Solicitudes de integrantes</h3>
-        <div id="admision-solicitudes"></div>
-        <h3 style="margin-top:20px;">Instrumentos y voces (por familia, orden alfabético)</h3>
-        <form id="form-catalogo" class="fila" style="margin-bottom:12px;">
-          <input id="cat-nombre" type="text" placeholder="Nombre (ej. Viola da gamba)" required style="max-width:240px;" />
-          <select id="cat-familia" style="max-width:220px;">
-            <option>Vientos</option>
-            <option>Cuerdas pulsadas</option>
-            <option>Cuerdas frotadas</option>
-            <option>Teclados</option>
-            <option>Percusión</option>
-          </select>
-          <button type="submit" id="btn-agregar-cat">Agregar</button>
-        </form>
-        <div id="catalogo-por-familia"></div>
-      </section>
-    </main>
+    <main class="contenedor" id="contenido-pestana"></main>
   </div>
 
-  <div id="toast" class="toast hidden"></div>
+  <!-- REPRODUCTOR PERSISTENTE -->
+  <div id="reproductor">
+    <div>
+      <strong id="audio-titulo">Sin pista cargada</strong>
+      <div id="audio-estado" style="font-size:0.82rem; color:var(--dorado-claro);">Biblioteca sonora</div>
+    </div>
+    <audio id="audio-elemento" controls preload="metadata"></audio>
+  </div>
+
+  <!-- MODAL DETALLE -->
+  <div id="modal-fondo" class="modal-fondo">
+    <div class="modal-caja">
+      <div class="fila" style="margin-bottom:12px;">
+        <h3 id="modal-titulo" style="margin:0; color:var(--rubi);"></h3>
+        <button type="button" class="secundario" id="modal-cerrar">Cerrar</button>
+      </div>
+      <div id="modal-cuerpo"></div>
+    </div>
+  </div>
 
   <script>
-    // === CONFIGURACIÓN (completar con tus credenciales de Supabase) ===
-    const SUPABASE_URL = "https://fxzwhitffbqhotocwnhh.supabase.co";
-    const SUPABASE_ANON_KEY = "sb_publishable_eg0LJrOW5WsS5Ilq0IQlGA_xv5DG5yB";
-    const TABLAS = {
-      perfiles: "perfiles",
-      eventos: "eventos_internos",
-      disponibilidad: "disponibilidad_fechas",
-      biblioteca: "biblioteca_archivos",
-      encuestas: "encuestas",
-      hilos: "foro_hilos",
-      mensajes: "foro_mensajes",
-      catalogo: "catalogo_instrumentos"
-    };
-    const FAMILIAS = ["Vientos", "Cuerdas pulsadas", "Cuerdas frotadas", "Teclados", "Percusión"];
-    const EMOJIS = ["😀", "😂", "❤️", "👍", "👏", "🙏", "🎉", "🔥", "🤔", "🎶", "🎻", "🏛️"];
+    const IMAGENES_OFICIALES = [
+      "avatar-rubrica.jpg",
+      "logo-oficial.png",
+      "logo-medieval.png",
+      "logo-barroco.png",
+      "vela-escritorio.jpg",
+      "vela-flauta.jpg",
+      "vela-pluma.jpg",
+      "vela-reloj.jpg"
+    ];
 
-    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const PESTANAS = [
+      "Mi perfil",
+      "Biblioteca",
+      "Calendario",
+      "Ensayos",
+      "Conciertos",
+      "Talleres",
+      "Encuestas",
+      "Integrantes",
+      "Admisión"
+    ];
 
-    const state = {
-      user: null,
-      perfil: null,
-      esDirector: false,
-      calFecha: new Date(),
-      multiSelect: false,
-      fechasSeleccionadas: new Set(),
-      eventos: [],
-      disponibilidad: {},
-      hiloActual: null,
-      canalForo: null,
-      editandoEventoId: null
-    };
+    const COMPOSITORES_HISTORICOS = [
+      "Hildegard von Bingen (s. XII)",
+      "Pérotin (s. XII–XIII)",
+      "Guillaume de Machaut (s. XIV)",
+      "Josquin des Prez (s. XV–XVI)",
+      "Giovanni Pierluigi da Palestrina (s. XVI)",
+      "Tomás Luis de Victoria (s. XVI)",
+      "Claudio Monteverdi (s. XVI–XVII)",
+      "Henry Purcell (s. XVII)",
+      "Antonio Vivaldi (s. XVII–XVIII)",
+      "Johann Sebastian Bach (s. XVII–XVIII)",
+      "Georg Philipp Telemann (s. XVII–XVIII)",
+      "Jean-Philippe Rameau (s. XVII–XVIII)"
+    ];
 
-    const $ = (id) => document.getElementById(id);
+    // Endpoint de Edge Function (se activa automáticamente cuando se configura el proyecto)
+    const EDGE_MAIL_URL = "";
 
-    function toast(msg) {
-      const el = $("toast");
-      el.textContent = msg;
-      el.classList.remove("hidden");
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => el.classList.add("hidden"), 2800);
-    }
-
-    function feedbackBoton(btn, texto = "Listo", ms = 1300) {
-      if (!btn) return;
-      const prev = btn.textContent;
-      btn.disabled = true;
-      btn.classList.add("btn-confirmado");
-      btn.textContent = texto;
-      setTimeout(() => {
-        btn.classList.remove("btn-confirmado");
-        btn.textContent = prev;
-        btn.disabled = false;
-      }, ms);
-    }
-
-    function acentoAutor(id = "") {
-      const paleta = ["#6f1d1b", "#2d5a3c", "#2c4c6b", "#7a5828", "#5b366a"];
-      let h = 0;
-      for (let i = 0; i < id.length; i++) h = id.charCodeAt(i) + ((h << 5) - h);
-      return paleta[Math.abs(h) % paleta.length];
-    }
-
-    async function notificarPorCorreo(section, subject, message) {
-      try {
-        const { data, error } = await sb.functions.invoke("send-notifications", {
-          body: { section, subject, message, url: location.href }
-        });
-        if (error) throw error;
-        toast(`Aviso enviado (${data?.sent ?? 0} correos según preferencias).`);
-      } catch (e) {
-        console.warn("Edge Function no configurada o error:", e);
-        toast("Aviso interno guardado (revisá Edge Function para correo).");
-      }
-    }
-
-    // === AUTENTICACIÓN ===
-    $("form-login").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const btn = $("btn-login");
-      btn.disabled = true;
-      const { error } = await sb.auth.signInWithPassword({
-        email: $("login-email").value.trim(),
-        password: $("login-password").value
-      });
-      btn.disabled = false;
-      if (error) $("login-mensaje").textContent = error.message;
-      else await iniciarSesion();
-    });
-
-    $("btn-recuperar").addEventListener("click", async () => {
-      const email = $("login-email").value.trim();
-      if (!email) return toast("Ingresá tu correo primero.");
-      const { error } = await sb.auth.resetPasswordForEmail(email, {
-        redirectTo: location.origin + location.pathname
-      });
-      toast(error ? error.message : "Enlace de recuperación enviado.");
-    });
-
-    $("btn-logout").addEventListener("click", async () => {
-      await sb.auth.signOut();
-      location.reload();
-    });
-
-    async function iniciarSesion() {
-      const { data: { user } } = await sb.auth.getUser();
-      if (!user) return;
-      state.user = user;
-
-      const { data: perfil } = await sb.from(TABLAS.perfiles).select("*").eq("id", user.id).single();
-      state.perfil = perfil || { id: user.id, nombre: user.email, rol: "integrante", notif_prefs: {} };
-      const roles = Array.isArray(state.perfil.roles) ? state.perfil.roles : [state.perfil.rol];
-      state.esDirector = roles.includes("director");
-
-      $("vista-login").classList.add("hidden");
-      $("vista-app").classList.remove("hidden");
-      $("tab-admision").classList.toggle("hidden", !state.esDirector);
-      $("btn-abrir-evento-cal").classList.toggle("hidden", !state.esDirector);
-
-      cargarPerfilForm();
-      await Promise.all([cargarEventos(), cargarEncuestas(), cargarForoHilos(), cargarIntegrantes(), cargarBiblioteca()]);
-      if (state.esDirector) await cargarAdmision();
-      renderCalendario();
-      actualizarBotonesNotif();
-    }
-
-    // === NAVEGACIÓN ===
-    $("nav-tabs").addEventListener("click", (e) => {
-      const btn = e.target.closest("button[data-tab]");
-      if (!btn) return;
-      const tab = btn.dataset.tab;
-      if (tab === "admision" && !state.esDirector) return;
-
-      document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("active", b === btn));
-      ["calendario", "ensayos", "conciertos", "talleres", "biblioteca", "encuestas", "foro", "integrantes", "perfil", "admision"]
-        .forEach((s) => $("sec-" + s).classList.toggle("hidden", s !== tab));
-
-      if (["ensayos", "conciertos", "talleres"].includes(tab)) renderSeccionEvento(tab);
-    });
-
-    // === NOTIFICACIONES (drawer + reset persistente) ===
-    $("btn-notif-drawer").addEventListener("click", async () => {
-      const drawer = $("notif-drawer");
-      drawer.classList.toggle("hidden");
-      if (!drawer.classList.contains("hidden") && state.user) {
-        await sb.from(TABLAS.perfiles).update({ notif_last_read_at: new Date().toISOString() }).eq("id", state.user.id);
-        $("notif-badge").textContent = "0";
-      }
-    });
-    $("btn-cerrar-drawer").addEventListener("click", () => $("notif-drawer").classList.add("hidden"));
-
-    function actualizarBotonesNotif() {
-      const prefs = state.perfil?.notif_prefs || {};
-      ["calendario", "biblioteca", "encuestas"].forEach((sec) => {
-        const btn = $("btn-notif-" + sec);
-        if (!btn) return;
-        const on = prefs[sec] !== false;
-        btn.textContent = `Notificaciones: ${on ? "ON" : "OFF"}`;
-        btn.onclick = async () => {
-          const nuevo = { ...prefs, [sec]: !on };
-          state.perfil.notif_prefs = nuevo;
-          await sb.from(TABLAS.perfiles).update({ notif_prefs: nuevo }).eq("id", state.user.id);
-          actualizarBotonesNotif();
-          feedbackBoton(btn, !on ? "Activadas" : "Pausadas");
-        };
-      });
-    }
-
-    // === CALENDARIO ===
-    $("cal-prev").onclick = () => { state.calFecha.setMonth(state.calFecha.getMonth() - 1); renderCalendario(); };
-    $("cal-next").onclick = () => { state.calFecha.setMonth(state.calFecha.getMonth() + 1); renderCalendario(); };
-
-    $("btn-multi-select").onclick = () => {
-      state.multiSelect = !state.multiSelect;
-      $("btn-multi-select").classList.toggle("is-active", state.multiSelect);
-      if (!state.multiSelect) state.fechasSeleccionadas.clear();
-      renderCalendario();
-    };
-
-    document.querySelectorAll("button[data-estado]").forEach((btn) => {
-      btn.onclick = async () => {
-        if (!state.fechasSeleccionadas.size) return toast("Seleccioná al menos una fecha.");
-        const estado = btn.dataset.estado || null;
-        for (const fecha of state.fechasSeleccionadas) {
-          if (estado) {
-            state.disponibilidad[fecha] = estado;
-            await sb.from(TABLAS.disponibilidad).upsert({ usuario_id: state.user.id, fecha, estado });
-          } else {
-            delete state.disponibilidad[fecha];
-            await sb.from(TABLAS.disponibilidad).delete().eq("usuario_id", state.user.id).eq("fecha", fecha);
-          }
+    const estado = {
+      pestana: "Mi perfil",
+      usuario: null,
+      googleCalendarActivo: false,
+      notificacionesPorModulo: {
+        calendario: false,
+        ensayos: false,
+        conciertos: false,
+        talleres: false,
+        encuestas: false
+      },
+      rolesDisponibles: ["Director", "Administrador", "Músico", "Archivero", "Continuo"],
+      integrantes: [
+        {
+          id: "u1",
+          nombre: "Dirección Musical",
+          correo: "",
+          roles: ["Director"],
+          voces: "Dirección / Clave",
+          avatar: "avatar-rubrica.jpg"
+        },
+        {
+          id: "u2",
+          nombre: "Consorte de Flautas",
+          correo: "",
+          roles: ["Músico"],
+          voces: "Flautas dulces renacentistas",
+          avatar: "avatar-rubrica.jpg"
         }
-        feedbackBoton(btn, "Aplicado");
-        renderCalendario();
-      };
+      ],
+      solicitudesAdmision: [
+        { id: "s1", nombre: "Postulante Nuevo", correo: "postulante@ejemplo.com", voces: "Viola da gamba", roles: ["Músico"] }
+      ],
+      carpetasBiblioteca: ["Partituras", "Tratados", "Grabaciones"],
+      archivosBiblioteca: [],
+      eventos: [
+        {
+          id: "e1",
+          modulo: "ensayos",
+          titulo: "Ensayo general de Vísperas",
+          fecha: new Date().toISOString().slice(0, 10),
+          tipo: "Ensayo",
+          disponibilidad: "Presencial",
+          detalle: "Traer particellas revisadas y atril."
+        }
+      ],
+      encuestas: [
+        {
+          id: "enc1",
+          pregunta: "¿Horario preferido para el ensayo extraordinario?",
+          fechaLimite: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10),
+          opciones: ["Sábado 10:00", "Domingo 17:00"],
+          votos: { "Sábado 10:00": 1, "Domingo 17:00": 0 }
+        }
+      ],
+      historialNotificaciones: []
+    };
+
+    function mostrarToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      clearTimeout(mostrarToast._timer);
+      mostrarToast._timer = setTimeout(() => { t.style.display = "none"; }, 3600);
+    }
+
+    function abrirModal(titulo, html) {
+      document.getElementById("modal-titulo").textContent = titulo;
+      document.getElementById("modal-cuerpo").innerHTML = html;
+      document.getElementById("modal-fondo").classList.add("abierto");
+    }
+
+    function cerrarModal() {
+      document.getElementById("modal-fondo").classList.remove("abierto");
+    }
+
+    document.getElementById("modal-cerrar").addEventListener("click", cerrarModal);
+    document.getElementById("modal-fondo").addEventListener("click", (e) => {
+      if (e.target.id === "modal-fondo") cerrarModal();
     });
 
-    function renderCalendario() {
-      const year = state.calFecha.getFullYear();
-      const month = state.calFecha.getMonth();
-      $("cal-titulo").textContent = new Date(year, month, 1).toLocaleDateString("es-AR", { month: "long", year: "numeric" });
+    // Acceso
+    document.getElementById("form-ingreso").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const correo = document.getElementById("correo-ingreso").value.trim();
+      estado.usuario = {
+        nombre: correo.split("@")[0] || "Integrante",
+        correo,
+        roles: ["Director"],
+        voces: "Canto / Continuo",
+        epoca: "oficial"
+      };
+      document.getElementById("pantalla-acceso").style.display = "none";
+      document.getElementById("app").style.display = "block";
+      document.getElementById("usuario-activo").textContent = `${estado.usuario.nombre} · ${estado.usuario.roles.join(", ")}`;
+      renderPestanas();
+      renderContenido();
+    });
 
-      const primerDia = (new Date(year, month, 1).getDay() + 6) % 7; // Lun=0
-      const diasMes = new Date(year, month + 1, 0).getDate();
-      const grid = $("cal-grid");
-      grid.innerHTML = "";
+    document.getElementById("btn-recuperar").addEventListener("click", () => {
+      const correo = document.getElementById("correo-ingreso").value.trim();
+      if (!correo) {
+        mostrarToast("Escribí tu correo arriba para enviar el enlace de recuperación.");
+        return;
+      }
+      mostrarToast(`Solicitud de recuperación registrada para ${correo}.`);
+    });
 
-      for (let i = 0; i < primerDia; i++) grid.appendChild(document.createElement("div"));
+    document.getElementById("btn-salir").addEventListener("click", () => {
+      estado.usuario = null;
+      document.getElementById("app").style.display = "none";
+      document.getElementById("pantalla-acceso").style.display = "flex";
+    });
 
-      for (let d = 1; d <= diasMes; d++) {
-        const iso = `${year}-${String(month + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-        const cell = document.createElement("div");
-        cell.className = "cal-day";
-        const est = state.disponibilidad[iso];
-        if (est) cell.classList.add("estado-" + est);
-        if (state.fechasSeleccionadas.has(iso)) cell.classList.add("seleccionado");
+    document.getElementById("btn-toggle-gcal").addEventListener("click", () => {
+      estado.googleCalendarActivo = !estado.googleCalendarActivo;
+      document.getElementById("estado-gcal").textContent = estado.googleCalendarActivo ? "Activado" : "Desactivado";
+      mostrarToast(estado.googleCalendarActivo ? "Google Calendar activado." : "Google Calendar desactivado.");
+    });
 
-        cell.innerHTML = `<strong>${d}</strong>`;
-        state.eventos.filter((ev) => ev.fecha === iso).forEach((ev) => {
-          const chip = document.createElement("span");
-          chip.className = "cal-evento-chip";
-          chip.textContent = `${ev.tipo}: ${ev.titulo}`;
-          cell.appendChild(chip);
+    // Regla de 2 notificaciones por día / 1 cada 12 horas en eventos
+    function puedeEnviarNotificacionEvento(modulo) {
+      const modulosEventos = ["calendario", "ensayos", "conciertos", "talleres"];
+      if (!modulosEventos.includes(modulo)) return { ok: true };
+      const ahora = Date.now();
+      const hace24h = ahora - 24 * 3600 * 1000;
+      const hace12h = ahora - 12 * 3600 * 1000;
+      const recientes = estado.historialNotificaciones
+        .filter(n => modulosEventos.includes(n.modulo) && n.ts >= hace24h)
+        .sort((a, b) => b.ts - a.ts);
+      if (recientes.length >= 2) return { ok: false, motivo: "Tope diario alcanzado (máx. 2 por día)." };
+      if (recientes[0] && recientes[0].ts >= hace12h) return { ok: false, motivo: "Esperá 12 horas entre avisos de eventos." };
+      return { ok: true };
+    }
+
+    async function dispararNotificacionCorreo(modulo, asunto, mensaje) {
+      const control = puedeEnviarNotificacionEvento(modulo);
+      if (!control.ok) {
+        mostrarToast(control.motivo);
+        return;
+      }
+      estado.historialNotificaciones.push({ modulo, ts: Date.now(), asunto });
+      if (!EDGE_MAIL_URL) {
+        mostrarToast("Aviso registrado (sin endpoint público configurado aún).");
+        return;
+      }
+      try {
+        await fetch(EDGE_MAIL_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ modulo, asunto, mensaje, destinatarios: [estado.usuario?.correo].filter(Boolean) })
         });
-
-        cell.onclick = () => {
-          if (state.multiSelect) {
-            state.fechasSeleccionadas.has(iso) ? state.fechasSeleccionadas.delete(iso) : state.fechasSeleccionadas.add(iso);
-          } else {
-            state.fechasSeleccionadas = new Set([iso]);
-            if (state.esDirector) abrirFormEvento(null, iso);
-          }
-          renderCalendario();
-        };
-        grid.appendChild(cell);
+        mostrarToast("Notificación enviada por correo.");
+      } catch {
+        mostrarToast("No se pudo contactar la función de correo.");
       }
     }
 
-    // === EVENTOS (Ensayos, Conciertos, Talleres + Calendario) ===
-    $("btn-abrir-evento-cal").onclick = () => abrirFormEvento();
-    $("btn-cancelar-evento").onclick = () => $("panel-form-evento").classList.add("hidden");
-
-    function abrirFormEvento(evento = null, fechaPrevia = "") {
-      state.editandoEventoId = evento?.id || null;
-      $("form-evento-titulo").textContent = evento ? "Editar evento" : "Nuevo evento";
-      $("ev-tipo").value = evento?.tipo || "ensayo";
-      $("ev-titulo").value = evento?.titulo || "";
-      $("ev-fecha").value = evento?.fecha || fechaPrevia || new Date().toISOString().slice(0, 10);
-      $("ev-inicio").value = evento?.hora_inicio || "18:00";
-      $("ev-fin").value = evento?.hora_fin || "20:00";
-      $("ev-lugar").value = evento?.lugar || "";
-      $("ev-detalles").value = evento?.detalles || "";
-      $("panel-form-evento").classList.remove("hidden");
-    }
-
-    $("form-evento").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const payload = {
-        tipo: $("ev-tipo").value,
-        titulo: $("ev-titulo").value.trim(),
-        fecha: $("ev-fecha").value,
-        hora_inicio: $("ev-inicio").value,
-        hora_fin: $("ev-fin").value,
-        lugar: $("ev-lugar").value.trim(),
-        detalles: $("ev-detalles").value.trim(),
-        creado_por: state.user.id
-      };
-      const query = state.editandoEventoId
-        ? sb.from(TABLAS.eventos).update(payload).eq("id", state.editandoEventoId)
-        : sb.from(TABLAS.eventos).insert(payload);
-      const { error } = await query;
-      if (error) return toast("Error al guardar evento.");
-
-      feedbackBoton($("btn-guardar-evento"), "Guardado");
-      $("panel-form-evento").classList.add("hidden");
-      await cargarEventos();
-      renderCalendario();
-      await notificarPorCorreo(payload.tipo + "s", `Nuevo ${payload.tipo}: ${payload.titulo}`, `${payload.fecha} · ${payload.lugar}`);
-    });
-
-    async function cargarEventos() {
-      const { data } = await sb.from(TABLAS.eventos).select("*").order("fecha", { ascending: true });
-      state.eventos = data || [];
-      ["ensayos", "conciertos", "talleres"].forEach((s) => {
-        if (!$("sec-" + s).classList.contains("hidden")) renderSeccionEvento(s);
-      });
-    }
-
-    function renderSeccionEvento(seccion) {
-      const tipo = seccion.slice(0, -1); // ensayo, concierto, taller
-      const sec = $("sec-" + seccion);
-      const lista = state.eventos.filter((ev) => ev.tipo === tipo);
-      sec.innerHTML = `
-        <div class="fila" style="justify-content:space-between; margin-bottom:12px;">
-          <h2 style="text-transform:capitalize;">${seccion}</h2>
-          ${state.esDirector ? `<button type="button" id="btn-nuevo-${tipo}" class="btn-rubrica">+ Agregar ${tipo}</button>` : ""}
+    function renderInterruptorNotificaciones(modulo) {
+      const activa = Boolean(estado.notificacionesPorModulo[modulo]);
+      return `
+        <div class="fila" style="margin-bottom:14px;">
+          <span class="estado-pill ${activa ? "on" : "off"}">
+            Recibir notificaciones: ${activa ? "Activado" : "Desactivado"}
+          </span>
+          <button type="button" class="secundario" onclick="alternarNotif('${modulo}')">
+            ${activa ? "Desactivar" : "Activar"}
+          </button>
         </div>
-        ${lista.map((ev) => `
-          <div class="item-card">
-            <strong>${ev.titulo}</strong> — ${ev.fecha} (${ev.hora_inicio || ""}–${ev.hora_fin || ""}) · <em>${ev.lugar || ""}</em>
-            <p style="white-space:pre-line; margin:8px 0;">${ev.detalles || ""}</p>
-            ${state.esDirector ? `
-              <div class="fila">
-                <button type="button" class="btn-suave" onclick="editarEventoPorId('${ev.id}')">Editar</button>
-                <button type="button" class="btn-rubrica" onclick="eliminarEventoPorId('${ev.id}', '${ev.titulo.replace(/'/g, "")}')">Eliminar y avisar</button>
-              </div>
-            ` : ""}
-          </div>
-        `).join("") || "<p>No hay eventos registrados.</p>"}
       `;
-      const btnNuevo = $("btn-nuevo-" + tipo);
-      if (btnNuevo) btnNuevo.onclick = () => { abrirFormEvento(); $("ev-tipo").value = tipo; };
     }
 
-    window.editarEventoPorId = (id) => {
-      const ev = state.eventos.find((x) => String(x.id) === String(id));
-      if (ev) abrirFormEvento(ev);
+    window.alternarNotif = function(modulo) {
+      estado.notificacionesPorModulo[modulo] = !estado.notificacionesPorModulo[modulo];
+      renderContenido();
     };
 
-    window.eliminarEventoPorId = async (id, titulo) => {
-      if (!confirm(`¿Eliminar "${titulo}" del calendario y su sección?`)) return;
-      await sb.from(TABLAS.eventos).delete().eq("id", id);
-      await cargarEventos();
-      renderCalendario();
-      await notificarPorCorreo("calendario", `Cancelado: ${titulo}`, `Se eliminó el evento "${titulo}" del calendario.`);
+    function renderPestanas() {
+      const nav = document.getElementById("barra-pestanas");
+      const esDirector = estado.usuario?.roles?.includes("Director");
+      nav.innerHTML = PESTANAS
+        .filter(p => p !== "Admisión" || esDirector)
+        .map(p => `<button type="button" class="${p === estado.pestana ? "activa" : ""}" onclick="irPestana('${p}')">${p}</button>`)
+        .join("");
+    }
+
+    window.irPestana = function(p) {
+      estado.pestana = p;
+      renderPestanas();
+      renderContenido();
     };
 
-    // === BIBLIOTECA ===
-    $("bib-archivo").addEventListener("change", (e) => {
-      const f = e.target.files?.[0];
-      $("bib-preview").textContent = f ? `Archivo listo: ${f.name} (${(f.size / 1024).toFixed(1)} KB)` : "";
-    });
-
-    $("form-biblioteca").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const file = $("bib-archivo").files?.[0];
-      const carpeta = $("bib-carpeta").value.trim() || "General";
-      if (!file) return toast("Seleccioná un archivo.");
-      const ruta = `${carpeta}/${Date.now()}_${file.name}`;
-      const up = await sb.storage.from("biblioteca").upload(ruta, file);
-      if (up.error) return toast("Error al subir a Storage.");
-      await sb.from(TABLAS.biblioteca).insert({ nombre: file.name, carpeta, ruta, subido_por: state.user.id });
-      feedbackBoton($("btn-subir-bib"), "Subido");
-      await cargarBiblioteca();
-      await notificarPorCorreo("biblioteca", "Biblioteca actualizada", `Se agregó "${file.name}" en la carpeta "${carpeta}".`);
-    });
-
-    async function cargarBiblioteca() {
-      const { data } = await sb.from(TABLAS.biblioteca).select("*").order("id", { ascending: false });
-      $("bib-lista").innerHTML = (data || []).map((a) => `
-        <div class="item-card fila" style="justify-content:space-between;">
-          <div><strong>${a.nombre}</strong> <span style="color:var(--tinta-suave);">(${a.carpeta || "General"})</span></div>
-          ${state.esDirector ? `<button type="button" class="btn-rubrica" onclick="borrarArchivoBib('${a.id}', '${a.ruta}')">Eliminar</button>` : ""}
-        </div>
-      `).join("") || "<p>Sin archivos.</p>";
-    }
-
-    window.borrarArchivoBib = async (id, ruta) => {
-      if (!confirm("¿Eliminar archivo?")) return;
-      if (ruta) await sb.storage.from("biblioteca").remove([ruta]);
-      await sb.from(TABLAS.biblioteca).delete().eq("id", id);
-      await cargarBiblioteca();
-    };
-
-    // === ENCUESTAS (abiertas a todos) ===
-    $("form-encuesta").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const opciones = $("enc-opciones").value.split("\n").map((s) => s.trim()).filter(Boolean);
-      if (opciones.length < 2) return toast("Ingresá al menos 2 opciones.");
-      const { error } = await sb.from(TABLAS.encuestas).insert({
-        pregunta: $("enc-pregunta").value.trim(),
-        opciones,
-        multiple: $("enc-multiple").checked,
-        creado_por: state.user.id
-      });
-      if (error) return toast("No se pudo completar la encuesta: " + error.message);
-      feedbackBoton($("btn-publicar-encuesta"), "Publicada");
-      $("form-encuesta").reset();
-      await cargarEncuestas();
-      await notificarPorCorreo("encuestas", "Nueva encuesta disponible", "Se publicó una nueva encuesta para votar.");
-    });
-
-    async function cargarEncuestas() {
-      const { data } = await sb.from(TABLAS.encuestas).select("*").order("id", { ascending: false });
-      $("enc-lista").innerHTML = (data || []).map((enc) => `
-        <div class="item-card">
-          <strong>${enc.pregunta}</strong> ${enc.multiple ? "<em>(Selección múltiple)</em>" : ""}
-          <ul style="margin:6px 0;">${(enc.opciones || []).map((op) => `<li>${op}</li>`).join("")}</ul>
-          ${(state.esDirector || enc.creado_por === state.user?.id) ? `<button type="button" class="btn-rubrica" onclick="borrarEncuesta('${enc.id}')">Eliminar</button>` : ""}
-        </div>
-      `).join("") || "<p>No hay encuestas.</p>";
-    }
-
-    window.borrarEncuesta = async (id) => {
-      await sb.from(TABLAS.encuestas).delete().eq("id", id);
-      await cargarEncuestas();
-    };
-
-    // === FORO (tiempo real + estilo chat + emojis variados + eliminar) ===
-    $("emoji-picker").innerHTML = EMOJIS.map((em) => `<button type="button" class="btn-suave" onclick="insertarEmoji('${em}')">${em}</button>`).join("");
-    $("btn-emoji-toggle").onclick = () => $("emoji-picker").classList.toggle("hidden");
-    window.insertarEmoji = (em) => { $("foro-texto").value += em; $("foro-texto").focus(); };
-
-    $("form-hilo").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const { data, error } = await sb.from(TABLAS.hilos).insert({ asunto: $("hilo-asunto").value.trim(), autor_id: state.user.id }).select().single();
-      if (error) return toast("No se pudo iniciar el hilo.");
-      $("hilo-asunto").value = "";
-      await cargarForoHilos();
-      abrirHilo(data);
-    });
-
-    async function cargarForoHilos() {
-      const { data } = await sb.from(TABLAS.hilos).select("*").order("id", { ascending: false });
-      $("foro-hilos").innerHTML = (data || []).map((h) => `
-        <div class="item-card fila" style="justify-content:space-between;">
-          <a href="#" onclick="abrirHiloPorId('${h.id}'); return false;" style="color:var(--madera); font-weight:700;">${h.asunto}</a>
-          ${state.esDirector ? `<button type="button" class="btn-rubrica" onclick="eliminarHilo('${h.id}')">Eliminar</button>` : ""}
-        </div>
-      `).join("") || "<p>Sin conversaciones.</p>";
-    }
-
-    window.abrirHiloPorId = async (id) => {
-      const { data } = await sb.from(TABLAS.hilos).select("*").eq("id", id).single();
-      if (data) abrirHilo(data);
-    };
-
-    async function abrirHilo(hilo) {
-      state.hiloActual = hilo;
-      $("foro-hilo-actual").textContent = hilo.asunto;
-      $("btn-eliminar-hilo-actual").classList.toggle("hidden", !state.esDirector);
-      await cargarMensajesHilo(hilo.id);
-
-      if (state.canalForo) sb.removeChannel(state.canalForo);
-      state.canalForo = sb.channel("foro-" + hilo.id)
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: TABLAS.mensajes, filter: `hilo_id=eq.${hilo.id}` }, (payload) => {
-          pintarMensaje(payload.new);
-        })
-        .subscribe();
-    }
-
-    async function cargarMensajesHilo(hiloId) {
-      $("foro-mensajes").innerHTML = "";
-      const { data } = await sb.from(TABLAS.mensajes).select("*").eq("hilo_id", hiloId).order("id", { ascending: true });
-      (data || []).forEach(pintarMensaje);
-    }
-
-    function pintarMensaje(m) {
-      const propia = m.autor_id === state.user.id;
-      const div = document.createElement("div");
-      div.className = "burbuja " + (propia ? "propia" : "ajena");
-      div.style.setProperty("--autor-color", acentoAutor(m.autor_id || ""));
-      div.innerHTML = `<div class="autor">${propia ? "Vos" : (m.autor_nombre || "Integrante")}</div><div>${m.contenido}</div>`;
-      $("foro-mensajes").appendChild(div);
-      $("foro-mensajes").scrollTop = $("foro-mensajes").scrollHeight;
-    }
-
-    $("btn-enviar-msg").onclick = async () => {
-      const texto = $("foro-texto").value.trim();
-      if (!texto || !state.hiloActual) return;
-      await sb.from(TABLAS.mensajes).insert({
-        hilo_id: state.hiloActual.id,
-        autor_id: state.user.id,
-        autor_nombre: state.perfil?.nombre || state.user.email,
-        contenido: texto
-      });
-      $("foro-texto").value = "";
-    };
-
-    $("btn-eliminar-hilo-actual").onclick = () => state.hiloActual && eliminarHilo(state.hiloActual.id);
-
-    window.eliminarHilo = async (id) => {
-      if (!confirm("¿Eliminar por completo esta conversación y sus mensajes?")) return;
-      await sb.from(TABLAS.mensajes).delete().eq("hilo_id", id);
-      await sb.from(TABLAS.hilos).delete().eq("id", id);
-      if (state.hiloActual?.id === id) {
-        state.hiloActual = null;
-        $("foro-hilo-actual").textContent = "Seleccioná un hilo";
-        $("foro-mensajes").innerHTML = "";
-        $("btn-eliminar-hilo-actual").classList.add("hidden");
+    function renderContenido() {
+      const main = document.getElementById("contenido-pestana");
+      switch (estado.pestana) {
+        case "Mi perfil": return renderPerfil(main);
+        case "Biblioteca": return renderBiblioteca(main);
+        case "Calendario": return renderCalendario(main);
+        case "Ensayos": return renderModuloEventos(main, "ensayos", "Ensayos");
+        case "Conciertos": return renderModuloEventos(main, "conciertos", "Conciertos");
+        case "Talleres": return renderModuloEventos(main, "talleres", "Talleres");
+        case "Encuestas": return renderEncuestas(main);
+        case "Integrantes": return renderIntegrantes(main);
+        case "Admisión": return renderAdmision(main);
       }
-      await cargarForoHilos();
+    }
+
+    function renderPerfil(main) {
+      const u = estado.usuario;
+      main.innerHTML = `
+        <div class="panel">
+          <h2 style="margin-top:0; color:var(--rubi);">Mi perfil</h2>
+          <div class="fila">
+            <img src="avatar-rubrica.jpg" alt="Rúbrica" style="width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid var(--dorado);" />
+            <div style="flex:1; min-width:220px;">
+              <div><strong>Nombre:</strong> ${u.nombre}</div>
+              <div><strong>Correo:</strong> ${u.correo}</div>
+              <div><strong>Roles:</strong> ${u.roles.join(", ")}</div>
+            </div>
+          </div>
+          <div class="campo" style="margin-top:14px;">
+            <label for="perfil-epoca">Emblema de época</label>
+            <select id="perfil-epoca" onchange="cambiarEpoca(this.value)">
+              <option value="oficial" ${u.epoca === "oficial" ? "selected" : ""}>Oficial (logo-oficial.png)</option>
+              <option value="medieval" ${u.epoca === "medieval" ? "selected" : ""}>Medieval (logo-medieval.png)</option>
+              <option value="barroco" ${u.epoca === "barroco" ? "selected" : ""}>Barroco (logo-barroco.png)</option>
+            </select>
+          </div>
+          <div class="grilla-velas">
+            <div class="tarjeta-vela"><img src="vela-escritorio.jpg" alt="Escritorio" /><div>Escritorio</div></div>
+            <div class="tarjeta-vela"><img src="vela-flauta.jpg" alt="Flauta" /><div>Flauta</div></div>
+            <div class="tarjeta-vela"><img src="vela-pluma.jpg" alt="Pluma" /><div>Pluma</div></div>
+            <div class="tarjeta-vela"><img src="vela-reloj.jpg" alt="Reloj" /><div>Reloj</div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    window.cambiarEpoca = function(epoca) {
+      estado.usuario.epoca = epoca;
+      const mapa = {
+        oficial: "logo-oficial.png",
+        medieval: "logo-medieval.png",
+        barroco: "logo-barroco.png"
+      };
+      document.getElementById("logo-epoca").src = mapa[epoca] || "logo-oficial.png";
+      mostrarToast("Emblema actualizado.");
     };
 
-    // === INTEGRANTES & PERFIL ===
-    let integrantesCache = [];
-    async function cargarIntegrantes() {
-      const { data } = await sb.from(TABLAS.perfiles).select("id, nombre, avatar_url, rol, roles, instrumentos");
-      integrantesCache = data || [];
-      renderIntegrantes("");
-    }
-
-    $("buscar-integrante").addEventListener("input", (e) => renderIntegrantes(e.target.value.toLowerCase()));
-
-    function renderIntegrantes(q) {
-      const filtrados = integrantesCache.filter((p) =>
-        `${p.nombre || ""} ${p.rol || ""} ${(p.roles || []).join(" ")} ${(p.instrumentos || []).join(" ")}`.toLowerCase().includes(q)
-      );
-      $("integrantes-lista").innerHTML = filtrados.map((p) => `
-        <div class="item-card fila">
-          <img src="${p.avatar_url || "assets/logo-antiguo-modo.png"}" alt="" style="width:52px; height:52px; border-radius:50%; object-fit:cover;" />
-          <div>
-            <strong>${p.nombre || "Sin nombre"}</strong><br />
-            <small>${(p.roles || [p.rol]).filter(Boolean).join(", ")} · ${(p.instrumentos || []).join(", ")}</small>
+    function renderBiblioteca(main) {
+      main.innerHTML = `
+        <div class="panel">
+          <h2 style="margin-top:0; color:var(--rubi);">Biblioteca</h2>
+          <div class="campo">
+            <label for="buscador-comp">Compositor histórico (IV–XVIII)</label>
+            <input id="buscador-comp" list="lista-compositores" placeholder="Escribí o elegí un compositor..." />
+            <datalist id="lista-compositores">
+              ${COMPOSITORES_HISTORICOS.map(c => `<option value="${c}">`).join("")}
+            </datalist>
+          </div>
+          <div class="fila" style="margin-bottom:14px;">
+            <input type="file" id="subir-archivo" multiple />
+            <select id="carpeta-destino">
+              <option value="">Raíz</option>
+              ${estado.carpetasBiblioteca.map(c => `<option value="${c}">${c}</option>`).join("")}
+            </select>
+            <button type="button" onclick="agregarArchivosBiblioteca()">Subir</button>
+          </div>
+          <div id="lista-archivos">
+            ${estado.archivosBiblioteca.length === 0
+              ? "<p>Todavía no hay archivos cargados en esta sesión.</p>"
+              : estado.archivosBiblioteca.map((a, i) => `
+                <div class="fila" style="padding:8px 0; border-bottom:1px solid var(--borde);">
+                  <span><strong>${a.nombre}</strong> (${a.carpeta || "Raíz"})</span>
+                  <div class="fila">
+                    <button type="button" class="secundario" onclick="abrirArchivo(${i})">Ver / Escuchar</button>
+                    <button type="button" class="secundario" onclick="pantallaCompletaArchivo(${i})">Pantalla completa</button>
+                  </div>
+                </div>
+              `).join("")}
           </div>
         </div>
-      `).join("");
+      `;
     }
 
-    function cargarPerfilForm() {
-      $("perfil-nombre").value = state.perfil?.nombre || "";
-      $("perfil-fecha-nac").value = state.perfil?.fecha_nacimiento || "";
-      $("perfil-avatar").value = state.perfil?.avatar_url || "";
-    }
+    window.agregarArchivosBiblioteca = function() {
+      const input = document.getElementById("subir-archivo");
+      const carpeta = document.getElementById("carpeta-destino").value;
+      for (const f of input.files) {
+        estado.archivosBiblioteca.push({
+          nombre: f.name,
+          tipo: f.type,
+          carpeta,
+          url: URL.createObjectURL(f)
+        });
+      }
+      input.value = "";
+      renderBiblioteca(document.getElementById("contenido-pestana"));
+      mostrarToast("Archivos agregados.");
+    };
 
-    $("form-perfil").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await sb.from(TABLAS.perfiles).update({
-        nombre: $("perfil-nombre").value.trim(),
-        fecha_nacimiento: $("perfil-fecha-nac").value || null,
-        avatar_url: $("perfil-avatar").value.trim() || null
-      }).eq("id", state.user.id);
-      feedbackBoton($("btn-guardar-perfil"), "Guardado");
-      await cargarIntegrantes();
-    });
+    window.abrirArchivo = function(i) {
+      const a = estado.archivosBiblioteca[i];
+      if (!a) return;
+      if (a.tipo.startsWith("audio/")) {
+        const el = document.getElementById("audio-elemento");
+        el.src = a.url;
+        el.play().catch(() => {});
+        document.getElementById("audio-titulo").textContent = a.nombre;
+        document.getElementById("audio-estado").textContent = "Reproduciendo";
+      } else {
+        abrirModal(a.nombre, `<iframe src="${a.url}" style="width:100%;height:62vh;border:none;"></iframe>`);
+      }
+    };
 
-    // === ADMISIÓN & CATÁLOGO ===
-    async function cargarAdmision() {
-      const { data: sols } = await sb.from(TABLAS.perfiles).select("*").eq("estado", "pendiente");
-      $("admision-solicitudes").innerHTML = (sols || []).map((s) => `
-        <div class="item-card fila" style="justify-content:space-between;">
-          <span>${s.nombre || s.email}</span>
-          <div class="fila">
-            <button type="button" onclick="admitirUsuario('${s.id}', this)">Admitir</button>
-            <button type="button" class="btn-rubrica" onclick="rechazarUsuario('${s.id}', this)">Eliminar</button>
-          </div>
+    window.pantallaCompletaArchivo = function(i) {
+      const a = estado.archivosBiblioteca[i];
+      if (!a) return;
+      const win = window.open(a.url, "_blank");
+      if (!win) mostrarToast("Permití ventanas emergentes para ver a pantalla completa.");
+    };
+
+    function renderCalendario(main) {
+      const hoy = new Date();
+      const anio = hoy.getFullYear();
+      const mes = hoy.getMonth();
+      const diasMes = new Date(anio, mes + 1, 0).getDate();
+
+      let celdas = "";
+      for (let d = 1; d <= diasMes; d++) {
+        const iso = `${anio}-${String(mes + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const evs = estado.eventos.filter(e => e.fecha === iso);
+        celdas += `
+          <button type="button" class="dia-celda ${evs.length ? "con-evento" : ""}" onclick="verDia('${iso}')">
+            <div class="dia-num">${d}</div>
+            ${evs.map(e => `<div class="dia-marca">${e.titulo}</div>`).join("")}
+          </button>
+        `;
+      }
+
+      main.innerHTML = `
+        <div class="panel">
+          <h2 style="margin-top:0; color:var(--rubi);">Calendario</h2>
+          ${renderInterruptorNotificaciones("calendario")}
+          <div class="grilla-calendario">${celdas}</div>
         </div>
-      `).join("") || "<p>No hay solicitudes pendientes.</p>";
+      `;
+    }
 
-      const { data: cat } = await sb.from(TABLAS.catalogo).select("*");
-      const grupos = {};
-      FAMILIAS.forEach((f) => (grupos[f] = []));
-      (cat || []).forEach((it) => {
-        const fam = FAMILIAS.includes(it.familia) ? it.familia : "Cuerdas frotadas";
-        grupos[fam].push(it);
-      });
-      $("catalogo-por-familia").innerHTML = FAMILIAS.map((fam) => {
-        const items = grupos[fam].sort((a, b) => a.nombre.localeCompare(b.nombre, "es"));
-        return `
-          <h4>${fam}</h4>
-          ${items.map((it) => `
-            <div class="item-card fila" style="justify-content:space-between;">
-              <span>${it.nombre}</span>
-              <div class="fila">
-                <button type="button" class="btn-suave" onclick="corregirCatalogo('${it.id}', '${it.nombre.replace(/'/g, "")}')">Corregir</button>
-                <button type="button" class="btn-rubrica" onclick="eliminarCatalogo('${it.id}')">Eliminar</button>
+    window.verDia = function(iso) {
+      const evs = estado.eventos.filter(e => e.fecha === iso);
+      const html = evs.length
+        ? evs.map(e => `
+            <div style="padding:10px;border:1px solid var(--borde);border-radius:6px;margin-bottom:10px;background:#fffdf8;">
+              <strong>${e.titulo}</strong> (${e.tipo} · ${e.disponibilidad})
+              <p style="margin:6px 0 0;">${e.detalle}</p>
+            </div>
+          `).join("")
+        : "<p>No hay eventos registrados para este día.</p>";
+      abrirModal(`Eventos del ${iso}`, html);
+    };
+
+    function renderModuloEventos(main, modulo, titulo) {
+      const lista = estado.eventos.filter(e => e.modulo === modulo);
+      main.innerHTML = `
+        <div class="panel">
+          <h2 style="margin-top:0; color:var(--rubi);">${titulo}</h2>
+          ${renderInterruptorNotificaciones(modulo)}
+          <form onsubmit="crearEvento(event, '${modulo}')" style="margin-bottom:18px;">
+            <div class="fila" style="align-items:flex-end;">
+              <div class="campo" style="flex:2;min-width:180px;"><label>Título</label><input name="titulo" required /></div>
+              <div class="campo" style="flex:1;min-width:140px;"><label>Fecha</label><input type="date" name="fecha" required /></div>
+              <div class="campo" style="flex:1;min-width:130px;">
+                <label>Tipo</label>
+                <select name="tipo">
+                  <option value="${titulo}">${titulo}</option>
+                  <option value="Otro">Otro</option>
+                </select>
+              </div>
+              <div class="campo" style="flex:1;min-width:140px;">
+                <label>Disponibilidad</label>
+                <select name="disponibilidad">
+                  <option value="Presencial">Presencial</option>
+                  <option value="Virtual">Virtual</option>
+                  <option value="Híbrida">Híbrida</option>
+                </select>
               </div>
             </div>
-          `).join("") || "<p><small>Sin instrumentos en esta familia.</small></p>"}
-        `;
-      }).join("");
+            <div class="campo"><label>Detalles</label><textarea name="detalle" rows="2"></textarea></div>
+            <button type="submit">Guardar y notificar</button>
+          </form>
+          ${lista.map(e => `
+            <div style="padding:12px;border:1px solid var(--borde);border-radius:8px;margin-bottom:10px;background:#fffdf8;">
+              <strong>${e.titulo}</strong> · ${e.fecha} · ${e.disponibilidad}
+              <p style="margin:6px 0 0;">${e.detalle || ""}</p>
+            </div>
+          `).join("")}
+        </div>
+      `;
     }
 
-    window.admitirUsuario = async (id, btn) => {
-      await sb.from(TABLAS.perfiles).update({ estado: "activo" }).eq("id", id);
-      feedbackBoton(btn, "Admitido");
-      await cargarAdmision();
+    window.crearEvento = function(ev, modulo) {
+      ev.preventDefault();
+      const fd = new FormData(ev.target);
+      const nuevo = {
+        id: String(Date.now()),
+        modulo,
+        titulo: fd.get("titulo"),
+        fecha: fd.get("fecha"),
+        tipo: fd.get("tipo"),
+        disponibilidad: fd.get("disponibilidad"),
+        detalle: fd.get("detalle")
+      };
+      estado.eventos.push(nuevo);
+      dispararNotificacionCorreo(modulo, `Nuevo aviso: ${nuevo.titulo}`, `${nuevo.fecha} - ${nuevo.detalle || ""}`);
+      renderContenido();
     };
 
-    window.rechazarUsuario = async (id, btn) => {
-      if (!confirm("¿Eliminar esta solicitud?")) return;
-      await sb.from(TABLAS.perfiles).delete().eq("id", id);
-      feedbackBoton(btn, "Eliminado");
-      await cargarAdmision();
+    function renderEncuestas(main) {
+      const hoy = new Date().toISOString().slice(0, 10);
+      main.innerHTML = `
+        <div class="panel">
+          <h2 style="margin-top:0; color:var(--rubi);">Encuestas</h2>
+          ${renderInterruptorNotificaciones("encuestas")}
+          ${estado.encuestas.map(enc => {
+            const vencida = enc.fechaLimite && enc.fechaLimite < hoy;
+            return `
+              <div style="padding:14px;border:1px solid var(--borde);border-radius:8px;margin-bottom:12px;background:#fffdf8;">
+                <div class="fila">
+                  <strong>${enc.pregunta}</strong>
+                  <span class="estado-pill ${vencida ? "off" : "on"}">${vencida ? "Encuesta finalizada" : "Activa"}</span>
+                </div>
+                <div style="font-size:0.88rem;color:var(--tinta-suave);margin:6px 0 10px;">Fecha límite: ${enc.fechaLimite}</div>
+                ${enc.opciones.map(op => `
+                  <button type="button" class="secundario" style="margin-right:6px;margin-bottom:6px;" ${vencida ? "disabled" : ""} onclick="votarEncuesta('${enc.id}', '${op}')">
+                    ${op} (${enc.votos[op] || 0})
+                  </button>
+                `).join("")}
+                <div class="fila" style="margin-top:10px;">
+                  <button type="button" class="secundario" onclick="editarEncuesta('${enc.id}')">Editar</button>
+                  <button type="button" class="peligro" onclick="eliminarEncuesta('${enc.id}')">Eliminar</button>
+                </div>
+              </div>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    window.votarEncuesta = function(id, op) {
+      const enc = estado.encuestas.find(e => e.id === id);
+      if (!enc) return;
+      enc.votos[op] = (enc.votos[op] || 0) + 1;
+      renderEncuestas(document.getElementById("contenido-pestana"));
     };
 
-    $("form-catalogo").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      await sb.from(TABLAS.catalogo).insert({
-        nombre: $("cat-nombre").value.trim(),
-        familia: $("cat-familia").value,
-        tipo: "instrumento"
+    window.editarEncuesta = function(id) {
+      const enc = estado.encuestas.find(e => e.id === id);
+      if (!enc) return;
+      const nuevaPregunta = prompt("Pregunta de la encuesta:", enc.pregunta);
+      if (!nuevaPregunta) return;
+      const nuevaFecha = prompt("Fecha límite (AAAA-MM-DD):", enc.fechaLimite) || enc.fechaLimite;
+      enc.pregunta = nuevaPregunta;
+      enc.fechaLimite = nuevaFecha;
+      renderEncuestas(document.getElementById("contenido-pestana"));
+      mostrarToast("Encuesta actualizada conservando votos.");
+    };
+
+    window.eliminarEncuesta = function(id) {
+      estado.encuestas = estado.encuestas.filter(e => e.id !== id);
+      renderEncuestas(document.getElementById("contenido-pestana"));
+      mostrarToast("Encuesta eliminada.");
+    };
+
+    function renderIntegrantes(main) {
+      const q = (renderIntegrantes._filtro || "").toLowerCase();
+      const lista = estado.integrantes
+        .filter(i => i.nombre.toLowerCase().includes(q) || i.voces.toLowerCase().includes(q))
+        .slice()
+        .reverse();
+
+      main.innerHTML = `
+        <div class="panel">
+          <h2 style="margin-top:0; color:var(--rubi);">Integrantes</h2>
+          <input placeholder="Buscar integrante, rol o voz..." value="${renderIntegrantes._filtro || ""}" oninput="filtrarIntegrantes(this.value)" style="width:100%;padding:10px;border-radius:6px;border:1px solid var(--borde);" />
+          <div class="lista-integrantes">
+            ${lista.map(i => `
+              <div class="tarjeta-integrante">
+                <img src="${i.avatar || "avatar-rubrica.jpg"}" alt="${i.nombre}" />
+                <div class="integrante-nombre">${i.nombre}</div>
+                <div class="integrante-rol">${i.roles.join(", ")}</div>
+                <div class="integrante-voces">${i.voces}</div>
+              </div>
+            `).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    window.filtrarIntegrantes = function(v) {
+      renderIntegrantes._filtro = v;
+      renderIntegrantes(document.getElementById("contenido-pestana"));
+    };
+
+    function renderAdmision(main) {
+      main.innerHTML = `
+        <div class="panel">
+          <h2 style="margin-top:0; color:var(--rubi);">Admisión</h2>
+          <div class="fila" style="margin-bottom:14px;">
+            <input id="nuevo-rol" placeholder="Nombre de rol nuevo..." />
+            <button type="button" onclick="crearRol()">Crear rol</button>
+          </div>
+          ${estado.solicitudesAdmision.map(s => `
+            <div style="padding:12px;border:1px solid var(--borde);border-radius:8px;margin-bottom:10px;background:#fffdf8;">
+              <strong>${s.nombre}</strong> · ${s.correo} · ${s.voces}
+              <div style="margin-top:8px;">
+                ${estado.rolesDisponibles.map(r => {
+                  const marcado = s.roles.includes(r);
+                  return `<label style="margin-right:12px;"><input type="checkbox" ${marcado ? "checked" : ""} onchange="toggleRolSolicitud('${s.id}', '${r}')" /> ${r}</label>`;
+                }).join("")}
+              </div>
+              <button type="button" style="margin-top:10px;" onclick="aprobarSolicitud('${s.id}')">Aprobar ingreso</button>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    window.crearRol = function() {
+      const inp = document.getElementById("nuevo-rol");
+      const nombre = inp.value.trim();
+      if (!nombre || estado.rolesDisponibles.includes(nombre)) return;
+      estado.rolesDisponibles.push(nombre);
+      inp.value = "";
+      renderAdmision(document.getElementById("contenido-pestana"));
+      mostrarToast(`Rol "${nombre}" agregado.`);
+    };
+
+    window.toggleRolSolicitud = function(id, rol) {
+      const s = estado.solicitudesAdmision.find(x => x.id === id);
+      if (!s) return;
+      if (s.roles.includes(rol)) s.roles = s.roles.filter(r => r !== rol);
+      else s.roles.push(rol);
+      if (s.roles.length === 0) s.roles = ["Músico"];
+    };
+
+    window.aprobarSolicitud = function(id) {
+      const idx = estado.solicitudesAdmision.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const s = estado.solicitudesAdmision.splice(idx, 1)[0];
+      estado.integrantes.push({
+        id: s.id,
+        nombre: s.nombre,
+        correo: s.correo,
+        roles: s.roles.length ? s.roles : ["Músico"],
+        voces: s.voces,
+        avatar: "avatar-rubrica.jpg"
       });
-      $("cat-nombre").value = "";
-      feedbackBoton($("btn-agregar-cat"), "Agregado");
-      await cargarAdmision();
-    });
-
-    window.corregirCatalogo = async (id, actual) => {
-      const nuevo = prompt("Nuevo nombre:", actual);
-      if (!nuevo || !nuevo.trim()) return;
-      await sb.from(TABLAS.catalogo).update({ nombre: nuevo.trim() }).eq("id", id);
-      await cargarAdmision();
+      renderAdmision(document.getElementById("contenido-pestana"));
+      mostrarToast(`${s.nombre} incorporado como ${s.roles.join(", ")}.`);
     };
-
-    window.eliminarCatalogo = async (id) => {
-      if (!confirm("¿Eliminar este instrumento o voz del catálogo?")) return;
-      await sb.from(TABLAS.catalogo).delete().eq("id", id);
-      await cargarAdmision();
-    };
-
-    // Arranque automático si ya hay sesión
-    (async () => {
-      const { data: { session } } = await sb.auth.getSession();
-      if (session) await iniciarSesion();
-    })();
   </script>
 </body>
 </html>
