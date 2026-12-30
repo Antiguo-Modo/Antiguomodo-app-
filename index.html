@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Antiguo Modo</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --pergamino: #f3ead8;
@@ -34,367 +35,212 @@
       padding-bottom: 92px;
     }
 
-    button, input, select, textarea {
-      font-family: inherit;
-    }
+    button, input, select, textarea { font-family: inherit; }
 
     button {
       cursor: pointer;
       border: 1px solid var(--dorado);
       background: linear-gradient(180deg, var(--madera-clara), var(--madera));
       color: var(--pergamino);
-      padding: 9px 15px;
+      padding: 9px 14px;
       border-radius: 6px;
       font-size: 0.95rem;
       transition: transform 0.08s ease, filter 0.15s ease, box-shadow 0.15s ease;
       box-shadow: 0 2px 0 rgba(36, 23, 17, 0.45);
     }
-
     button:hover { filter: brightness(1.06); }
-    button:active {
-      transform: translateY(1px);
-      box-shadow: 0 1px 0 rgba(36, 23, 17, 0.45);
-    }
-
-    button.secundario {
-      background: var(--pergamino);
-      color: var(--madera);
-      border-color: var(--rubi);
-      box-shadow: none;
-    }
-
-    button.peligro {
-      background: linear-gradient(180deg, var(--rubi), var(--rubi-oscuro));
-      color: #fff7ea;
-    }
+    button:active { transform: translateY(1px); box-shadow: 0 1px 0 rgba(36, 23, 17, 0.45); }
+    button.secundario { background: var(--pergamino); color: var(--madera); border-color: var(--rubi); box-shadow: none; }
+    button.peligro { background: linear-gradient(180deg, var(--rubi), var(--rubi-oscuro)); color: #fff7ea; }
+    button.activo-verde { background: var(--ok); border-color: #144928; color: #fff; }
+    button.activo-rojo { background: var(--off); border-color: #6b1414; color: #fff; }
 
     .estado-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.85rem;
-      font-weight: bold;
-      border: 1px solid currentColor;
-      background: rgba(255, 255, 255, 0.55);
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 11px; border-radius: 999px; font-size: 0.85rem; font-weight: bold;
+      border: 1px solid currentColor; background: rgba(255, 255, 255, 0.65);
     }
     .estado-pill.on { color: var(--ok); }
     .estado-pill.off { color: var(--off); }
 
-    /* Pantalla de acceso */
-    #pantalla-acceso {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 28px 16px;
-    }
-
+    /* Acceso */
+    #pantalla-acceso { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 14px; }
     .caja-acceso {
-      width: 100%;
-      max-width: 440px;
-      background: linear-gradient(180deg, rgba(255, 250, 240, 0.94), var(--pergamino-oscuro));
-      border: 2px solid var(--dorado);
-      border-radius: 14px;
-      padding: 32px 26px;
-      text-align: center;
+      width: 100%; max-width: 520px;
+      background: linear-gradient(180deg, rgba(255, 250, 240, 0.96), var(--pergamino-oscuro));
+      border: 2px solid var(--dorado); border-radius: 14px; padding: 28px 24px;
       box-shadow: 0 14px 36px rgba(36, 23, 17, 0.22);
     }
-
     .logo-acceso {
-      width: min(290px, 82vw);
-      height: auto;
-      display: block;
-      margin: 0 auto 24px;
-      filter: drop-shadow(0 4px 12px rgba(184, 139, 58, 0.55)) contrast(1.06);
+      width: min(300px, 82vw); height: auto; display: block; margin: 0 auto 20px;
+      filter: drop-shadow(0 4px 14px rgba(184, 139, 58, 0.6)) contrast(1.06);
       border-radius: 10px;
     }
+    .modo-acceso { display: flex; gap: 8px; margin-bottom: 16px; }
+    .modo-acceso button { flex: 1; }
+    .modo-acceso button.activa { background: linear-gradient(180deg, var(--rubi), var(--rubi-oscuro)); border-color: var(--dorado-claro); }
 
-    .campo {
-      text-align: left;
-      margin-bottom: 14px;
-    }
-    .campo label {
-      display: block;
-      font-size: 0.9rem;
-      color: var(--madera);
-      margin-bottom: 5px;
-      font-weight: bold;
-    }
+    .campo { text-align: left; margin-bottom: 12px; }
+    .campo label { display: block; font-size: 0.9rem; color: var(--madera); margin-bottom: 4px; font-weight: bold; }
     .campo input, .campo select, .campo textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 6px;
-      border: 1px solid var(--borde);
-      background: #fffdf8;
-      color: var(--tinta);
+      width: 100%; padding: 10px 12px; border-radius: 6px; border: 1px solid var(--borde); background: #fffdf8; color: var(--tinta);
     }
+    .fila-clave { display: flex; gap: 6px; }
+    .fila-clave input { flex: 1; }
 
-    .btn-ingresar {
-      width: 100%;
-      padding: 12px;
-      font-size: 1.05rem;
-      letter-spacing: 0.04em;
-      background: linear-gradient(180deg, var(--rubi), var(--rubi-oscuro));
-      border-color: var(--dorado-claro);
-    }
+    .btn-ingresar { width: 100%; padding: 12px; font-size: 1.05rem; background: linear-gradient(180deg, var(--rubi), var(--rubi-oscuro)); border-color: var(--dorado-claro); }
+    .enlace-recuperar { width: 100%; margin-top: 10px; background: transparent; border: none; box-shadow: none; color: var(--rubi); text-decoration: underline; }
 
-    .enlace-recuperar {
-      margin-top: 12px;
-      background: transparent;
-      border: none;
-      box-shadow: none;
-      color: var(--rubi);
-      text-decoration: underline;
-      font-size: 0.9rem;
-    }
-
-    /* App principal */
+    /* App */
     #app { display: none; }
-
     header.encabezado {
       background: linear-gradient(180deg, var(--madera-clara), var(--madera));
-      color: var(--pergamino);
-      border-bottom: 3px solid var(--dorado);
-      padding: 12px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
+      color: var(--pergamino); border-bottom: 3px solid var(--dorado);
+      padding: 12px 18px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
     }
+    .marca { display: flex; align-items: center; gap: 12px; }
+    .marca img { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; border: 1px solid var(--dorado-claro); }
 
-    .marca {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-    .marca img {
-      width: 46px;
-      height: 46px;
-      object-fit: cover;
-      border-radius: 8px;
-      border: 1px solid var(--dorado-claro);
-    }
-    .marca-titulo {
-      font-size: 1.25rem;
-      font-weight: bold;
-      color: var(--dorado-claro);
-    }
+    nav.pestanas { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 18px; background: var(--pergamino-oscuro); border-bottom: 1px solid var(--borde); }
+    nav.pestanas button.activa { background: linear-gradient(180deg, var(--rubi), var(--rubi-oscuro)); color: #fff7ea; border-color: var(--dorado-claro); }
 
-    nav.pestanas {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      padding: 10px 18px;
-      background: var(--pergamino-oscuro);
-      border-bottom: 1px solid var(--borde);
-    }
-
-    nav.pestanas button.activa {
-      background: linear-gradient(180deg, var(--rubi), var(--rubi-oscuro));
-      color: #fff7ea;
-      border-color: var(--dorado-claro);
-    }
-
-    main.contenedor {
-      max-width: 1080px;
-      margin: 22px auto;
-      padding: 0 16px;
-    }
-
+    main.contenedor { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
     .panel {
-      background: rgba(255, 251, 243, 0.92);
-      border: 1px solid var(--borde);
-      border-radius: 10px;
-      padding: 20px;
-      box-shadow: 0 6px 20px rgba(36, 23, 17, 0.08);
-      margin-bottom: 18px;
+      background:
+        linear-gradient(rgba(255, 251, 243, 0.94), rgba(243, 234, 216, 0.95)),
+        url("vela-escritorio.jpg") center/cover no-repeat;
+      border: 1px solid var(--borde); border-radius: 10px; padding: 20px;
+      box-shadow: 0 6px 20px rgba(36, 23, 17, 0.08); margin-bottom: 18px;
     }
-
-    .fila {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .grilla-velas {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-top: 14px;
-    }
-
-    .tarjeta-vela {
-      border: 1px solid var(--borde);
-      border-radius: 8px;
-      overflow: hidden;
-      background: var(--pergamino);
-    }
-    .tarjeta-vela img {
-      width: 100%;
-      height: 110px;
-      object-fit: cover;
-      display: block;
-    }
-    .tarjeta-vela div {
-      padding: 8px 10px;
-      font-size: 0.9rem;
-    }
+    .fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; }
 
     /* Calendario */
-    .grilla-calendario {
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      margin-top: 12px;
-    }
+    .cabecera-dias, .grilla-calendario { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cabecera-dias div { text-align: center; font-weight: bold; color: var(--madera); padding: 6px 2px; font-size: 0.88rem; }
     .dia-celda {
-      min-height: 78px;
-      border: 1px solid var(--borde);
-      border-radius: 6px;
-      padding: 6px;
-      background: #fffdf8;
-      cursor: pointer;
-      text-align: left;
+      min-height: 82px; border: 1px solid var(--borde); border-radius: 6px; padding: 6px;
+      background: #fffdf8; cursor: pointer; text-align: left; color: var(--tinta); box-shadow: none;
     }
-    .dia-celda.con-evento {
-      border-color: var(--rubi);
-      background: #fdf2e6;
-    }
-    .dia-num { font-weight: bold; font-size: 0.9rem; }
-    .dia-marca {
-      margin-top: 4px;
-      font-size: 0.75rem;
-      color: var(--rubi);
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
+    .dia-celda.disp-no { background: #f8d7da; border-color: #9e2424; }
+    .dia-celda.disp-res { background: #fff3cd; border-color: #b88b3a; }
+    .dia-celda.disp-ok { background: #d4edda; border-color: #1f6e3d; }
+    .dia-celda.con-evento { outline: 2px solid #5b2c6f; background: #f3e8ff; }
+    .dia-celda.seleccionada { box-shadow: inset 0 0 0 3px var(--madera); }
+    .dia-num { font-weight: bold; font-size: 0.95rem; }
+    .dia-etiqueta { font-size: 0.75rem; margin-top: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .tarjeta-blanca {
+      background: #ffffff; border: 1px solid var(--borde); border-radius: 8px;
+      padding: 14px; margin-bottom: 12px; overflow-wrap: anywhere;
     }
 
     /* Integrantes */
-    .lista-integrantes {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-      gap: 14px;
-      margin-top: 14px;
-    }
-    .tarjeta-integrante {
-      border: 1px solid var(--borde);
-      border-radius: 8px;
-      padding: 14px;
-      background: #fffdf8;
-    }
-    .tarjeta-integrante img {
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 1px solid var(--dorado);
-    }
-    .integrante-nombre { font-weight: bold; font-size: 1.05rem; margin-top: 8px; }
-    .integrante-rol { color: var(--rubi); font-size: 0.9rem; font-weight: bold; }
-    .integrante-voces { color: var(--tinta-suave); font-size: 0.88rem; margin-top: 4px; }
+    .grilla-integrantes { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; margin-top: 14px; }
+    .tarjeta-integrante { background: #ffffff; border: 1px solid var(--borde); border-radius: 8px; padding: 14px; }
+    .tarjeta-integrante img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 1px solid var(--dorado); }
+    .separador { border: none; border-top: 1px solid var(--borde); margin: 8px 0; }
+
+    /* Aviso leído */
+    .aviso-item { padding: 10px 12px; border: 1px solid var(--borde); border-radius: 6px; margin-bottom: 8px; background: #fff8e7; font-weight: bold; }
+    .aviso-item.leido { background: #ece5d8; font-weight: normal; opacity: 0.8; }
 
     /* Reproductor persistente */
     #reproductor {
-      position: fixed;
-      left: 0; right: 0; bottom: 0;
-      background: var(--madera);
-      color: var(--pergamino);
-      border-top: 2px solid var(--dorado);
-      padding: 10px 18px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      z-index: 40;
+      position: fixed; left: 0; right: 0; bottom: 0; background: var(--madera); color: var(--pergamino);
+      border-top: 2px solid var(--dorado); padding: 10px 18px; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 12px; z-index: 40;
     }
 
     /* Modal */
-    .modal-fondo {
-      position: fixed;
-      inset: 0;
-      background: rgba(20, 12, 8, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 60;
-    }
+    .modal-fondo { position: fixed; inset: 0; background: rgba(20, 12, 8, 0.65); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 60; }
     .modal-fondo.abierto { display: flex; }
-    .modal-caja {
-      width: 100%;
-      max-width: 560px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: var(--pergamino);
-      border: 2px solid var(--dorado);
-      border-radius: 10px;
-      padding: 20px;
-    }
+    .modal-caja { width: 100%; max-width: 580px; max-height: 88vh; overflow-y: auto; background: var(--pergamino); border: 2px solid var(--dorado); border-radius: 10px; padding: 20px; }
 
-    .aviso-toast {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      background: var(--madera);
-      color: var(--dorado-claro);
-      border: 1px solid var(--dorado);
-      padding: 10px 16px;
-      border-radius: 8px;
-      z-index: 80;
-      display: none;
-      max-width: 340px;
-    }
+    #toast { position: fixed; top: 16px; right: 16px; background: var(--madera); color: var(--dorado-claro); border: 1px solid var(--dorado); padding: 10px 16px; border-radius: 8px; z-index: 80; display: none; max-width: 360px; }
   </style>
 </head>
 <body>
-  <div id="toast" class="aviso-toast"></div>
+  <div id="toast"></div>
 
-  <!-- ACCESO -->
+  <!-- ACCESO / NUEVO INTEGRANTE -->
   <section id="pantalla-acceso">
     <div class="caja-acceso">
       <img src="logo-oficial.png" alt="Antiguo Modo" class="logo-acceso" />
+      <div class="modo-acceso">
+        <button type="button" id="btn-tab-ingreso" class="activa" onclick="setModoAcceso('ingreso')">Ingresar</button>
+        <button type="button" id="btn-tab-registro" class="secundario" onclick="setModoAcceso('registro')">Nuevo integrante</button>
+      </div>
+
       <form id="form-ingreso">
         <div class="campo">
           <label for="correo-ingreso">Correo electrónico</label>
-          <input id="correo-ingreso" type="email" required placeholder="nombre@ejemplo.com" />
+          <input id="correo-ingreso" type="email" required placeholder="correo@ejemplo.com" />
         </div>
         <div class="campo">
           <label for="clave-ingreso">Contraseña</label>
-          <input id="clave-ingreso" type="password" required placeholder="••••••••" />
+          <div class="fila-clave">
+            <input id="clave-ingreso" type="password" required placeholder="••••••••" />
+            <button type="button" class="secundario" onclick="toggleClave('clave-ingreso', this)">Mostrar</button>
+          </div>
         </div>
         <button type="submit" class="btn-ingresar">Ingresar</button>
+        <button type="button" class="enlace-recuperar" onclick="recuperarClave()">Recuperar contraseña</button>
       </form>
-      <button type="button" class="enlace-recuperar" id="btn-recuperar">Recuperar contraseña</button>
+
+      <form id="form-registro" style="display:none;">
+        <div class="campo">
+          <label for="reg-nombre">Nombre y apellido</label>
+          <input id="reg-nombre" type="text" required />
+        </div>
+        <div class="campo">
+          <label for="reg-correo">Correo electrónico</label>
+          <input id="reg-correo" type="email" required />
+        </div>
+        <div class="campo">
+          <label for="reg-correo-confirmar">Confirmar correo electrónico</label>
+          <input id="reg-correo-confirmar" type="email" required />
+        </div>
+        <div class="campo">
+          <label for="reg-clave">Contraseña</label>
+          <div class="fila-clave">
+            <input id="reg-clave" type="password" required minlength="6" />
+            <button type="button" class="secundario" onclick="toggleClave('reg-clave', this)">Mostrar</button>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="reg-clave-confirmar">Confirmar contraseña</label>
+          <div class="fila-clave">
+            <input id="reg-clave-confirmar" type="password" required minlength="6" />
+            <button type="button" class="secundario" onclick="toggleClave('reg-clave-confirmar', this)">Mostrar</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-ingresar">Solicitar ingreso</button>
+      </form>
     </div>
   </section>
-
-  <!-- APLICACIÓN -->
+  
+  <!-- APP -->
   <div id="app">
     <header class="encabezado">
       <div class="marca">
         <img id="logo-epoca" src="logo-oficial.png" alt="Antiguo Modo" />
         <div>
-          <div class="marca-titulo">Antiguo Modo</div>
-          <div id="usuario-activo" style="font-size:0.85rem; opacity:0.9;"></div>
+          <strong style="color:var(--dorado-claro); font-size:1.2rem;">Antiguo Modo</strong>
+          <div id="usuario-activo" style="font-size:0.85rem;"></div>
         </div>
       </div>
       <div class="fila">
-        <button type="button" class="secundario" id="btn-toggle-gcal">
-          Google Calendar: <span id="estado-gcal">Desactivado</span>
+        <button type="button" class="secundario" onclick="abrirAvisos()">
+          Avisos (<span id="contador-avisos">0</span>)
         </button>
-        <button type="button" class="peligro" id="btn-salir">Salir</button>
+        <button type="button" id="btn-gcal" class="activo-rojo" onclick="toggleGoogleCalendar()">
+          Google Calendar: Desactivado
+        </button>
+        <button type="button" class="peligro" onclick="cerrarSesion()">Salir</button>
       </div>
     </header>
 
     <nav class="pestanas" id="barra-pestanas"></nav>
-
     <main class="contenedor" id="contenido-pestana"></main>
   </div>
 
@@ -402,128 +248,108 @@
   <div id="reproductor">
     <div>
       <strong id="audio-titulo">Sin pista cargada</strong>
-      <div id="audio-estado" style="font-size:0.82rem; color:var(--dorado-claro);">Biblioteca sonora</div>
+      <div id="audio-estado" style="font-size:0.82rem; color:var(--dorado-claro);">Reproductor interno</div>
     </div>
-    <audio id="audio-elemento" controls preload="metadata"></audio>
+    <div class="fila">
+      <button type="button" class="secundario" onclick="retrocederAudio()">-10 s</button>
+      <button type="button" class="secundario" onclick="alternarPausaAudio()">Pausa / Continuar</button>
+      <button type="button" class="secundario" onclick="adelantarAudio()">+10 s</button>
+      <button type="button" class="peligro" onclick="detenerAudio()">Detener</button>
+      <audio id="audio-elemento" controls preload="metadata"></audio>
+    </div>
   </div>
 
-  <!-- MODAL DETALLE -->
+  <!-- MODAL -->
   <div id="modal-fondo" class="modal-fondo">
     <div class="modal-caja">
       <div class="fila" style="margin-bottom:12px;">
         <h3 id="modal-titulo" style="margin:0; color:var(--rubi);"></h3>
-        <button type="button" class="secundario" id="modal-cerrar">Cerrar</button>
+        <button type="button" class="secundario" onclick="cerrarModal()">Cerrar</button>
       </div>
       <div id="modal-cuerpo"></div>
     </div>
   </div>
 
   <script>
-    const IMAGENES_OFICIALES = [
-      "avatar-rubrica.jpg",
-      "logo-oficial.png",
-      "logo-medieval.png",
-      "logo-barroco.png",
-      "vela-escritorio.jpg",
-      "vela-flauta.jpg",
-      "vela-pluma.jpg",
-      "vela-reloj.jpg"
-    ];
+    const SUPABASE_URL = "https://fxzwhitffbqhotocwnhh.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_eg0LJrOW5WsS5Ilq0IQlGA_xv5DG5yB";
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
 
     const PESTANAS = [
-      "Mi perfil",
-      "Biblioteca",
-      "Calendario",
-      "Ensayos",
-      "Conciertos",
-      "Talleres",
-      "Encuestas",
-      "Integrantes",
-      "Admisión"
+      { id: "Mi perfil", icono: "🪪" },
+      { id: "Biblioteca", icono: "📚" },
+      { id: "Calendario", icono: "📅" },
+      { id: "Ensayos", icono: "🎼" },
+      { id: "Conciertos", icono: "🕯️" },
+      { id: "Talleres", icono: "🎓" },
+      { id: "Encuestas", icono: "🗳️" },
+      { id: "Integrantes", icono: "👥" },
+      { id: "Admisión", icono: "🏛️" }
     ];
 
-    const COMPOSITORES_HISTORICOS = [
-      "Hildegard von Bingen (s. XII)",
-      "Pérotin (s. XII–XIII)",
-      "Guillaume de Machaut (s. XIV)",
-      "Josquin des Prez (s. XV–XVI)",
-      "Giovanni Pierluigi da Palestrina (s. XVI)",
-      "Tomás Luis de Victoria (s. XVI)",
-      "Claudio Monteverdi (s. XVI–XVII)",
-      "Henry Purcell (s. XVII)",
-      "Antonio Vivaldi (s. XVII–XVIII)",
-      "Johann Sebastian Bach (s. XVII–XVIII)",
-      "Georg Philipp Telemann (s. XVII–XVIII)",
-      "Jean-Philippe Rameau (s. XVII–XVIII)"
-    ];
+    const FAMILIAS_BASE = {
+      "Voces": ["Soprano 1", "Soprano 2", "Alto 1", "Alto 2", "Tenor 1", "Tenor 2", "Bajo 1", "Bajo 2"],
+      "Vientos": ["Bajón", "Chirimía", "Cornetto", "Fagot", "Flauta de pico", "Oboe", "Sacabuche", "Traverso"],
+      "Cuerdas frotadas": ["Contrabajo", "Fídula", "Lirone", "Viela", "Viola da braccio", "Viola da gamba", "Violín", "Violonchelo", "Violone"],
+      "Cuerdas pulsadas": ["Archilaúd", "Arpa", "Cítara", "Guitarra", "Laúd", "Teorba", "Vihuela"],
+      "Teclados": ["Clavecín", "Clavicordio", "Espinetas", "Organetto", "Órgano", "Virginal"],
+      "Percusión": ["Bombo", "Pandero", "Sonajas", "Tambor", "Timbales"]
+    };
 
-    // Endpoint de Edge Function (se activa automáticamente cuando se configura el proyecto)
-    const EDGE_MAIL_URL = "";
+    const COMPOSITORES_BASE = [
+      "Hildegard von Bingen (s. XII)", "Pérotin (s. XII–XIII)", "Guillaume de Machaut (s. XIV)",
+      "Josquin des Prez (s. XV–XVI)", "Giovanni Pierluigi da Palestrina (s. XVI)",
+      "Tomás Luis de Victoria (s. XVI)", "Claudio Monteverdi (s. XVI–XVII)", "Henry Purcell (s. XVII)",
+      "Antonio Vivaldi (s. XVII–XVIII)", "Johann Sebastian Bach (s. XVII–XVIII)",
+      "Georg Philipp Telemann (s. XVII–XVIII)", "Jean-Philippe Rameau (s. XVII–XVIII)"
+    ];
 
     const estado = {
       pestana: "Mi perfil",
       usuario: null,
       googleCalendarActivo: false,
-      notificacionesPorModulo: {
-        calendario: false,
-        ensayos: false,
-        conciertos: false,
-        talleres: false,
-        encuestas: false
-      },
-      rolesDisponibles: ["Director", "Administrador", "Músico", "Archivero", "Continuo"],
+      notificaciones: { biblioteca: false, calendario: false, ensayos: false, conciertos: false, talleres: false, encuestas: false },
+      rolesDisponibles: ["Director", "Administrador", "Músico", "Gestor de ensayos", "Gestor de conciertos", "Gestor de eventos", "Fotógrafo", "Community manager"],
+      familias: JSON.parse(JSON.stringify(FAMILIAS_BASE)),
+      compositores: COMPOSITORES_BASE.slice(),
+      carpetas: ["Partituras", "Tratados", "Grabaciones"],
+      archivos: [],
+      anioCalendario: new Date().getFullYear(),
+      mesCalendario: new Date().getMonth(),
+      seleccionMultiple: false,
+      fechasSeleccionadas: [],
+      disponibilidadUsuario: {},
+      eventos: [],
+      encuestas: [],
       integrantes: [
-        {
-          id: "u1",
-          nombre: "Dirección Musical",
-          correo: "",
-          roles: ["Director"],
-          voces: "Dirección / Clave",
-          avatar: "avatar-rubrica.jpg"
-        },
-        {
-          id: "u2",
-          nombre: "Consorte de Flautas",
-          correo: "",
-          roles: ["Músico"],
-          voces: "Flautas dulces renacentistas",
-          avatar: "avatar-rubrica.jpg"
-        }
+        { id: "u1", nombre: "Dirección Musical", roles: ["Director"], voces: ["Clavecín"], enlaces: [], avatar: "avatar-rubrica.jpg", incorporadoEn: 1 }
       ],
-      solicitudesAdmision: [
-        { id: "s1", nombre: "Postulante Nuevo", correo: "postulante@ejemplo.com", voces: "Viola da gamba", roles: ["Músico"] }
-      ],
-      carpetasBiblioteca: ["Partituras", "Tratados", "Grabaciones"],
-      archivosBiblioteca: [],
-      eventos: [
-        {
-          id: "e1",
-          modulo: "ensayos",
-          titulo: "Ensayo general de Vísperas",
-          fecha: new Date().toISOString().slice(0, 10),
-          tipo: "Ensayo",
-          disponibilidad: "Presencial",
-          detalle: "Traer particellas revisadas y atril."
-        }
-      ],
-      encuestas: [
-        {
-          id: "enc1",
-          pregunta: "¿Horario preferido para el ensayo extraordinario?",
-          fechaLimite: new Date(Date.now() + 5 * 86400000).toISOString().slice(0, 10),
-          opciones: ["Sábado 10:00", "Domingo 17:00"],
-          votos: { "Sábado 10:00": 1, "Domingo 17:00": 0 }
-        }
-      ],
-      historialNotificaciones: []
+      solicitudes: [],
+      avisosInternos: [],
+      historialCorreosEventos: []
     };
 
-    function mostrarToast(msg) {
-      const t = document.getElementById("toast");
-      t.textContent = msg;
-      t.style.display = "block";
-      clearTimeout(mostrarToast._timer);
-      mostrarToast._timer = setTimeout(() => { t.style.display = "none"; }, 3600);
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.display = "none"; }, 3800);
+    }
+
+    function setModoAcceso(modo) {
+      const esIngreso = modo === "ingreso";
+      document.getElementById("form-ingreso").style.display = esIngreso ? "block" : "none";
+      document.getElementById("form-registro").style.display = esIngreso ? "none" : "block";
+      document.getElementById("btn-tab-ingreso").className = esIngreso ? "activa" : "secundario";
+      document.getElementById("btn-tab-registro").className = esIngreso ? "secundario" : "activa";
+    }
+
+    function toggleClave(id, btn) {
+      const inp = document.getElementById(id);
+      const mostrar = inp.type === "password";
+      inp.type = mostrar ? "text" : "password";
+      btn.textContent = mostrar ? "Ocultar" : "Mostrar";
     }
 
     function abrirModal(titulo, html) {
@@ -531,126 +357,184 @@
       document.getElementById("modal-cuerpo").innerHTML = html;
       document.getElementById("modal-fondo").classList.add("abierto");
     }
+    function cerrarModal() { document.getElementById("modal-fondo").classList.remove("abierto"); }
+    document.getElementById("modal-cerrar").onclick = cerrarModal;
+    document.getElementById("modal-fondo").onclick = (e) => { if (e.target.id === "modal-fondo") cerrarModal(); };
 
-    function cerrarModal() {
-      document.getElementById("modal-fondo").classList.remove("abierto");
+    function esDirector() { return Boolean(estado.usuario?.roles?.includes("Director")); }
+    function puedeEditar() {
+      return esDirector() || estado.usuario?.roles?.some(r => ["Administrador", "Gestor de ensayos", "Gestor de conciertos", "Gestor de eventos"].includes(r));
     }
 
-    document.getElementById("modal-cerrar").addEventListener("click", cerrarModal);
-    document.getElementById("modal-fondo").addEventListener("click", (e) => {
-      if (e.target.id === "modal-fondo") cerrarModal();
+    // Autenticación en castellano
+    document.getElementById("form-ingreso").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("correo-ingreso").value.trim();
+      const password = document.getElementById("clave-ingreso").value;
+
+      if (sb) {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) {
+          toast(error.message.toLowerCase().includes("invalid") ? "Correo o contraseña incorrectos." : "No se pudo iniciar sesión.");
+          return;
+        }
+        iniciarSesion(data.user.email, data.user.user_metadata?.nombre || email.split("@")[0], ["Director"]);
+      } else {
+        iniciarSesion(email, email.split("@")[0], ["Director"]);
+      }
     });
 
-    // Acceso
-    document.getElementById("form-ingreso").addEventListener("submit", (e) => {
+    document.getElementById("form-registro").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const correo = document.getElementById("correo-ingreso").value.trim();
+      const nombre = document.getElementById("reg-nombre").value.trim();
+      const email = document.getElementById("reg-correo").value.trim();
+      const email2 = document.getElementById("reg-correo-confirmar").value.trim();
+      const clave = document.getElementById("reg-clave").value;
+      const clave2 = document.getElementById("reg-clave-confirmar").value;
+
+      if (email !== email2) { toast("Los correos electrónicos no coinciden."); return; }
+      if (clave !== clave2) { toast("Las contraseñas no coinciden."); return; }
+
+      if (sb) {
+        const { error } = await sb.auth.signUp({ email, password: clave, options: { data: { nombre } } });
+        if (error) { toast("No se pudo registrar la solicitud."); return; }
+      }
+
+      estado.solicitudes.push({ id: String(Date.now()), nombre, email, voces: [], roles: ["Músico"] });
+      agregarAvisoInterno(`Nueva solicitud de ingreso: ${nombre} (${email}).`);
+      toast("Solicitud enviada. Queda pendiente de admisión.");
+      setModoAcceso("ingreso");
+    });
+
+    async function recuperarClave() {
+      const email = document.getElementById("correo-ingreso").value.trim();
+      if (!email) { toast("Ingresá tu correo electrónico para recuperar la clave."); return; }
+      if (sb) {
+        const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo: window.location.href });
+        if (error) { toast("No se pudo enviar el correo de recuperación."); return; }
+      }
+      toast("Si el correo está registrado, recibirás instrucciones para restablecer la clave.");
+    }
+
+    function iniciarSesion(correo, nombre, roles) {
       estado.usuario = {
-        nombre: correo.split("@")[0] || "Integrante",
-        correo,
-        roles: ["Director"],
-        voces: "Canto / Continuo",
-        epoca: "oficial"
+        nombre, correo, roles,
+        fechaNacimiento: "", voces: [], enlaces: [],
+        avatar: "avatar-rubrica.jpg", epoca: "oficial", perfilCompleto: false
       };
       document.getElementById("pantalla-acceso").style.display = "none";
       document.getElementById("app").style.display = "block";
-      document.getElementById("usuario-activo").textContent = `${estado.usuario.nombre} · ${estado.usuario.roles.join(", ")}`;
+      actualizarEncabezado();
       renderPestanas();
       renderContenido();
-    });
-
-    document.getElementById("btn-recuperar").addEventListener("click", () => {
-      const correo = document.getElementById("correo-ingreso").value.trim();
-      if (!correo) {
-        mostrarToast("Escribí tu correo arriba para enviar el enlace de recuperación.");
-        return;
+      if (!estado.usuario.perfilCompleto) {
+        toast("Completá tu perfil en Mi perfil (nombre, correo, avatar, voces o instrumentos y enlaces).");
       }
-      mostrarToast(`Solicitud de recuperación registrada para ${correo}.`);
-    });
+    }
 
-    document.getElementById("btn-salir").addEventListener("click", () => {
+    async function cerrarSesion() {
+      if (sb) await sb.auth.signOut().catch(() => {});
       estado.usuario = null;
       document.getElementById("app").style.display = "none";
       document.getElementById("pantalla-acceso").style.display = "flex";
-    });
+    }
 
-    document.getElementById("btn-toggle-gcal").addEventListener("click", () => {
+    function actualizarEncabezado() {
+      document.getElementById("usuario-activo").textContent = `${estado.usuario.nombre} · ${estado.usuario.roles.join(", ")}`;
+      const noLeidos = estado.avisosInternos.filter(a => !a.leido).length;
+      document.getElementById("contador-avisos").textContent = noLeidos;
+      const gBtn = document.getElementById("btn-gcal");
+      gBtn.className = estado.googleCalendarActivo ? "activo-verde" : "activo-rojo";
+      gBtn.textContent = `Google Calendar: ${estado.googleCalendarActivo ? "Activado" : "Desactivado"}`;
+    }
+
+    function toggleGoogleCalendar() {
       estado.googleCalendarActivo = !estado.googleCalendarActivo;
-      document.getElementById("estado-gcal").textContent = estado.googleCalendarActivo ? "Activado" : "Desactivado";
-      mostrarToast(estado.googleCalendarActivo ? "Google Calendar activado." : "Google Calendar desactivado.");
-    });
-
-    // Regla de 2 notificaciones por día / 1 cada 12 horas en eventos
-    function puedeEnviarNotificacionEvento(modulo) {
-      const modulosEventos = ["calendario", "ensayos", "conciertos", "talleres"];
-      if (!modulosEventos.includes(modulo)) return { ok: true };
-      const ahora = Date.now();
-      const hace24h = ahora - 24 * 3600 * 1000;
-      const hace12h = ahora - 12 * 3600 * 1000;
-      const recientes = estado.historialNotificaciones
-        .filter(n => modulosEventos.includes(n.modulo) && n.ts >= hace24h)
-        .sort((a, b) => b.ts - a.ts);
-      if (recientes.length >= 2) return { ok: false, motivo: "Tope diario alcanzado (máx. 2 por día)." };
-      if (recientes[0] && recientes[0].ts >= hace12h) return { ok: false, motivo: "Esperá 12 horas entre avisos de eventos." };
-      return { ok: true };
+      actualizarEncabezado();
+      toast(estado.googleCalendarActivo ? "Vinculación con Google Calendar activada." : "Vinculación con Google Calendar desactivada.");
     }
 
-    async function dispararNotificacionCorreo(modulo, asunto, mensaje) {
-      const control = puedeEnviarNotificacionEvento(modulo);
-      if (!control.ok) {
-        mostrarToast(control.motivo);
-        return;
-      }
-      estado.historialNotificaciones.push({ modulo, ts: Date.now(), asunto });
-      if (!EDGE_MAIL_URL) {
-        mostrarToast("Aviso registrado (sin endpoint público configurado aún).");
-        return;
-      }
-      try {
-        await fetch(EDGE_MAIL_URL, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ modulo, asunto, mensaje, destinatarios: [estado.usuario?.correo].filter(Boolean) })
-        });
-        mostrarToast("Notificación enviada por correo.");
-      } catch {
-        mostrarToast("No se pudo contactar la función de correo.");
-      }
+    function agregarAvisoInterno(texto) {
+      estado.avisosInternos.unshift({ id: String(Date.now() + Math.random()), texto, leido: false });
+      actualizarEncabezado();
     }
 
-    function renderInterruptorNotificaciones(modulo) {
-      const activa = Boolean(estado.notificacionesPorModulo[modulo]);
+    function abrirAvisos() {
+      estado.avisosInternos.forEach(a => { a.leido = true; });
+      actualizarEncabezado();
+      const html = `
+        <button type="button" class="secundario" style="margin-bottom:10px;" onclick="marcarTodosLeidos()">Marcar todos como leídos</button>
+        ${estado.avisosInternos.length
+          ? estado.avisosInternos.map(a => `<div class="aviso-item ${a.leido ? "leido" : ""}">${a.texto}</div>`).join("")
+          : "<p>No hay avisos internos.</p>"}
+      `;
+      abrirModal("Avisos internos", html);
+    }
+
+    function marcarTodosLeidos() {
+      estado.avisosInternos.forEach(a => { a.leido = true; });
+      actualizarEncabezado();
+      abrirAvisos();
+    }
+
+    // Correo vía Edge Function con tope 2/día y 1 cada 12 horas en eventos
+    async function enviarCorreoModulo(modulo, asunto, mensaje) {
+      const modEventos = ["calendario", "ensayos", "conciertos", "talleres"];
+      if (modEventos.includes(modulo)) {
+        const ahora = Date.now();
+        const recientes = estado.historialCorreosEventos.filter(x => ahora - x.ts < 86400000).sort((a, b) => b.ts - a.ts);
+        if (recientes.length >= 2) { toast("Tope diario alcanzado (máximo 2 correos por día)."); return; }
+        if (recientes[0] && ahora - recientes[0].ts < 43200000) { toast("Debe pasar al menos 12 horas entre envíos de eventos."); return; }
+        estado.historialCorreosEventos.push({ ts: ahora, modulo });
+      }
+      if (!sb) { toast("Aviso interno guardado."); return; }
+      const { data: sess } = await sb.auth.getSession();
+      const token = sess?.session?.access_token;
+      if (!token) { toast("Aviso interno guardado (sin sesión activa para correo)."); return; }
+      const destinatarios = estado.integrantes.map(i => i.correo).filter(Boolean);
+      if (!destinatarios.length) destinatarios.push(estado.usuario.correo);
+
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/send-notification-email`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ modulo, asunto, mensaje, destinatarios })
+      });
+      if (res.ok) toast("Notificación enviada por correo.");
+      else toast("No se pudo enviar el correo desde la función.");
+    }
+
+    function botonNotif(modulo) {
+      const on = Boolean(estado.notificaciones[modulo]);
       return `
-        <div class="fila" style="margin-bottom:14px;">
-          <span class="estado-pill ${activa ? "on" : "off"}">
-            Recibir notificaciones: ${activa ? "Activado" : "Desactivado"}
-          </span>
-          <button type="button" class="secundario" onclick="alternarNotif('${modulo}')">
-            ${activa ? "Desactivar" : "Activar"}
-          </button>
-        </div>
+        <button type="button" class="${on ? "activo-verde" : "activo-rojo"}" onclick="toggleNotif('${modulo}')">
+          Recibir notificaciones: ${on ? "Activado" : "Desactivado"}
+        </button>
       `;
     }
-
-    window.alternarNotif = function(modulo) {
-      estado.notificacionesPorModulo[modulo] = !estado.notificacionesPorModulo[modulo];
+    function toggleNotif(modulo) {
+      estado.notificaciones[modulo] = !estado.notificaciones[modulo];
       renderContenido();
-    };
+    }
+
+    // Reproductor
+    function retrocederAudio() { const el = document.getElementById("audio-elemento"); el.currentTime = Math.max(0, el.currentTime - 10); }
+    function adelantarAudio() { const el = document.getElementById("audio-elemento"); el.currentTime = el.currentTime + 10; }
+    function alternarPausaAudio() { const el = document.getElementById("audio-elemento"); if (el.paused) el.play().catch(() => {}); else el.pause(); }
+    function detenerAudio() {
+      const el = document.getElementById("audio-elemento");
+      el.pause(); el.currentTime = 0; el.removeAttribute("src");
+      document.getElementById("audio-titulo").textContent = "Sin pista cargada";
+      document.getElementById("audio-estado").textContent = "Detenido";
+    }
 
     function renderPestanas() {
       const nav = document.getElementById("barra-pestanas");
-      const esDirector = estado.usuario?.roles?.includes("Director");
       nav.innerHTML = PESTANAS
-        .filter(p => p !== "Admisión" || esDirector)
-        .map(p => `<button type="button" class="${p === estado.pestana ? "activa" : ""}" onclick="irPestana('${p}')">${p}</button>`)
+        .filter(p => p.id !== "Admisión" || esDirector())
+        .map(p => `<button type="button" class="${p.id === estado.pestana ? "activa" : ""}" onclick="irPestana('${p.id}')">${p.icono} ${p.id}</button>`)
         .join("");
     }
-
-    window.irPestana = function(p) {
-      estado.pestana = p;
-      renderPestanas();
-      renderContenido();
-    };
+    function irPestana(p) { estado.pestana = p; renderPestanas(); renderContenido(); }
 
     function renderContenido() {
       const main = document.getElementById("contenido-pestana");
@@ -658,144 +542,198 @@
         case "Mi perfil": return renderPerfil(main);
         case "Biblioteca": return renderBiblioteca(main);
         case "Calendario": return renderCalendario(main);
-        case "Ensayos": return renderModuloEventos(main, "ensayos", "Ensayos");
-        case "Conciertos": return renderModuloEventos(main, "conciertos", "Conciertos");
-        case "Talleres": return renderModuloEventos(main, "talleres", "Talleres");
+        case "Ensayos": return renderEventos(main, "ensayos", "Ensayos");
+        case "Conciertos": return renderEventos(main, "conciertos", "Conciertos");
+        case "Talleres": return renderEventos(main, "talleres", "Talleres");
         case "Encuestas": return renderEncuestas(main);
         case "Integrantes": return renderIntegrantes(main);
         case "Admisión": return renderAdmision(main);
       }
     }
 
+    // 1. MI PERFIL
     function renderPerfil(main) {
       const u = estado.usuario;
+      const gruposHtml = Object.entries(estado.familias).map(([fam, items]) => `
+        <div class="tarjeta-blanca">
+          <strong>${fam}</strong>
+          <div class="fila" style="justify-content:flex-start; margin-top:6px;">
+            ${items.map(it => {
+              const checked = u.voces.includes(`${fam}: ${it}`) ? "checked" : "";
+              return `<label><input type="checkbox" ${checked} onchange="toggleVozPerfil('${fam}: ${it}')" /> ${it}</label>`;
+            }).join("")}
+          </div>
+        </div>
+      `).join("");
+
       main.innerHTML = `
         <div class="panel">
           <h2 style="margin-top:0; color:var(--rubi);">Mi perfil</h2>
-          <div class="fila">
-            <img src="avatar-rubrica.jpg" alt="Rúbrica" style="width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid var(--dorado);" />
-            <div style="flex:1; min-width:220px;">
-              <div><strong>Nombre:</strong> ${u.nombre}</div>
-              <div><strong>Correo:</strong> ${u.correo}</div>
-              <div><strong>Roles:</strong> ${u.roles.join(", ")}</div>
+          <div class="fila" style="justify-content:flex-start; gap:16px;">
+            <img src="${u.avatar}" alt="Avatar" style="width:76px;height:76px;border-radius:50%;object-fit:cover;border:2px solid var(--dorado);" />
+            <div class="campo" style="flex:1;min-width:200px;">
+              <label>Cargar foto o avatar (archivo)</label>
+              <input type="file" accept="image/*" onchange="subirAvatar(this)" />
             </div>
           </div>
-          <div class="campo" style="margin-top:14px;">
-            <label for="perfil-epoca">Emblema de época</label>
-            <select id="perfil-epoca" onchange="cambiarEpoca(this.value)">
-              <option value="oficial" ${u.epoca === "oficial" ? "selected" : ""}>Oficial (logo-oficial.png)</option>
-              <option value="medieval" ${u.epoca === "medieval" ? "selected" : ""}>Medieval (logo-medieval.png)</option>
-              <option value="barroco" ${u.epoca === "barroco" ? "selected" : ""}>Barroco (logo-barroco.png)</option>
-            </select>
+          <div class="campo"><label>Nombre completo *</label><input id="p-nombre" value="${u.nombre}" /></div>
+          <div class="campo"><label>Fecha de nacimiento</label><input id="p-nac" type="date" value="${u.fechaNacimiento}" /></div>
+          <div class="campo"><label>Correo electrónico *</label><input id="p-correo" type="email" value="${u.correo}" /></div>
+          <div class="campo">
+            <label>Redes sociales / sitio web artístico</label>
+            <div id="lista-enlaces">${(u.enlaces || []).map((l, idx) => `<div style="margin-bottom:6px;">${l} <button type="button" class="secundario" onclick="quitarEnlace(${idx})">Quitar</button></div>`).join("")}</div>
+            <div class="fila"><input id="nuevo-enlace" placeholder="https://..." /><button type="button" onclick="agregarEnlace()">Agregar enlace</button></div>
           </div>
-          <div class="grilla-velas">
-            <div class="tarjeta-vela"><img src="vela-escritorio.jpg" alt="Escritorio" /><div>Escritorio</div></div>
-            <div class="tarjeta-vela"><img src="vela-flauta.jpg" alt="Flauta" /><div>Flauta</div></div>
-            <div class="tarjeta-vela"><img src="vela-pluma.jpg" alt="Pluma" /><div>Pluma</div></div>
-            <div class="tarjeta-vela"><img src="vela-reloj.jpg" alt="Reloj" /><div>Reloj</div></div>
+          <h3>Voces e instrumentos</h3>
+          ${gruposHtml}
+          <div class="tarjeta-blanca">
+            <strong>Agregar voz o instrumento faltante</strong>
+            <div class="fila" style="margin-top:8px;">
+              <input id="extra-voz-nombre" placeholder="Nombre" />
+              <select id="extra-voz-fam">${Object.keys(estado.familias).map(f => `<option>${f}</option>`).join("")}</select>
+              <button type="button" onclick="agregarVozExtra()">Agregar</button>
+            </div>
           </div>
+          <button type="button" onclick="guardarPerfil()">Guardar perfil</button>
         </div>
       `;
     }
+    function subirAvatar(inp) { const f = inp.files[0]; if (f) { estado.usuario.avatar = URL.createObjectURL(f); renderPerfil(document.getElementById("contenido-pestana")); } }
+    function toggleVozPerfil(v) {
+      const arr = estado.usuario.voces;
+      const i = arr.indexOf(v);
+      if (i >= 0) arr.splice(i, 1); else arr.push(v);
+    }
+    function agregarEnlace() {
+      const v = document.getElementById("nuevo-enlace").value.trim();
+      if (!v) return;
+      estado.usuario.enlaces.push(v);
+      renderPerfil(document.getElementById("contenido-pestana"));
+    }
+    function quitarEnlace(i) { estado.usuario.enlaces.splice(i, 1); renderPerfil(document.getElementById("contenido-pestana")); }
+    function agregarVozExtra() {
+      const nom = document.getElementById("extra-voz-nombre").value.trim();
+      const fam = document.getElementById("extra-voz-fam").value;
+      if (!nom) return;
+      if (!estado.familias[fam].includes(nom)) { estado.familias[fam].push(nom); estado.familias[fam].sort(); }
+      estado.usuario.voces.push(`${fam}: ${nom}`);
+      renderPerfil(document.getElementById("contenido-pestana"));
+    }
+    function guardarPerfil() {
+      const u = estado.usuario;
+      u.nombre = document.getElementById("p-nombre").value.trim() || u.nombre;
+      u.fechaNacimiento = document.getElementById("p-nac").value;
+      u.correo = document.getElementById("p-correo").value.trim() || u.correo;
+      u.perfilCompleto = true;
+      const existente = estado.integrantes.find(i => i.correo === u.correo);
+      if (existente) {
+        existente.nombre = u.nombre; existente.voces = u.voces.slice(); existente.enlaces = u.enlaces.slice(); existente.avatar = u.avatar;
+      } else {
+        estado.integrantes.push({ id: String(Date.now()), nombre: u.nombre, correo: u.correo, roles: u.roles.slice(), voces: u.voces.slice(), enlaces: u.enlaces.slice(), avatar: u.avatar, incorporadoEn: Date.now() });
+      }
+      actualizarEncabezado();
+      toast("Perfil guardado.");
+    }
 
-    window.cambiarEpoca = function(epoca) {
-      estado.usuario.epoca = epoca;
-      const mapa = {
-        oficial: "logo-oficial.png",
-        medieval: "logo-medieval.png",
-        barroco: "logo-barroco.png"
-      };
-      document.getElementById("logo-epoca").src = mapa[epoca] || "logo-oficial.png";
-      mostrarToast("Emblema actualizado.");
-    };
-
+    // 2. BIBLIOTECA
     function renderBiblioteca(main) {
+      const q = (renderBiblioteca._q || "").toLowerCase();
+      const archivosFiltrados = estado.archivos.filter(a =>
+        a.nombre.toLowerCase().includes(q) || a.carpeta.toLowerCase().includes(q) || a.compositor.toLowerCase().includes(q)
+      );
       main.innerHTML = `
         <div class="panel">
           <h2 style="margin-top:0; color:var(--rubi);">Biblioteca</h2>
+          <div class="fila" style="margin-bottom:12px;">
+            ${botonNotif("biblioteca")}
+            ${puedeEditar() ? `<button type="button" onclick="enviarCorreoModulo('biblioteca', 'Novedades en Biblioteca', 'Se han cargado o modificado elementos en la biblioteca de Antiguo Modo.')">Enviar notificación</button>` : ""}
+          </div>
           <div class="campo">
-            <label for="buscador-comp">Compositor histórico (IV–XVIII)</label>
-            <input id="buscador-comp" list="lista-compositores" placeholder="Escribí o elegí un compositor..." />
-            <datalist id="lista-compositores">
-              ${COMPOSITORES_HISTORICOS.map(c => `<option value="${c}">`).join("")}
-            </datalist>
+            <label>Buscar por carpeta, obra o compositor (IV–XVIII)</label>
+            <input id="bib-buscar" list="dl-compositores" value="${renderBiblioteca._q || ""}" oninput="buscarBib(this.value)" placeholder="Ej. Monteverdi, Partituras..." />
+            <datalist id="dl-compositores">${estado.compositores.map(c => `<option value="${c}">`).join("")}</datalist>
           </div>
-          <div class="fila" style="margin-bottom:14px;">
-            <input type="file" id="subir-archivo" multiple />
-            <select id="carpeta-destino">
-              <option value="">Raíz</option>
-              ${estado.carpetasBiblioteca.map(c => `<option value="${c}">${c}</option>`).join("")}
-            </select>
-            <button type="button" onclick="agregarArchivosBiblioteca()">Subir</button>
-          </div>
-          <div id="lista-archivos">
-            ${estado.archivosBiblioteca.length === 0
-              ? "<p>Todavía no hay archivos cargados en esta sesión.</p>"
-              : estado.archivosBiblioteca.map((a, i) => `
-                <div class="fila" style="padding:8px 0; border-bottom:1px solid var(--borde);">
-                  <span><strong>${a.nombre}</strong> (${a.carpeta || "Raíz"})</span>
-                  <div class="fila">
-                    <button type="button" class="secundario" onclick="abrirArchivo(${i})">Ver / Escuchar</button>
-                    <button type="button" class="secundario" onclick="pantallaCompletaArchivo(${i})">Pantalla completa</button>
-                  </div>
-                </div>
-              `).join("")}
-          </div>
+          ${puedeEditar() ? `
+            <div class="tarjeta-blanca">
+              <strong>Gestión de carpetas y archivos</strong>
+              <div class="fila" style="margin-top:8px;">
+                <input id="nueva-carpeta" placeholder="Nueva carpeta o subcarpeta" />
+                <button type="button" onclick="crearCarpeta()">Crear carpeta</button>
+              </div>
+              <div class="fila" style="margin-top:10px;">
+                <input id="bib-archivo" type="file" multiple />
+                <select id="bib-carpeta">${estado.carpetas.map(c => `<option>${c}</option>`).join("")}</select>
+                <input id="bib-compositor" list="dl-compositores" placeholder="Compositor" />
+                <button type="button" onclick="subirArchivosBib()">Cargar</button>
+              </div>
+            </div>
+          ` : ""}
+          ${archivosFiltrados.map((a, i) => `
+            <div class="tarjeta-blanca fila">
+              <div><strong>${a.nombre}</strong> · ${a.carpeta} · <em>${a.compositor || "Sin compositor"}</em></div>
+              <div class="fila">
+                <button type="button" class="secundario" onclick="verArchivoBib(${i})">Ver / Reproducir</button>
+                <button type="button" class="secundario" onclick="pantallaCompletaBib(${i})">Pantalla completa</button>
+                <a href="${a.url}" download="${a.nombre}"><button type="button" class="secundario">Descargar</button></a>
+                ${puedeEditar() ? `<button type="button" class="peligro" onclick="borrarArchivoBib(${i})">Eliminar</button>` : ""}
+              </div>
+            </div>
+          `).join("") || "<p>No hay archivos que coincidan.</p>"}
         </div>
       `;
     }
-
-    window.agregarArchivosBiblioteca = function() {
-      const input = document.getElementById("subir-archivo");
-      const carpeta = document.getElementById("carpeta-destino").value;
-      for (const f of input.files) {
-        estado.archivosBiblioteca.push({
-          nombre: f.name,
-          tipo: f.type,
-          carpeta,
-          url: URL.createObjectURL(f)
-        });
-      }
-      input.value = "";
+    function buscarBib(v) { renderBiblioteca._q = v; renderBiblioteca(document.getElementById("contenido-pestana")); }
+    function crearCarpeta() {
+      const n = document.getElementById("nueva-carpeta").value.trim();
+      if (!n) return;
+      if (!estado.carpetas.includes(n)) estado.carpetas.push(n);
       renderBiblioteca(document.getElementById("contenido-pestana"));
-      mostrarToast("Archivos agregados.");
-    };
-
-    window.abrirArchivo = function(i) {
-      const a = estado.archivosBiblioteca[i];
+    }
+    function subirArchivosBib() {
+      const inp = document.getElementById("bib-archivo");
+      const carpeta = document.getElementById("bib-carpeta").value;
+      const comp = document.getElementById("bib-compositor").value.trim();
+      if (comp && !estado.compositores.includes(comp)) estado.compositores.push(comp);
+      for (const f of inp.files) {
+        estado.archivos.push({ nombre: f.name, tipo: f.type, carpeta, compositor: comp, url: URL.createObjectURL(f) });
+      }
+      renderBiblioteca(document.getElementById("contenido-pestana"));
+      toast("Archivos cargados en Biblioteca.");
+    }
+    function verArchivoBib(i) {
+      const a = estado.archivos[i];
       if (!a) return;
       if (a.tipo.startsWith("audio/")) {
         const el = document.getElementById("audio-elemento");
-        el.src = a.url;
-        el.play().catch(() => {});
+        el.src = a.url; el.play().catch(() => {});
         document.getElementById("audio-titulo").textContent = a.nombre;
         document.getElementById("audio-estado").textContent = "Reproduciendo";
       } else {
         abrirModal(a.nombre, `<iframe src="${a.url}" style="width:100%;height:62vh;border:none;"></iframe>`);
       }
-    };
+    }
+    function pantallaCompletaBib(i) { const a = estado.archivos[i]; if (a) window.open(a.url, "_blank"); }
+    function borrarArchivoBib(i) { estado.archivos.splice(i, 1); renderBiblioteca(document.getElementById("contenido-pestana")); }
 
-    window.pantallaCompletaArchivo = function(i) {
-      const a = estado.archivosBiblioteca[i];
-      if (!a) return;
-      const win = window.open(a.url, "_blank");
-      if (!win) mostrarToast("Permití ventanas emergentes para ver a pantalla completa.");
-    };
-
+    // 3. CALENDARIO
     function renderCalendario(main) {
-      const hoy = new Date();
-      const anio = hoy.getFullYear();
-      const mes = hoy.getMonth();
-      const diasMes = new Date(anio, mes + 1, 0).getDate();
+      const nombresDias = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
+      const primerDia = new Date(estado.anioCalendario, estado.mesCalendario, 1);
+      const offset = (primerDia.getDay() + 6) % 7;
+      const totalDias = new Date(estado.anioCalendario, estado.mesCalendario + 1, 0).getDate();
 
       let celdas = "";
-      for (let d = 1; d <= diasMes; d++) {
-        const iso = `${anio}-${String(mes + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+      for (let i = 0; i < offset; i++) celdas += `<div></div>`;
+      for (let d = 1; d <= totalDias; d++) {
+        const iso = `${estado.anioCalendario}-${String(estado.mesCalendario + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        const disp = estado.disponibilidadUsuario[iso] || "";
         const evs = estado.eventos.filter(e => e.fecha === iso);
+        const sel = estado.fechasSeleccionadas.includes(iso) ? "seleccionada" : "";
+        const claseDisp = disp === "no" ? "disp-no" : disp === "res" ? "disp-res" : disp === "ok" ? "disp-ok" : "";
         celdas += `
-          <button type="button" class="dia-celda ${evs.length ? "con-evento" : ""}" onclick="verDia('${iso}')">
+          <button type="button" class="dia-celda ${claseDisp} ${evs.length ? "con-evento" : ""} ${sel}" onclick="clickDiaCalendario('${iso}')">
             <div class="dia-num">${d}</div>
-            ${evs.map(e => `<div class="dia-marca">${e.titulo}</div>`).join("")}
+            ${evs.map(e => `<div class="dia-etiqueta">★ ${e.titulo}</div>`).join("")}
           </button>
         `;
       }
@@ -803,155 +741,297 @@
       main.innerHTML = `
         <div class="panel">
           <h2 style="margin-top:0; color:var(--rubi);">Calendario</h2>
-          ${renderInterruptorNotificaciones("calendario")}
+          <div class="fila" style="margin-bottom:12px;">
+            <div class="fila">
+              <button type="button" class="secundario" onclick="cambiarMes(-1)">◀</button>
+              <strong>${primerDia.toLocaleDateString("es-AR", { month: "long" })}</strong>
+              <select onchange="cambiarAnio(this.value)">
+                ${[2025, 2026, 2027, 2028].map(a => `<option value="${a}" ${a === estado.anioCalendario ? "selected" : ""}>${a}</option>`).join("")}
+              </select>
+              <button type="button" class="secundario" onclick="cambiarMes(1)">▶</button>
+            </div>
+            <div class="fila">
+              ${botonNotif("calendario")}
+              ${puedeEditar() ? `<button type="button" onclick="abrirFormEventoCalendario()">Crear evento</button>` : ""}
+            </div>
+          </div>
+          <div class="fila" style="margin-bottom:12px; justify-content:flex-start;">
+            <button type="button" class="${estado.seleccionMultiple ? "activo-verde" : "secundario"}" onclick="toggleSeleccionMultiple()">Selección múltiple</button>
+            <button type="button" class="activo-rojo" onclick="aplicarDisponibilidad('no')">No disponible</button>
+            <button type="button" class="secundario" style="background:#fff3cd;" onclick="aplicarDisponibilidad('res')">Reservado</button>
+            <button type="button" class="activo-verde" onclick="aplicarDisponibilidad('ok')">Disponible</button>
+            <button type="button" class="secundario" onclick="aplicarDisponibilidad('')">Limpiar</button>
+          </div>
+          <div class="cabecera-dias">${nombresDias.map(n => `<div>${n}</div>`).join("")}</div>
           <div class="grilla-calendario">${celdas}</div>
         </div>
       `;
     }
+    function cambiarMes(d) {
+      const f = new Date(estado.anioCalendario, estado.mesCalendario + d, 1);
+      estado.anioCalendario = f.getFullYear(); estado.mesCalendario = f.getMonth();
+      renderCalendario(document.getElementById("contenido-pestana"));
+    }
+    function cambiarAnio(a) { estado.anioCalendario = Number(a); renderCalendario(document.getElementById("contenido-pestana")); }
+    function toggleSeleccionMultiple() {
+      estado.seleccionMultiple = !estado.seleccionMultiple;
+      if (!estado.seleccionMultiple) estado.fechasSeleccionadas = [];
+      renderCalendario(document.getElementById("contenido-pestana"));
+    }
+    function clickDiaCalendario(iso) {
+      if (estado.seleccionMultiple) {
+        const i = estado.fechasSeleccionadas.indexOf(iso);
+        if (i >= 0) estado.fechasSeleccionadas.splice(i, 1); else estado.fechasSeleccionadas.push(iso);
+        renderCalendario(document.getElementById("contenido-pestana"));
+        return;
+      }
+      const ciclo = ["", "no", "res", "ok"];
+      const actual = estado.disponibilidadUsuario[iso] || "";
+      estado.disponibilidadUsuario[iso] = ciclo[(ciclo.indexOf(actual) + 1) % ciclo.length];
 
-    window.verDia = function(iso) {
       const evs = estado.eventos.filter(e => e.fecha === iso);
-      const html = evs.length
-        ? evs.map(e => `
-            <div style="padding:10px;border:1px solid var(--borde);border-radius:6px;margin-bottom:10px;background:#fffdf8;">
-              <strong>${e.titulo}</strong> (${e.tipo} · ${e.disponibilidad})
-              <p style="margin:6px 0 0;">${e.detalle}</p>
-            </div>
-          `).join("")
-        : "<p>No hay eventos registrados para este día.</p>";
-      abrirModal(`Eventos del ${iso}`, html);
-    };
+      if (evs.length) {
+        const html = evs.map(e => `
+          <div class="tarjeta-blanca">
+            <strong>${e.titulo}</strong> (${e.tipo} · ${e.horaInicio || ""}–${e.horaFin || ""})
+            <p>${e.detalle || ""}</p>
+            ${e.moduloDestino ? `<button type="button" onclick="cerrarModal(); irPestana('${e.moduloDestino}');">Ir a ${e.moduloDestino}</button>` : ""}
+          </div>
+        `).join("");
+        abrirModal(`Detalle del ${iso}`, html);
+      }
+      renderCalendario(document.getElementById("contenido-pestana"));
+    }
+    function aplicarDisponibilidad(valor) {
+      const objetivo = estado.fechasSeleccionadas.length ? estado.fechasSeleccionadas : Object.keys(estado.disponibilidadUsuario);
+      if (!estado.fechasSeleccionadas.length) { toast("Tocá fechas con Selección múltiple activa para aplicar en bloque."); return; }
+      objetivo.forEach(iso => {
+        if (valor) estado.disponibilidadUsuario[iso] = valor;
+        else delete estado.disponibilidadUsuario[iso];
+      });
+      estado.fechasSeleccionadas = [];
+      renderCalendario(document.getElementById("contenido-pestana"));
+    }
+    function abrirFormEventoCalendario() {
+      abrirModal("Crear evento", `
+        <form onsubmit="guardarEventoCalendario(event)">
+          <div class="campo"><label>Título</label><input name="titulo" required /></div>
+          <div class="campo">
+            <label>Tipo de evento</label>
+            <select id="ev-tipo" name="tipo" onchange="toggleOtroTipo(this.value)">
+              <option value="Ensayos">Ensayo</option>
+              <option value="Conciertos">Concierto</option>
+              <option value="Talleres">Taller</option>
+              <option value="Otro">Otro</option>
+            </select>
+          </div>
+          <div class="campo" id="wrap-otro-tipo" style="display:none;"><label>Especificar tipo</label><input name="tipoOtro" /></div>
+          <div class="campo"><label>Fecha</label><input type="date" name="fecha" required /></div>
+          <div class="fila">
+            <div class="campo" style="flex:1;"><label>Inicio</label><input type="time" name="horaInicio" /></div>
+            <div class="campo" style="flex:1;"><label>Fin</label><input type="time" name="horaFin" /></div>
+          </div>
+          <div class="campo"><label>Detalles</label><textarea name="detalle" rows="3"></textarea></div>
+          <button type="submit">Agregar al calendario</button>
+        </form>
+      `);
+    }
+    function toggleOtroTipo(v) { document.getElementById("wrap-otro-tipo").style.display = v === "Otro" ? "block" : "none"; }
+    function guardarEventoCalendario(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const tipoSel = fd.get("tipo");
+      const tipo = tipoSel === "Otro" ? (fd.get("tipoOtro") || "Otro") : tipoSel;
+      const moduloDestino = ["Ensayos", "Conciertos", "Talleres"].includes(tipoSel) ? tipoSel : "";
+      const ev = {
+        id: String(Date.now()),
+        titulo: fd.get("titulo"),
+        tipo,
+        moduloDestino,
+        fecha: fd.get("fecha"),
+        horaInicio: fd.get("horaInicio"),
+        horaFin: fd.get("horaFin"),
+        detalle: fd.get("detalle")
+      };
+      estado.eventos.push(ev);
+      agregarAvisoInterno(`Nuevo evento en calendario: ${ev.titulo} (${ev.fecha}).`);
+      enviarCorreoModulo("calendario", `Calendario: ${ev.titulo}`, `${ev.fecha} · ${ev.detalle || ""}`);
+      cerrarModal();
+      renderCalendario(document.getElementById("contenido-pestana"));
+    }
 
-    function renderModuloEventos(main, modulo, titulo) {
-      const lista = estado.eventos.filter(e => e.modulo === modulo);
+    // 4. ENSAYOS / CONCIERTOS / TALLERES
+    function renderEventos(main, clave, titulo) {
+      const lista = estado.eventos.filter(e => e.moduloDestino === titulo);
       main.innerHTML = `
         <div class="panel">
           <h2 style="margin-top:0; color:var(--rubi);">${titulo}</h2>
-          ${renderInterruptorNotificaciones(modulo)}
-          <form onsubmit="crearEvento(event, '${modulo}')" style="margin-bottom:18px;">
-            <div class="fila" style="align-items:flex-end;">
-              <div class="campo" style="flex:2;min-width:180px;"><label>Título</label><input name="titulo" required /></div>
-              <div class="campo" style="flex:1;min-width:140px;"><label>Fecha</label><input type="date" name="fecha" required /></div>
-              <div class="campo" style="flex:1;min-width:130px;">
-                <label>Tipo</label>
-                <select name="tipo">
-                  <option value="${titulo}">${titulo}</option>
-                  <option value="Otro">Otro</option>
-                </select>
-              </div>
-              <div class="campo" style="flex:1;min-width:140px;">
-                <label>Disponibilidad</label>
-                <select name="disponibilidad">
-                  <option value="Presencial">Presencial</option>
-                  <option value="Virtual">Virtual</option>
-                  <option value="Híbrida">Híbrida</option>
-                </select>
-              </div>
-            </div>
-            <div class="campo"><label>Detalles</label><textarea name="detalle" rows="2"></textarea></div>
-            <button type="submit">Guardar y notificar</button>
-          </form>
+          <div class="fila" style="margin-bottom:12px;">
+            ${botonNotif(clave)}
+            ${puedeEditar() ? `<button type="button" onclick="abrirFormModulo('${titulo}', '${clave}')">Crear evento</button>` : ""}
+          </div>
           ${lista.map(e => `
-            <div style="padding:12px;border:1px solid var(--borde);border-radius:8px;margin-bottom:10px;background:#fffdf8;">
-              <strong>${e.titulo}</strong> · ${e.fecha} · ${e.disponibilidad}
-              <p style="margin:6px 0 0;">${e.detalle || ""}</p>
+            <div class="tarjeta-blanca">
+              <div class="fila"><strong>${e.titulo}</strong><span>${e.fecha} · ${e.horaInicio || ""}–${e.horaFin || ""}</span></div>
+              ${e.lugar ? `<div style="font-size:0.9rem;color:var(--tinta-suave);margin-top:4px;">Lugar: ${e.lugar}</div>` : ""}
+              <p style="margin:8px 0 0;">${e.detalle || ""}</p>
             </div>
-          `).join("")}
+          `).join("") || `<p>No hay ${titulo.toLowerCase()} cargados.</p>`}
         </div>
       `;
     }
-
-    window.crearEvento = function(ev, modulo) {
-      ev.preventDefault();
-      const fd = new FormData(ev.target);
-      const nuevo = {
-        id: String(Date.now()),
-        modulo,
-        titulo: fd.get("titulo"),
-        fecha: fd.get("fecha"),
-        tipo: fd.get("tipo"),
-        disponibilidad: fd.get("disponibilidad"),
-        detalle: fd.get("detalle")
+    function abrirFormModulo(titulo, clave) {
+      abrirModal(`Crear ${titulo.slice(0, -1)}`, `
+        <form onsubmit="guardarEventoModulo(event, '${titulo}', '${clave}')">
+          <div class="campo"><label>Título</label><input name="titulo" required /></div>
+          <div class="campo"><label>Fecha</label><input type="date" name="fecha" required /></div>
+          <div class="fila">
+            <div class="campo" style="flex:1;"><label>Inicio</label><input type="time" name="horaInicio" /></div>
+            <div class="campo" style="flex:1;"><label>Fin</label><input type="time" name="horaFin" /></div>
+          </div>
+          <div class="campo"><label>Lugar (o enlace de Maps)</label><input name="lugar" /></div>
+          <div class="campo"><label>Detalles</label><textarea name="detalle" rows="3"></textarea></div>
+          <button type="submit">Agregar</button>
+        </form>
+      `);
+    }
+    function guardarEventoModulo(e, titulo, clave) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const ev = {
+        id: String(Date.now()), titulo: fd.get("titulo"), tipo: titulo, moduloDestino: titulo,
+        fecha: fd.get("fecha"), horaInicio: fd.get("horaInicio"), horaFin: fd.get("horaFin"),
+        lugar: fd.get("lugar"), detalle: fd.get("detalle")
       };
-      estado.eventos.push(nuevo);
-      dispararNotificacionCorreo(modulo, `Nuevo aviso: ${nuevo.titulo}`, `${nuevo.fecha} - ${nuevo.detalle || ""}`);
-      renderContenido();
-    };
+      estado.eventos.push(ev);
+      agregarAvisoInterno(`Nuevo evento en ${titulo}: ${ev.titulo}.`);
+      enviarCorreoModulo(clave, `${titulo}: ${ev.titulo}`, `${ev.fecha} · ${ev.detalle || ""}`);
+      cerrarModal();
+      renderEventos(document.getElementById("contenido-pestana"), clave, titulo);
+    }
 
+    // 5. ENCUESTAS
     function renderEncuestas(main) {
-      const hoy = new Date().toISOString().slice(0, 10);
+      const ahora = new Date().toISOString().slice(0, 16);
       main.innerHTML = `
         <div class="panel">
           <h2 style="margin-top:0; color:var(--rubi);">Encuestas</h2>
-          ${renderInterruptorNotificaciones("encuestas")}
+          <div class="fila" style="margin-bottom:12px;">
+            ${botonNotif("encuestas")}
+            <button type="button" onclick="abrirNuevaEncuesta()">Crear encuesta</button>
+          </div>
           ${estado.encuestas.map(enc => {
-            const vencida = enc.fechaLimite && enc.fechaLimite < hoy;
+            const vencida = enc.limite && enc.limite < ahora;
+            const total = Object.values(enc.votos).reduce((a, b) => a + b, 0) || 1;
             return `
-              <div style="padding:14px;border:1px solid var(--borde);border-radius:8px;margin-bottom:12px;background:#fffdf8;">
+              <div class="tarjeta-blanca">
                 <div class="fila">
                   <strong>${enc.pregunta}</strong>
-                  <span class="estado-pill ${vencida ? "off" : "on"}">${vencida ? "Encuesta finalizada" : "Activa"}</span>
+                  <span class="estado-pill ${vencida ? "off" : "on"}">${vencida ? "Encuesta finalizada" : "Abierta"}</span>
                 </div>
-                <div style="font-size:0.88rem;color:var(--tinta-suave);margin:6px 0 10px;">Fecha límite: ${enc.fechaLimite}</div>
-                ${enc.opciones.map(op => `
-                  <button type="button" class="secundario" style="margin-right:6px;margin-bottom:6px;" ${vencida ? "disabled" : ""} onclick="votarEncuesta('${enc.id}', '${op}')">
-                    ${op} (${enc.votos[op] || 0})
-                  </button>
-                `).join("")}
-                <div class="fila" style="margin-top:10px;">
-                  <button type="button" class="secundario" onclick="editarEncuesta('${enc.id}')">Editar</button>
-                  <button type="button" class="peligro" onclick="eliminarEncuesta('${enc.id}')">Eliminar</button>
-                </div>
+                ${enc.limite ? `<div style="font-size:0.86rem;color:var(--tinta-suave);">Límite: ${enc.limite.replace("T", " ")}</div>` : ""}
+                ${enc.opciones.map(op => {
+                  const v = enc.votos[op] || 0;
+                  const pct = Math.round((v / total) * 100);
+                  const yaVoto = (enc.votosPorUsuario[estado.usuario.correo] || []).includes(op);
+                  return `
+                    <div style="margin-top:8px;">
+                      <button type="button" class="${yaVoto ? "activo-verde" : "secundario"}" ${vencida ? "disabled" : ""} onclick="votar('${enc.id}', '${op}')">${op} (${v})</button>
+                      <div style="height:8px;background:#efe4ce;border-radius:4px;margin-top:4px;overflow:hidden;">
+                        <div style="width:${pct}%;height:100%;background:var(--rubi);"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join("")}
+                ${(enc.autor === estado.usuario.correo || esDirector()) ? `
+                  <div class="fila" style="margin-top:10px; justify-content:flex-start;">
+                    <button type="button" class="secundario" onclick="editarEncuesta('${enc.id}')">Editar</button>
+                    <button type="button" class="peligro" onclick="eliminarEncuesta('${enc.id}')">Eliminar</button>
+                  </div>
+                ` : ""}
               </div>
             `;
-          }).join("")}
+          }).join("") || "<p>No hay encuestas todavía.</p>"}
         </div>
       `;
     }
-
-    window.votarEncuesta = function(id, op) {
+    function abrirNuevaEncuesta() {
+      abrirModal("Nueva encuesta", `
+        <form onsubmit="crearEncuesta(event)">
+          <div class="campo"><label>Tema</label><input name="pregunta" required /></div>
+          <div class="campo"><label>Opciones (separadas por coma, mín. 2)</label><input name="opciones" required placeholder="Opción A, Opción B" /></div>
+          <div class="campo"><label><input type="checkbox" name="multiple" /> Permitir más de una opción</label></div>
+          <div class="campo"><label>Límite (opcional)</label><input type="datetime-local" name="limite" /></div>
+          <button type="submit">Publicar</button>
+        </form>
+      `);
+    }
+    function crearEncuesta(e) {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const opciones = fd.get("opciones").split(",").map(s => s.trim()).filter(Boolean);
+      if (opciones.length < 2) { toast("Ingresá al menos 2 opciones."); return; }
+      const votos = {}; opciones.forEach(o => { votos[o] = 0; });
+      estado.encuestas.unshift({
+        id: String(Date.now()), autor: estado.usuario.correo, pregunta: fd.get("pregunta"),
+        opciones, multiple: Boolean(fd.get("multiple")), limite: fd.get("limite") || "", votos, votosPorUsuario: {}
+      });
+      agregarAvisoInterno(`Nueva encuesta: ${fd.get("pregunta")}`);
+      if (estado.notificaciones.encuestas) enviarCorreoModulo("encuestas", `Nueva encuesta: ${fd.get("pregunta")}`, "Se publicó una nueva encuesta en Antiguo Modo.");
+      cerrarModal();
+      renderEncuestas(document.getElementById("contenido-pestana"));
+    }
+    function votar(id, op) {
       const enc = estado.encuestas.find(e => e.id === id);
       if (!enc) return;
-      enc.votos[op] = (enc.votos[op] || 0) + 1;
+      const correo = estado.usuario.correo;
+      let sel = enc.votosPorUsuario[correo] || [];
+      if (sel.includes(op)) {
+        sel = sel.filter(x => x !== op);
+      } else {
+        sel = enc.multiple ? sel.concat(op) : [op];
+      }
+      enc.votosPorUsuario[correo] = sel;
+      enc.opciones.forEach(o => { enc.votos[o] = 0; });
+      Object.values(enc.votosPorUsuario).forEach(lista => lista.forEach(o => { enc.votos[o] = (enc.votos[o] || 0) + 1; }));
       renderEncuestas(document.getElementById("contenido-pestana"));
-    };
-
-    window.editarEncuesta = function(id) {
+    }
+    function editarEncuesta(id) {
       const enc = estado.encuestas.find(e => e.id === id);
       if (!enc) return;
-      const nuevaPregunta = prompt("Pregunta de la encuesta:", enc.pregunta);
-      if (!nuevaPregunta) return;
-      const nuevaFecha = prompt("Fecha límite (AAAA-MM-DD):", enc.fechaLimite) || enc.fechaLimite;
-      enc.pregunta = nuevaPregunta;
-      enc.fechaLimite = nuevaFecha;
+      const p = prompt("Editar tema:", enc.pregunta);
+      if (!p) return;
+      enc.pregunta = p;
+      enc.limite = prompt("Límite (AAAA-MM-DDTHH:MM o vacío):", enc.limite) ?? enc.limite;
       renderEncuestas(document.getElementById("contenido-pestana"));
-      mostrarToast("Encuesta actualizada conservando votos.");
-    };
-
-    window.eliminarEncuesta = function(id) {
+      toast("Encuesta editada conservando votos.");
+    }
+    function eliminarEncuesta(id) {
       estado.encuestas = estado.encuestas.filter(e => e.id !== id);
       renderEncuestas(document.getElementById("contenido-pestana"));
-      mostrarToast("Encuesta eliminada.");
-    };
+    }
 
+    // 6. INTEGRANTES
     function renderIntegrantes(main) {
-      const q = (renderIntegrantes._filtro || "").toLowerCase();
-      const lista = estado.integrantes
-        .filter(i => i.nombre.toLowerCase().includes(q) || i.voces.toLowerCase().includes(q))
-        .slice()
-        .reverse();
-
+      const q = (renderIntegrantes._q || "").toLowerCase();
+      const lista = estado.integrantes.slice().sort((a, b) => b.incorporadoEn - a.incorporadoEn).filter(i =>
+        i.nombre.toLowerCase().includes(q) || i.roles.join(" ").toLowerCase().includes(q) || i.voces.join(" ").toLowerCase().includes(q)
+      );
       main.innerHTML = `
         <div class="panel">
           <h2 style="margin-top:0; color:var(--rubi);">Integrantes</h2>
-          <input placeholder="Buscar integrante, rol o voz..." value="${renderIntegrantes._filtro || ""}" oninput="filtrarIntegrantes(this.value)" style="width:100%;padding:10px;border-radius:6px;border:1px solid var(--borde);" />
-          <div class="lista-integrantes">
+          <input placeholder="Buscar por nombre, rol o instrumento..." value="${renderIntegrantes._q || ""}" oninput="renderIntegrantes._q=this.value; renderIntegrantes(document.getElementById('contenido-pestana'));" style="width:100%;padding:10px;border-radius:6px;border:1px solid var(--borde);" />
+          <div class="grilla-integrantes">
             ${lista.map(i => `
               <div class="tarjeta-integrante">
-                <img src="${i.avatar || "avatar-rubrica.jpg"}" alt="${i.nombre}" />
-                <div class="integrante-nombre">${i.nombre}</div>
-                <div class="integrante-rol">${i.roles.join(", ")}</div>
-                <div class="integrante-voces">${i.voces}</div>
+                <div class="fila" style="justify-content:flex-start;">
+                  <img src="${i.avatar || "avatar-rubrica.jpg"}" alt="${i.nombre}" />
+                  <strong style="font-size:1.1rem;">${i.nombre}</strong>
+                </div>
+                <div style="color:var(--rubi);font-weight:bold;margin-top:6px;">${i.roles.join(", ")}</div>
+                <hr class="separador" />
+                <div>${i.voces.join(" · ") || "Sin especificar"}</div>
+                ${(i.enlaces || []).length ? `<div style="margin-top:6px;font-size:0.85rem;">${i.enlaces.join(" · ")}</div>` : ""}
               </div>
             `).join("")}
           </div>
@@ -959,68 +1039,67 @@
       `;
     }
 
-    window.filtrarIntegrantes = function(v) {
-      renderIntegrantes._filtro = v;
-      renderIntegrantes(document.getElementById("contenido-pestana"));
-    };
-
+    // 7. ADMISIÓN (SOLO DIRECTOR)
     function renderAdmision(main) {
       main.innerHTML = `
         <div class="panel">
           <h2 style="margin-top:0; color:var(--rubi);">Admisión</h2>
-          <div class="fila" style="margin-bottom:14px;">
-            <input id="nuevo-rol" placeholder="Nombre de rol nuevo..." />
-            <button type="button" onclick="crearRol()">Crear rol</button>
+          <div class="tarjeta-blanca">
+            <strong>Crear rol nuevo</strong>
+            <div class="fila" style="margin-top:8px;">
+              <input id="nuevo-rol-adm" placeholder="Ej. Archivero" />
+              <button type="button" onclick="crearRolAdm()">Agregar rol</button>
+            </div>
           </div>
-          ${estado.solicitudesAdmision.map(s => `
-            <div style="padding:12px;border:1px solid var(--borde);border-radius:8px;margin-bottom:10px;background:#fffdf8;">
-              <strong>${s.nombre}</strong> · ${s.correo} · ${s.voces}
-              <div style="margin-top:8px;">
-                ${estado.rolesDisponibles.map(r => {
-                  const marcado = s.roles.includes(r);
-                  return `<label style="margin-right:12px;"><input type="checkbox" ${marcado ? "checked" : ""} onchange="toggleRolSolicitud('${s.id}', '${r}')" /> ${r}</label>`;
-                }).join("")}
+          <h3>Solicitudes pendientes</h3>
+          ${estado.solicitudes.map(s => `
+            <div class="tarjeta-blanca">
+              <strong>${s.nombre}</strong> · ${s.email} · Rol inicial: Músico
+              <div class="fila" style="margin-top:8px; justify-content:flex-start;">
+                <button type="button" class="activo-verde" onclick="decidirSolicitud('${s.id}', true)">Admitir</button>
+                <button type="button" class="peligro" onclick="decidirSolicitud('${s.id}', false)">No admitir</button>
               </div>
-              <button type="button" style="margin-top:10px;" onclick="aprobarSolicitud('${s.id}')">Aprobar ingreso</button>
+            </div>
+          `).join("") || "<p>No hay solicitudes pendientes.</p>"}
+          <h3>Integrantes activos y roles</h3>
+          ${estado.integrantes.map((i, idx) => `
+            <div class="tarjeta-blanca">
+              <strong>${i.nombre}</strong>
+              <div class="fila" style="justify-content:flex-start; margin-top:6px;">
+                ${estado.rolesDisponibles.map(r => `<label><input type="checkbox" ${i.roles.includes(r) ? "checked" : ""} onchange="toggleRolIntegrante(${idx}, '${r}')" /> ${r}</label>`).join("")}
+              </div>
+              ${i.correo !== estado.usuario.correo ? `<button type="button" class="peligro" style="margin-top:8px;" onclick="eliminarIntegrante(${idx})">Eliminar del ensamble</button>` : ""}
             </div>
           `).join("")}
         </div>
       `;
     }
-
-    window.crearRol = function() {
-      const inp = document.getElementById("nuevo-rol");
-      const nombre = inp.value.trim();
-      if (!nombre || estado.rolesDisponibles.includes(nombre)) return;
-      estado.rolesDisponibles.push(nombre);
-      inp.value = "";
+    function crearRolAdm() {
+      const r = document.getElementById("nuevo-rol-adm").value.trim();
+      if (r && !estado.rolesDisponibles.includes(r)) { estado.rolesDisponibles.push(r); estado.rolesDisponibles.sort(); renderAdmision(document.getElementById("contenido-pestana")); }
+    }
+    function decidirSolicitud(id, admitir) {
+      const idx = estado.solicitudes.findIndex(s => s.id === id);
+      if (idx < 0) return;
+      const s = estado.solicitudes.splice(idx, 1)[0];
+      if (admitir) {
+        estado.integrantes.push({ id: s.id, nombre: s.nombre, correo: s.email, roles: ["Músico"], voces: [], enlaces: [], avatar: "avatar-rubrica.jpg", incorporadoEn: Date.now() });
+        toast(`${s.nombre} admitido como Músico.`);
+      } else {
+        toast(`Solicitud de ${s.nombre} rechazada.`);
+      }
       renderAdmision(document.getElementById("contenido-pestana"));
-      mostrarToast(`Rol "${nombre}" agregado.`);
-    };
-
-    window.toggleRolSolicitud = function(id, rol) {
-      const s = estado.solicitudesAdmision.find(x => x.id === id);
-      if (!s) return;
-      if (s.roles.includes(rol)) s.roles = s.roles.filter(r => r !== rol);
-      else s.roles.push(rol);
-      if (s.roles.length === 0) s.roles = ["Músico"];
-    };
-
-    window.aprobarSolicitud = function(id) {
-      const idx = estado.solicitudesAdmision.findIndex(x => x.id === id);
-      if (idx === -1) return;
-      const s = estado.solicitudesAdmision.splice(idx, 1)[0];
-      estado.integrantes.push({
-        id: s.id,
-        nombre: s.nombre,
-        correo: s.correo,
-        roles: s.roles.length ? s.roles : ["Músico"],
-        voces: s.voces,
-        avatar: "avatar-rubrica.jpg"
-      });
+    }
+    function toggleRolIntegrante(idx, rol) {
+      const roles = estado.integrantes[idx].roles;
+      const i = roles.indexOf(rol);
+      if (i >= 0) roles.splice(i, 1); else roles.push(rol);
+      if (!roles.length) roles.push("Músico");
+    }
+    function eliminarIntegrante(idx) {
+      estado.integrantes.splice(idx, 1);
       renderAdmision(document.getElementById("contenido-pestana"));
-      mostrarToast(`${s.nombre} incorporado como ${s.roles.join(", ")}.`);
-    };
+    }
   </script>
 </body>
 </html>
