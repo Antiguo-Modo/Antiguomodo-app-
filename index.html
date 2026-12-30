@@ -144,10 +144,10 @@
     .aviso-item { padding: 10px 12px; border: 1px solid var(--borde); border-radius: 6px; margin-bottom: 8px; background: #fff8e7; font-weight: bold; }
     .aviso-item.leido { background: #ece5d8; font-weight: normal; opacity: 0.8; }
 
-    /* Reproductor persistente */
+    /* Reproductor persistente (oculto hasta iniciar sesión) */
     #reproductor {
       position: fixed; left: 0; right: 0; bottom: 0; background: var(--madera); color: var(--pergamino);
-      border-top: 2px solid var(--dorado); padding: 10px 18px; display: flex; flex-wrap: wrap;
+      border-top: 2px solid var(--dorado); padding: 10px 18px; display: none; flex-wrap: wrap;
       align-items: center; justify-content: space-between; gap: 12px; z-index: 40;
     }
 
@@ -218,9 +218,9 @@
       </form>
     </div>
   </section>
-  
+
   <!-- APP -->
-  <div id="app">
+   <div id="app">
     <header class="encabezado">
       <div class="marca">
         <img id="logo-epoca" src="logo-oficial.png" alt="Antiguo Modo" />
@@ -264,7 +264,7 @@
     <div class="modal-caja">
       <div class="fila" style="margin-bottom:12px;">
         <h3 id="modal-titulo" style="margin:0; color:var(--rubi);"></h3>
-        <button type="button" class="secundario" onclick="cerrarModal()">Cerrar</button>
+        <button type="button" id="modal-cerrar" class="secundario" onclick="cerrarModal()">Cerrar</button>
       </div>
       <div id="modal-cuerpo"></div>
     </div>
@@ -366,7 +366,6 @@
       return esDirector() || estado.usuario?.roles?.some(r => ["Administrador", "Gestor de ensayos", "Gestor de conciertos", "Gestor de eventos"].includes(r));
     }
 
-    // Autenticación en castellano
     document.getElementById("form-ingreso").addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("correo-ingreso").value.trim();
@@ -387,22 +386,45 @@
     document.getElementById("form-registro").addEventListener("submit", async (e) => {
       e.preventDefault();
       const nombre = document.getElementById("reg-nombre").value.trim();
-      const email = document.getElementById("reg-correo").value.trim();
-      const email2 = document.getElementById("reg-correo-confirmar").value.trim();
+      const email = document.getElementById("reg-correo").value.trim().toLowerCase();
+      const email2 = document.getElementById("reg-correo-confirmar").value.trim().toLowerCase();
       const clave = document.getElementById("reg-clave").value;
       const clave2 = document.getElementById("reg-clave-confirmar").value;
 
-      if (email !== email2) { toast("Los correos electrónicos no coinciden."); return; }
-      if (clave !== clave2) { toast("Las contraseñas no coinciden."); return; }
+      if (!email || email !== email2) {
+        toast("Los correos electrónicos no coinciden.");
+        return;
+      }
+      if (clave.length < 6) {
+        toast("La contraseña debe tener al menos 6 caracteres.");
+        return;
+      }
+      if (clave !== clave2) {
+        toast("Las contraseñas no coinciden.");
+        return;
+      }
 
       if (sb) {
-        const { error } = await sb.auth.signUp({ email, password: clave, options: { data: { nombre } } });
-        if (error) { toast("No se pudo registrar la solicitud."); return; }
+        const { data, error } = await sb.auth.signUp({
+          email,
+          password: clave,
+          options: { data: { nombre } }
+        });
+        if (error) {
+          toast("No se pudo registrar la solicitud.");
+          return;
+        }
+        if (!data?.session) {
+          toast("Solicitud enviada. Revisá tu correo para confirmar la cuenta antes de ingresar.");
+        } else {
+          toast("Solicitud enviada. Queda pendiente de admisión.");
+        }
+      } else {
+        toast("Solicitud enviada. Queda pendiente de admisión.");
       }
 
       estado.solicitudes.push({ id: String(Date.now()), nombre, email, voces: [], roles: ["Músico"] });
       agregarAvisoInterno(`Nueva solicitud de ingreso: ${nombre} (${email}).`);
-      toast("Solicitud enviada. Queda pendiente de admisión.");
       setModoAcceso("ingreso");
     });
 
@@ -415,23 +437,29 @@
       }
       toast("Si el correo está registrado, recibirás instrucciones para restablecer la clave.");
     }
-if (sb) {
-  sb.auth.onAuthStateChange(async (event) => {
-    if (event === "PASSWORD_RECOVERY") {
-      const nuevaClave = prompt("Ingresá tu nueva contraseña (mínimo 6 caracteres):");
-      if (!nuevaClave || nuevaClave.length < 6) {
-        toast("La contraseña debe tener al menos 6 caracteres.");
-        return;
-      }
-      const { error } = await sb.auth.updateUser({ password: nuevaClave });
-      if (error) {
-        toast("No se pudo actualizar la contraseña.");
-        return;
-      }
-      toast("Contraseña actualizada. Ya podés ingresar.");
+
+    if (sb) {
+      sb.auth.onAuthStateChange(async (event) => {
+        if (event === "PASSWORD_RECOVERY") {
+          const nuevaClave = prompt("Ingresá tu nueva contraseña (mínimo 6 caracteres):");
+          if (!nuevaClave || nuevaClave.length < 6) {
+            toast("La contraseña debe tener al menos 6 caracteres.");
+            return;
+          }
+          const confirmarClave = prompt("Repetí tu nueva contraseña:");
+          if (nuevaClave !== confirmarClave) {
+            toast("Las contraseñas no coinciden.");
+            return;
+          }
+          const { error } = await sb.auth.updateUser({ password: nuevaClave });
+          if (error) {
+            toast("No se pudo actualizar la contraseña.");
+            return;
+          }
+          toast("Contraseña actualizada. Ya podés ingresar.");
+        }
+      });
     }
-  });
-}
 
     function iniciarSesion(correo, nombre, roles) {
       estado.usuario = {
@@ -441,39 +469,8 @@ if (sb) {
       };
       document.getElementById("pantalla-acceso").style.display = "none";
       document.getElementById("app").style.display = "block";
+      document.getElementById("reproductor").style.display = "flex";
       actualizarEncabezado();
-          function iniciarSesion(correo, nombre, roles) {
-      estado.usuario = {
-        nombre, correo, roles,
-        fechaNacimiento: "", voces: [], enlaces: [],
-        avatar: "avatar-rubrica.jpg", epoca: "oficial", perfilCompleto: false
-      };
-      document.getElementById("pantalla-acceso").style.display = "none";
-      document.getElementById("app").style.display = "block";
-      actualizarEncabezado();
-
-      // Acá: consulta si ya existe el vínculo en Supabase para mantener el botón en verde
-      if (sb) {
-        sb.auth.getSession().then(async ({ data: sess }) => {
-          const uid = sess?.session?.user?.id;
-          if (!uid) return;
-          const { data } = await sb
-            .from("user_google_calendar_tokens")
-            .select("user_id")
-            .eq("user_id", uid)
-            .maybeSingle();
-          estado.googleCalendarActivo = Boolean(data);
-          actualizarEncabezado();
-        });
-      }
-
-      renderPestanas();
-      renderContenido();
-      if (!estado.usuario.perfilCompleto) {
-        toast("Completá tu perfil en Mi perfil (nombre, correo, avatar, voces o instrumentos y enlaces).");
-      }
-    }
-
       renderPestanas();
       renderContenido();
       if (!estado.usuario.perfilCompleto) {
@@ -483,6 +480,8 @@ if (sb) {
 
     async function cerrarSesion() {
       if (sb) await sb.auth.signOut().catch(() => {});
+      detenerAudio();
+      document.getElementById("reproductor").style.display = "none";
       estado.usuario = null;
       document.getElementById("app").style.display = "none";
       document.getElementById("pantalla-acceso").style.display = "flex";
@@ -497,68 +496,11 @@ if (sb) {
       gBtn.textContent = `Google Calendar: ${estado.googleCalendarActivo ? "Activado" : "Desactivado"}`;
     }
 
-    // Reemplazar la función toggleGoogleCalendar() actual:
-async function toggleGoogleCalendar() {
-  if (!sb) {
-    toast("No hay conexión con Supabase.");
-    return;
-  }
-
-  const { data: sess } = await sb.auth.getSession();
-  const token = sess?.session?.access_token;
-  const userId = sess?.session?.user?.id;
-
-  if (!token || !userId) {
-    toast("Iniciá sesión primero para vincular Google Calendar.");
-    return;
-  }
-
-  // Si está desactivado -> iniciar OAuth en Google
-  if (!estado.googleCalendarActivo) {
-    try {
-      const res = await fetch(`${SUPABASE_URL}/functions/v1/google-calendar-auth`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`
-        },
-        body: JSON.stringify({
-          returnTo: "https://antiguo-modo.github.io/Antiguomodo-app-/"
-        })
-      });
-
-      const data = await res.json();
-      if (!res.ok || !data?.url) {
-        toast(data?.error || "No se pudo iniciar la vinculación con Google Calendar.");
-        return;
-      }
-
-      window.location.href = data.url;
-    } catch {
-      toast("Error de conexión al vincular Google Calendar.");
+    function toggleGoogleCalendar() {
+      estado.googleCalendarActivo = !estado.googleCalendarActivo;
+      actualizarEncabezado();
+      toast(estado.googleCalendarActivo ? "Vinculación con Google Calendar activada." : "Vinculación con Google Calendar desactivada.");
     }
-    return;
-  }
-
-  // Si está activado -> desvincular borrando el token en Supabase
-  try {
-    const { error } = await sb
-      .from("user_google_calendar_tokens")
-      .delete()
-      .eq("user_id", userId);
-
-    if (error) {
-      toast("No se pudo desvincular Google Calendar.");
-      return;
-    }
-
-    estado.googleCalendarActivo = false;
-    actualizarEncabezado();
-    toast("Google Calendar desvinculado.");
-  } catch {
-    toast("Error al desvincular Google Calendar.");
-  }
-}
 
     function agregarAvisoInterno(texto) {
       estado.avisosInternos.unshift({ id: String(Date.now() + Math.random()), texto, leido: false });
@@ -583,7 +525,6 @@ async function toggleGoogleCalendar() {
       abrirAvisos();
     }
 
-    // Correo vía Edge Function con tope 2/día y 1 cada 12 horas en eventos
     async function enviarCorreoModulo(modulo, asunto, mensaje) {
       const modEventos = ["calendario", "ensayos", "conciertos", "talleres"];
       if (modEventos.includes(modulo)) {
@@ -622,7 +563,6 @@ async function toggleGoogleCalendar() {
       renderContenido();
     }
 
-    // Reproductor
     function retrocederAudio() { const el = document.getElementById("audio-elemento"); el.currentTime = Math.max(0, el.currentTime - 10); }
     function adelantarAudio() { const el = document.getElementById("audio-elemento"); el.currentTime = el.currentTime + 10; }
     function alternarPausaAudio() { const el = document.getElementById("audio-elemento"); if (el.paused) el.play().catch(() => {}); else el.pause(); }
@@ -657,7 +597,6 @@ async function toggleGoogleCalendar() {
       }
     }
 
-    // 1. MI PERFIL
     function renderPerfil(main) {
       const u = estado.usuario;
       const gruposHtml = Object.entries(estado.familias).map(([fam, items]) => `
@@ -741,7 +680,6 @@ async function toggleGoogleCalendar() {
       toast("Perfil guardado.");
     }
 
-    // 2. BIBLIOTECA
     function renderBiblioteca(main) {
       const q = (renderBiblioteca._q || "").toLowerCase();
       const archivosFiltrados = estado.archivos.filter(a =>
@@ -821,7 +759,6 @@ async function toggleGoogleCalendar() {
     function pantallaCompletaBib(i) { const a = estado.archivos[i]; if (a) window.open(a.url, "_blank"); }
     function borrarArchivoBib(i) { estado.archivos.splice(i, 1); renderBiblioteca(document.getElementById("contenido-pestana")); }
 
-    // 3. CALENDARIO
     function renderCalendario(main) {
       const nombresDias = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
       const primerDia = new Date(estado.anioCalendario, estado.mesCalendario, 1);
@@ -960,14 +897,12 @@ async function toggleGoogleCalendar() {
         detalle: fd.get("detalle")
       };
       estado.eventos.push(ev);
-      sincronizarEventoGoogleCalendar(ev);
       agregarAvisoInterno(`Nuevo evento en calendario: ${ev.titulo} (${ev.fecha}).`);
       enviarCorreoModulo("calendario", `Calendario: ${ev.titulo}`, `${ev.fecha} · ${ev.detalle || ""}`);
       cerrarModal();
       renderCalendario(document.getElementById("contenido-pestana"));
     }
 
-    // 4. ENSAYOS / CONCIERTOS / TALLERES
     function renderEventos(main, clave, titulo) {
       const lista = estado.eventos.filter(e => e.moduloDestino === titulo);
       main.innerHTML = `
@@ -1011,49 +946,12 @@ async function toggleGoogleCalendar() {
         lugar: fd.get("lugar"), detalle: fd.get("detalle")
       };
       estado.eventos.push(ev);
-      sincronizarEventoGoogleCalendar(ev);
       agregarAvisoInterno(`Nuevo evento en ${titulo}: ${ev.titulo}.`);
       enviarCorreoModulo(clave, `${titulo}: ${ev.titulo}`, `${ev.fecha} · ${ev.detalle || ""}`);
       cerrarModal();
       renderEventos(document.getElementById("contenido-pestana"), clave, titulo);
     }
-        function renderEventos(main, clave, titulo) {
-      const lista = estado.eventos.filter(e => e.moduloDestino === titulo);
-      main.innerHTML = `
-        <div class="panel">
-          <h2 style="margin-top:0; color:var(--rubi);">${titulo}</h2>
-          <div class="fila" style="margin-bottom:12px;">
-            ${botonNotif(clave)}
-            ${puedeEditar() ? `<button type="button" onclick="abrirFormModulo('${titulo}', '${clave}')">Crear evento</button>` : ""}
-          </div>
-          ${lista.map(e => `
-            <div class="tarjeta-blanca">
-              <div class="fila">
-                <strong>${e.titulo}</strong>
-                <div class="fila">
-                  <span>${e.fecha} · ${e.horaInicio || ""}–${e.horaFin || ""}</span>
-                  ${puedeEditar() ? `<button type="button" class="peligro" onclick="eliminarEvento('${e.id}')">Eliminar</button>` : ""}
-                </div>
-              </div>
-              ${e.lugar ? `<div style="font-size:0.9rem;color:var(--tinta-suave);margin-top:4px;">Lugar: ${e.lugar}</div>` : ""}
-              <p style="margin:8px 0 0;">${e.detalle || ""}</p>
-            </div>
-          `).join("") || `<p>No hay ${titulo.toLowerCase()} cargados.</p>`}
-        </div>
-      `;
-    }
 
-    function eliminarEvento(id) {
-      const ev = estado.eventos.find(e => e.id === id);
-      if (!ev) return;
-      if (typeof borrarEventoGoogleCalendar === "function") {
-        borrarEventoGoogleCalendar(ev);
-      }
-      estado.eventos = estado.eventos.filter(e => e.id !== id);
-      renderContenido();
-    }
-
-    // 5. ENCUESTAS
     function renderEncuestas(main) {
       const ahora = new Date().toISOString().slice(0, 16);
       main.innerHTML = `
@@ -1154,7 +1052,6 @@ async function toggleGoogleCalendar() {
       renderEncuestas(document.getElementById("contenido-pestana"));
     }
 
-    // 6. INTEGRANTES
     function renderIntegrantes(main) {
       const q = (renderIntegrantes._q || "").toLowerCase();
       const lista = estado.integrantes.slice().sort((a, b) => b.incorporadoEn - a.incorporadoEn).filter(i =>
@@ -1182,7 +1079,6 @@ async function toggleGoogleCalendar() {
       `;
     }
 
-    // 7. ADMISIÓN (SOLO DIRECTOR)
     function renderAdmision(main) {
       main.innerHTML = `
         <div class="panel">
@@ -1243,60 +1139,6 @@ async function toggleGoogleCalendar() {
       estado.integrantes.splice(idx, 1);
       renderAdmision(document.getElementById("contenido-pestana"));
     }
-    // Agregar al final del <script> (para leer el retorno de Google al volver):
-(function verificarRetornoGoogleCalendar() {
-  const params = new URLSearchParams(window.location.search);
-  const gcal = params.get("gcal");
-  if (!gcal) return;
-
-  if (gcal === "conectado") {
-    estado.googleCalendarActivo = true;
-    toast("Google Calendar vinculado correctamente.");
-  } else if (gcal === "error") {
-    estado.googleCalendarActivo = false;
-    toast("No se pudo completar la vinculación con Google Calendar.");
-  }
-
-  // Limpia ?gcal=... de la barra de direcciones
-  params.delete("gcal");
-  const nuevaUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : "");
-  window.history.replaceState({}, "", nuevaUrl);
-})();
-    async function sincronizarEventoGoogleCalendar(ev) {
-  if (!sb || !estado.googleCalendarActivo) return;
-  try {
-    const { data: sess } = await sb.auth.getSession();
-    const token = sess?.session?.access_token;
-    if (!token) return;
-
-    const res = await fetch(`${SUPABASE_URL}/functions/v1/sync-google-calendar-event`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${token}`
-      },
-      body: JSON.stringify({
-        googleEventId: ev.googleEventId || undefined,
-        titulo: ev.titulo,
-        tipo: ev.tipo,
-        fecha: ev.fecha,
-        horaInicio: ev.horaInicio,
-        horaFin: ev.horaFin,
-        lugar: ev.lugar,
-        detalle: ev.detalle,
-        timeZone: "America/Argentina/Buenos_Aires"
-      })
-    });
-
-    const data = await res.json();
-    if (res.ok && data?.googleEventId) {
-      ev.googleEventId = data.googleEventId;
-      toast("Evento sincronizado con Google Calendar.");
-    }
-  } catch {
-    toast("No se pudo sincronizar con Google Calendar.");
-  }
-}
   </script>
 </body>
 </html>
