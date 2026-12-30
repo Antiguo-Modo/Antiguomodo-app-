@@ -943,6 +943,7 @@ async function toggleGoogleCalendar() {
         detalle: fd.get("detalle")
       };
       estado.eventos.push(ev);
+      sincronizarEventoGoogleCalendar(ev);
       agregarAvisoInterno(`Nuevo evento en calendario: ${ev.titulo} (${ev.fecha}).`);
       enviarCorreoModulo("calendario", `Calendario: ${ev.titulo}`, `${ev.fecha} · ${ev.detalle || ""}`);
       cerrarModal();
@@ -993,6 +994,7 @@ async function toggleGoogleCalendar() {
         lugar: fd.get("lugar"), detalle: fd.get("detalle")
       };
       estado.eventos.push(ev);
+      sincronizarEventoGoogleCalendar(ev);
       agregarAvisoInterno(`Nuevo evento en ${titulo}: ${ev.titulo}.`);
       enviarCorreoModulo(clave, `${titulo}: ${ev.titulo}`, `${ev.fecha} · ${ev.detalle || ""}`);
       cerrarModal();
@@ -1208,6 +1210,41 @@ async function toggleGoogleCalendar() {
   const nuevaUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : "");
   window.history.replaceState({}, "", nuevaUrl);
 })();
+    async function sincronizarEventoGoogleCalendar(ev) {
+  if (!sb || !estado.googleCalendarActivo) return;
+  try {
+    const { data: sess } = await sb.auth.getSession();
+    const token = sess?.session?.access_token;
+    if (!token) return;
+
+    const res = await fetch(`${SUPABASE_URL}/functions/v1/sync-google-calendar-event`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`
+      },
+      body: JSON.stringify({
+        googleEventId: ev.googleEventId || undefined,
+        titulo: ev.titulo,
+        tipo: ev.tipo,
+        fecha: ev.fecha,
+        horaInicio: ev.horaInicio,
+        horaFin: ev.horaFin,
+        lugar: ev.lugar,
+        detalle: ev.detalle,
+        timeZone: "America/Argentina/Buenos_Aires"
+      })
+    });
+
+    const data = await res.json();
+    if (res.ok && data?.googleEventId) {
+      ev.googleEventId = data.googleEventId;
+      toast("Evento sincronizado con Google Calendar.");
+    }
+  } catch {
+    toast("No se pudo sincronizar con Google Calendar.");
+  }
+}
   </script>
 </body>
 </html>
