@@ -415,6 +415,23 @@
       }
       toast("Si el correo está registrado, recibirás instrucciones para restablecer la clave.");
     }
+if (sb) {
+  sb.auth.onAuthStateChange(async (event) => {
+    if (event === "PASSWORD_RECOVERY") {
+      const nuevaClave = prompt("Ingresá tu nueva contraseña (mínimo 6 caracteres):");
+      if (!nuevaClave || nuevaClave.length < 6) {
+        toast("La contraseña debe tener al menos 6 caracteres.");
+        return;
+      }
+      const { error } = await sb.auth.updateUser({ password: nuevaClave });
+      if (error) {
+        toast("No se pudo actualizar la contraseña.");
+        return;
+      }
+      toast("Contraseña actualizada. Ya podés ingresar.");
+    }
+  });
+}
 
     function iniciarSesion(correo, nombre, roles) {
       estado.usuario = {
