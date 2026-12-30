@@ -448,11 +448,68 @@
       gBtn.textContent = `Google Calendar: ${estado.googleCalendarActivo ? "Activado" : "Desactivado"}`;
     }
 
-    function toggleGoogleCalendar() {
-      estado.googleCalendarActivo = !estado.googleCalendarActivo;
-      actualizarEncabezado();
-      toast(estado.googleCalendarActivo ? "Vinculación con Google Calendar activada." : "Vinculación con Google Calendar desactivada.");
+    // Reemplazar la función toggleGoogleCalendar() actual:
+async function toggleGoogleCalendar() {
+  if (!sb) {
+    toast("No hay conexión con Supabase.");
+    return;
+  }
+
+  const { data: sess } = await sb.auth.getSession();
+  const token = sess?.session?.access_token;
+  const userId = sess?.session?.user?.id;
+
+  if (!token || !userId) {
+    toast("Iniciá sesión primero para vincular Google Calendar.");
+    return;
+  }
+
+  // Si está desactivado -> iniciar OAuth en Google
+  if (!estado.googleCalendarActivo) {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/functions/v1/google-calendar-auth`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          returnTo: "https://antiguo-modo.github.io/Antiguomodo-app-/"
+        })
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data?.url) {
+        toast(data?.error || "No se pudo iniciar la vinculación con Google Calendar.");
+        return;
+      }
+
+      window.location.href = data.url;
+    } catch {
+      toast("Error de conexión al vincular Google Calendar.");
     }
+    return;
+  }
+
+  // Si está activado -> desvincular borrando el token en Supabase
+  try {
+    const { error } = await sb
+      .from("user_google_calendar_tokens")
+      .delete()
+      .eq("user_id", userId);
+
+    if (error) {
+      toast("No se pudo desvincular Google Calendar.");
+      return;
+    }
+
+    estado.googleCalendarActivo = false;
+    actualizarEncabezado();
+    toast("Google Calendar desvinculado.");
+  } catch {
+    toast("Error al desvincular Google Calendar.");
+  }
+}
 
     function agregarAvisoInterno(texto) {
       estado.avisosInternos.unshift({ id: String(Date.now() + Math.random()), texto, leido: false });
@@ -1100,6 +1157,25 @@
       estado.integrantes.splice(idx, 1);
       renderAdmision(document.getElementById("contenido-pestana"));
     }
+    // Agregar al final del <script> (para leer el retorno de Google al volver):
+(function verificarRetornoGoogleCalendar() {
+  const params = new URLSearchParams(window.location.search);
+  const gcal = params.get("gcal");
+  if (!gcal) return;
+
+  if (gcal === "conectado") {
+    estado.googleCalendarActivo = true;
+    toast("Google Calendar vinculado correctamente.");
+  } else if (gcal === "error") {
+    estado.googleCalendarActivo = false;
+    toast("No se pudo completar la vinculación con Google Calendar.");
+  }
+
+  // Limpia ?gcal=... de la barra de direcciones
+  params.delete("gcal");
+  const nuevaUrl = window.location.pathname + (params.toString() ? `?${params.toString()}` : "");
+  window.history.replaceState({}, "", nuevaUrl);
+})();
   </script>
 </body>
 </html>
