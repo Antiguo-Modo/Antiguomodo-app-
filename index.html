@@ -1000,6 +1000,41 @@ async function toggleGoogleCalendar() {
       cerrarModal();
       renderEventos(document.getElementById("contenido-pestana"), clave, titulo);
     }
+        function renderEventos(main, clave, titulo) {
+      const lista = estado.eventos.filter(e => e.moduloDestino === titulo);
+      main.innerHTML = `
+        <div class="panel">
+          <h2 style="margin-top:0; color:var(--rubi);">${titulo}</h2>
+          <div class="fila" style="margin-bottom:12px;">
+            ${botonNotif(clave)}
+            ${puedeEditar() ? `<button type="button" onclick="abrirFormModulo('${titulo}', '${clave}')">Crear evento</button>` : ""}
+          </div>
+          ${lista.map(e => `
+            <div class="tarjeta-blanca">
+              <div class="fila">
+                <strong>${e.titulo}</strong>
+                <div class="fila">
+                  <span>${e.fecha} · ${e.horaInicio || ""}–${e.horaFin || ""}</span>
+                  ${puedeEditar() ? `<button type="button" class="peligro" onclick="eliminarEvento('${e.id}')">Eliminar</button>` : ""}
+                </div>
+              </div>
+              ${e.lugar ? `<div style="font-size:0.9rem;color:var(--tinta-suave);margin-top:4px;">Lugar: ${e.lugar}</div>` : ""}
+              <p style="margin:8px 0 0;">${e.detalle || ""}</p>
+            </div>
+          `).join("") || `<p>No hay ${titulo.toLowerCase()} cargados.</p>`}
+        </div>
+      `;
+    }
+
+    function eliminarEvento(id) {
+      const ev = estado.eventos.find(e => e.id === id);
+      if (!ev) return;
+      if (typeof borrarEventoGoogleCalendar === "function") {
+        borrarEventoGoogleCalendar(ev);
+      }
+      estado.eventos = estado.eventos.filter(e => e.id !== id);
+      renderContenido();
+    }
 
     // 5. ENCUESTAS
     function renderEncuestas(main) {
