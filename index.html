@@ -220,6 +220,241 @@
   </section>
 
   <!-- APP -->
+  <div id="app">
+    <header class="encabezado">
+      <div class="marca">
+        <img id="logo-epoca" src="logo-oficial.png" alt="Antiguo Modo" />
+        <div>
+          <strong style="color:var(--dorado-claro); font-size:1.2rem;">Antiguo Modo</strong>
+          <div id="usuario-activo" style="font-size:0.85rem;"></div>
+        </div>
+      </div>
+      <div class="fila">
+        <button type="button" class="secundario" onclick="abrirAvisos()">
+          Avisos (<span id="contador-avisos">0</span>)
+        </button>
+        <button type="button" id="btn-gcal" class="activo-rojo" onclick="toggleGoogleCalendar()">
+          Google Calendar: Desactivado
+        </button>
+        <button type="button" class="peligro" onclick="cerrarSesion()">Salir</button>
+      </div>
+    </header>
+
+    <nav class="pestanas" id="barra-pestanas"></nav>
+    <main class="contenedor" id="contenido-pestana"></main>
+  </div>
+
+  <!-- REPRODUCTOR PERSISTENTE -->
+  <div id="reproductor">
+    <div>
+      <strong id="audio-titulo">Sin pista cargada</strong>
+      <div id="audio-estado" style="font-size:0.82rem; color:var(--dorado-claro);">Reproductor interno</div>
+    </div>
+    <div class="fila">
+      <button type="button" class="secundario" onclick="retrocederAudio()">-10 s</button>
+      <button type="button" class="secundario" onclick="alternarPausaAudio()">Pausa / Continuar</button>
+      <button type="button" class="secundario" onclick="adelantarAudio()">+10 s</button>
+      <button type="button" class="peligro" onclick="detenerAudio()">Detener</button>
+      <audio id="audio-elemento" controls preload="metadata"></audio>
+    </div>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modal-fondo" class="modal-fondo">
+    <div class="modal-caja">
+      <div class="fila" style="margin-bottom:12px;">
+        <h3 id="modal-titulo" style="margin:0; color:var(--rubi);"></h3>
+        <button type="button" id="modal-cerrar" class="secundario" onclick="cerrarModal()">Cerrar</button>
+      </div>
+      <div id="modal-cuerpo"></div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://fxzwhitffbqhotocwnhh.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_eg0LJrOW5WsS5Ilq0IQlGA_xv5DG5yB";
+    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+    const APP_STATE_ID = "antiguo_modo_global";
+
+    const PESTANAS = [
+      { id: "Mi perfil", icono: "🪪" },
+      { id: "Biblioteca", icono: "📚" },
+      { id: "Calendario", icono: "📅" },
+      { id: "Ensayos", icono: "🎼" },
+      { id: "Conciertos", icono: "🕯️" },
+      { id: "Talleres", icono: "🎓" },
+      { id: "Encuestas", icono: "🗳️" },
+      { id: "Integrantes", icono: "👥" },
+      { id: "Admisión", icono: "🏛️" }
+    ];
+
+    const FAMILIAS_BASE = {
+      "Voces": ["Soprano 1", "Soprano 2", "Alto 1", "Alto 2", "Tenor 1", "Tenor 2", "Bajo 1", "Bajo 2"],
+      "Vientos": ["Bajón", "Chirimía", "Cornetto", "Fagot", "Flauta de pico", "Oboe", "Sacabuche", "Traverso"],
+      "Cuerdas frotadas": ["Contrabajo", "Fídula", "Lirone", "Viela", "Viola da braccio", "Viola da gamba", "Violín", "Violonchelo", "Violone"],
+      "Cuerdas pulsadas": ["Archilaúd", "Arpa", "Cítara", "Guitarra", "Laúd", "Teorba", "Vihuela"],
+      "Teclados": ["Clavecín", "Clavicordio", "Espinetas", "Organetto", "Órgano", "Virginal"],
+      "Percusión": ["Bombo", "Pandero", "Sonajas", "Tambor", "Timbales"]
+    };
+
+    const COMPOSITORES_BASE = [
+      "Hildegard von Bingen (s. XII)", "Pérotin (s. XII–XIII)", "Guillaume de Machaut (s. XIV)",
+      "Josquin des Prez (s. XV–XVI)", "Giovanni Pierluigi da Palestrina (s. XVI)",
+      "Tomás Luis de Victoria (s. XVI)", "Claudio Monteverdi (s. XVI–XVII)", "Henry Purcell (s. XVII)",
+      "Antonio Vivaldi (s. XVII–XVIII)", "Johann Sebastian Bach (s. XVII–XVIII)",
+      "Georg Philipp Telemann (s. XVII–XVIII)", "Jean-Philippe Rameau (s. XVII–XVIII)"
+    ];
+
+    const estado = {
+      pestana: "Mi perfil",
+      usuario: null,
+      userId: null,
+      googleCalendarActivo: false,
+      notificaciones: { biblioteca: false, calendario: false, ensayos: false, conciertos: false, talleres: false, encuestas: false },
+      rolesDisponibles: ["Director", "Administrador", "Músico", "Gestor de ensayos", "Gestor de conciertos", "Gestor de eventos", "Fotógrafo", "Community manager"],
+      familias: JSON.parse(JSON.stringify(FAMILIAS_BASE)),
+      compositores: COMPOSITORES_BASE.slice(),
+      carpetas: ["Partituras", "Tratados", "Grabaciones"],
+      archivos: [],
+      anioCalendario: new Date().getFullYear(),
+      mesCalendario: new Date().getMonth(),
+      seleccionMultiple: false,
+      fechasSeleccionadas: [],
+      disponibilidadUsuario: {},
+      eventos: [],
+      encuestas: [],
+      integrantes: [
+        { id: "u1", nombre: "Dirección Musical", roles: ["Director"], voces: ["Clavecín"], enlaces: [], avatar: "avatar-rubrica.jpg", incorporadoEn: 1 }
+      ],
+      solicitudes: [],
+      avisosInternos: [],
+      historialCorreosEventos: []
+    };
+
+    function toast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(toast._t);
+      toast._t = setTimeout(() => { el.style.display = "none"; }, 3800);
+    }
+
+    function setModoAcceso(modo) {
+      const esIngreso = modo === "ingreso";
+      document.getElementById("form-ingreso").style.display = esIngreso ? "block" : "none";
+      document.getElementById("form-registro").style.display = esIngreso ? "none" : "block";
+      document.getElementById("btn-tab-ingreso").className = esIngreso ? "activa" : "secundario";
+      document.getElementById("btn-tab-registro").className = esIngreso ? "secundario" : "activa";
+    }
+
+    function toggleClave(id, btn) {
+      const inp = document.getElementById(id);
+      const mostrar = inp.type === "password";
+      inp.type = mostrar ? "text" : "password";
+      btn.textContent = mostrar ? "Ocultar" : "Mostrar";
+    }
+
+    function abrirModal(titulo, html) {
+      document.getElementById("modal-titulo").textContent = titulo;
+      document.getElementById("modal-cuerpo").innerHTML = html;
+      document.getElementById("modal-fondo").classList.add("abierto");
+    }
+    function cerrarModal() { document.getElementById("modal-fondo").classList.remove("abierto"); }
+    document.getElementById("modal-cerrar").onclick = cerrarModal;
+    document.getElementById("modal-fondo").onclick = (e) => { if (e.target.id === "modal-fondo") cerrarModal(); };
+
+    function esDirector() { return Boolean(estado.usuario?.roles?.includes("Director")); }
+    function puedeEditar() {
+      return esDirector() || estado.usuario?.roles?.some(r => ["Administrador", "Gestor de ensayos", "Gestor de conciertos", "Gestor de eventos"].includes(r));
+    }
+
+    // ---- PERSISTENCIA SUPABASE (app_state + member_profiles) ----
+    function datosGlobalesParaGuardar() {
+      return {
+        eventos: estado.eventos,
+        encuestas: estado.encuestas,
+        solicitudes: estado.solicitudes,
+        avisosInternos: estado.avisosInternos,
+        carpetas: estado.carpetas,
+        rolesDisponibles: estado.rolesDisponibles,
+        compositores: estado.compositores,
+        familias: estado.familias,
+        historialCorreosEventos: estado.historialCorreosEventos
+      };
+    }
+
+    async function guardarEstadoGlobal() {
+      if (!sb) return;
+      try {
+        const { error } = await sb.from("app_state").upsert({
+          id: APP_STATE_ID,
+          data: datosGlobalesParaGuardar(),
+          updated_at: new Date().toISOString()
+        }, { onConflict: "id" });
+        if (error) console.error("Error guardando app_state:", error);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function guardarPerfilUsuario() {
+      if (!sb || !estado.userId || !estado.usuario) return;
+      try {
+        const u = estado.usuario;
+        const { error } = await sb.from("member_profiles").upsert({
+          user_id: estado.userId,
+          email: u.correo,
+          nombre: u.nombre,
+          fecha_nacimiento: u.fechaNacimiento || "",
+          roles: Array.isArray(u.roles) ? u.roles : ["Músico"],
+          voces: Array.isArray(u.voces) ? u.voces : [],
+          enlaces: Array.isArray(u.enlaces) ? u.enlaces : [],
+          avatar: u.avatar || "avatar-rubrica.jpg",
+          epoca: u.epoca || "oficial",
+          disponibilidad: estado.disponibilidadUsuario || {},
+          updated_at: new Date().toISOString()
+        }, { onConflict: "user_id" });
+        if (error) console.error("Error guardando member_profiles:", error);
+      } catch (err) {
+        console.error(err);
+      }
+    }
+
+    async function cargarDatosDesdeSupabase() {
+      if (!sb) return;
+      try {
+        const { data: gRow, error: gErr } = await sb
+          .from("app_state")
+          .select("data")
+          .eq("id", APP_STATE_ID)
+          .maybeSingle();
+
+        if pe="email" required />
+        </div>
+        <div class="campo">
+          <label for="reg-correo-confirmar">Confirmar correo electrónico</label>
+          <input id="reg-correo-confirmar" type="email" required />
+        </div>
+        <div class="campo">
+          <label for="reg-clave">Contraseña</label>
+          <div class="fila-clave">
+            <input id="reg-clave" type="password" required minlength="6" />
+            <button type="button" class="secundario" onclick="toggleClave('reg-clave', this)">Mostrar</button>
+          </div>
+        </div>
+        <div class="campo">
+          <label for="reg-clave-confirmar">Confirmar contraseña</label>
+          <div class="fila-clave">
+            <input id="reg-clave-confirmar" type="password" required minlength="6" />
+            <button type="button" class="secundario" onclick="toggleClave('reg-clave-confirmar', this)">Mostrar</button>
+          </div>
+        </div>
+        <button type="submit" class="btn-ingresar">Solicitar ingreso</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- APP -->
    <div id="app">
     <header class="encabezado">
       <div class="marca">
