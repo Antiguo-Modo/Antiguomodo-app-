@@ -124,7 +124,7 @@
       background: #fffdf8; cursor: pointer; text-align: left; color: var(--tinta); box-shadow: none;
     }
     .dia-celda.disp-no { background: #f8d7da; border-color: #9e2424; }
-    .dia-celda.disp-res { background: #fff3cd; border-color: #b88b3a; }
+    .dia-celda.disp-res { background: #ffe58f; border-color: #b88b3a; }
     .dia-celda.disp-ok { background: #d4edda; border-color: #1f6e3d; }
     .dia-celda.con-evento { outline: 2px solid #5b2c6f; background: #f3e8ff; }
     .dia-celda.seleccionada { box-shadow: inset 0 0 0 3px var(--madera); }
@@ -142,9 +142,39 @@
     .tarjeta-integrante img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 1px solid var(--dorado); }
     .separador { border: none; border-top: 1px solid var(--borde); margin: 8px 0; }
 
-    /* Aviso leído */
-    .aviso-item { padding: 10px 12px; border: 1px solid var(--borde); border-radius: 6px; margin-bottom: 8px; background: #fff8e7; font-weight: bold; }
-    .aviso-item.leido { background: #ece5d8; font-weight: normal; opacity: 0.8; }
+    /* Avisos leídos vs no leídos: contraste marcado */
+    .aviso-item {
+      padding: 12px 14px;
+      border: 2px solid var(--rubi);
+      border-left: 6px solid var(--dorado);
+      border-radius: 6px;
+      margin-bottom: 9px;
+      background: #fff1c2;
+      color: var(--madera);
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .aviso-item.leido {
+      background: #ded7ca;
+      color: #6f6256;
+      border: 1px solid #bdb2a2;
+      border-left: 6px solid #9c9182;
+      font-weight: normal;
+      opacity: 0.65;
+    }
+    .badge-aviso {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-nuevo { background: var(--rubi); color: #fff7ea; }
+    .badge-leido { background: #b8afa2; color: #3c342c; }
 
     /* Reproductor persistente (oculto hasta elegir audio) */
     #reproductor {
@@ -222,7 +252,7 @@
   </section>
 
   <!-- APP -->
-  <div id="app">
+    <div id="app">
     <header class="encabezado">
       <div class="marca">
         <img id="logo-epoca" src="logo-oficial.png" alt="Antiguo Modo" />
@@ -234,9 +264,6 @@
       <div class="fila">
         <button type="button" class="secundario" onclick="abrirAvisos()">
           Avisos (<span id="contador-avisos">0</span>)
-        </button>
-        <button type="button" id="btn-gcal" class="activo-rojo" onclick="toggleGoogleCalendar()">
-          Google Calendar: Desactivado
         </button>
         <button type="button" class="peligro" onclick="cerrarSesion()">Salir</button>
       </div>
@@ -278,7 +305,6 @@
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
     const APP_STATE_ID = "antiguo_modo_global";
 
-    // Íconos de línea SVG provisorios (reemplazables por tus SVG/PNG cuando quieras)
     const ICONOS_SVG = {
       perfil: `<svg class="icono-pestana" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>`,
       biblioteca: `<svg class="icono-pestana" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h5v15H6a2 2 0 0 0-2 2Zm16 0V6a2 2 0 0 0-2-2h-5v15h5a2 2 0 0 1 2 2Z"/></svg>`,
@@ -354,6 +380,14 @@
       toast._t = setTimeout(() => { el.style.display = "none"; }, 3800);
     }
 
+    function formatearFechaAR(iso) {
+      if (!iso) return "";
+      const soloFecha = String(iso).slice(0, 10);
+      const partes = soloFecha.split("-");
+      if (partes.length !== 3) return iso;
+      return `${partes[2]}/${partes[1]}/${partes[0]}`;
+    }
+
     function setModoAcceso(modo) {
       const esIngreso = modo === "ingreso";
       document.getElementById("form-ingreso").style.display = esIngreso ? "block" : "none";
@@ -405,19 +439,24 @@
           data: datosGlobalesParaGuardar(),
           updated_at: new Date().toISOString()
         }, { onConflict: "id" });
-        if (error) console.error("Error guardando app_state:", error);
+        if (error) {
+          console.error("Error guardando app_state:", error);
+          toast("Error al guardar datos globales.");
+        }
       } catch (err) {
         console.error(err);
       }
     }
 
     async function guardarPerfilUsuario() {
-      if (!sb || !estado.userId || !estado.usuario) return;
+      if (!sb || !estado.usuario) return false;
       try {
         const u = estado.usuario;
-        const { error } = await sb.from("member_profiles").upsert({
-          user_id: estado.userId,
-          email: u.correo,
+        const correoNorm = (u.correo || "").trim().toLowerCase();
+        const uid = estado.userId || correoNorm;
+        const payload = {
+          user_id: uid,
+          email: correoNorm,
           nombre: u.nombre,
           fecha_nacimiento: u.fechaNacimiento || "",
           roles: Array.isArray(u.roles) ? u.roles : ["Músico"],
@@ -427,10 +466,17 @@
           epoca: u.epoca || "oficial",
           disponibilidad: estado.disponibilidadUsuario || {},
           updated_at: new Date().toISOString()
-        }, { onConflict: "user_id" });
-        if (error) console.error("Error guardando member_profiles:", error);
+        };
+        const { error } = await sb.from("member_profiles").upsert(payload, { onConflict: "user_id" });
+        if (error) {
+          console.error("Error guardando member_profiles:", error);
+          toast("No se pudo grabar el perfil en Supabase.");
+          return false;
+        }
+        return true;
       } catch (err) {
         console.error(err);
+        return false;
       }
     }
 
@@ -456,32 +502,38 @@
           estado.integrantes = perfiles.map((p, idx) => ({
             id: p.user_id || String(idx + 1),
             nombre: p.nombre || p.email,
-            correo: p.email,
+            correo: (p.email || "").toLowerCase(),
             roles: Array.isArray(p.roles) && p.roles.length ? p.roles : ["Músico"],
             voces: Array.isArray(p.voces) ? p.voces : [],
             enlaces: Array.isArray(p.enlaces) ? p.enlaces : [],
             avatar: p.avatar || "avatar-rubrica.jpg",
             incorporadoEn: new Date(p.updated_at || Date.now()).getTime()
           }));
-          const propio = perfiles.find(p => p.user_id === estado.userId || p.email === estado.usuario?.correo);
+          const correoActual = (estado.usuario?.correo || "").toLowerCase();
+          const propio = perfiles.find(p =>
+            (estado.userId && p.user_id === estado.userId) ||
+            (correoActual && (p.email || "").toLowerCase() === correoActual)
+          );
           if (propio && estado.usuario) {
             estado.usuario.nombre = propio.nombre || estado.usuario.nombre;
+            estado.usuario.correo = (propio.email || estado.usuario.correo).toLowerCase();
             estado.usuario.fechaNacimiento = propio.fecha_nacimiento || "";
             estado.usuario.roles = Array.isArray(propio.roles) && propio.roles.length ? propio.roles : estado.usuario.roles;
             estado.usuario.voces = Array.isArray(propio.voces) ? propio.voces : [];
             estado.usuario.enlaces = Array.isArray(propio.enlaces) ? propio.enlaces : [];
             estado.usuario.avatar = propio.avatar || estado.usuario.avatar;
             estado.usuario.perfilCompleto = true;
-            estado.disponibilidadUsuario = propio.disponibilidad || {};
+            estado.disponibilidadUsuario = (propio.disponibilidad && typeof propio.disponibilidad === "object") ? propio.disponibilidad : {};
           }
         }
       } catch (err) {
         console.error("Error cargando desde Supabase:", err);
       }
     }
+
     document.getElementById("form-ingreso").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const email = document.getElementById("correo-ingreso").value.trim();
+      const email = document.getElementById("correo-ingreso").value.trim().toLowerCase();
       const password = document.getElementById("clave-ingreso").value;
 
       if (sb) {
@@ -551,7 +603,7 @@
 
     async function iniciarSesion(correo, nombre, roles) {
       estado.usuario = {
-        nombre, correo, roles,
+        nombre, correo: (correo || "").toLowerCase(), roles,
         fechaNacimiento: "", voces: [], enlaces: [],
         avatar: "avatar-rubrica.jpg", epoca: "oficial", perfilCompleto: false
       };
@@ -579,15 +631,12 @@
       document.getElementById("usuario-activo").textContent = `${estado.usuario.nombre} · ${estado.usuario.roles.join(", ")}`;
       const noLeidos = estado.avisosInternos.filter(a => !a.leido).length;
       document.getElementById("contador-avisos").textContent = noLeidos;
-      const gBtn = document.getElementById("btn-gcal");
-      gBtn.className = estado.googleCalendarActivo ? "activo-verde" : "activo-rojo";
-      gBtn.textContent = `Google Calendar: ${estado.googleCalendarActivo ? "Activado" : "Desactivado"}`;
     }
 
     function toggleGoogleCalendar() {
       estado.googleCalendarActivo = !estado.googleCalendarActivo;
-      actualizarEncabezado();
       toast(estado.googleCalendarActivo ? "Vinculación con Google Calendar activada." : "Vinculación con Google Calendar desactivada.");
+      if (estado.pestana === "Calendario") renderCalendario(document.getElementById("contenido-pestana"));
     }
 
     function agregarAvisoInterno(texto) {
@@ -596,22 +645,38 @@
     }
 
     function abrirAvisos() {
-      estado.avisosInternos.forEach(a => { a.leido = true; });
       actualizarEncabezado();
-      guardarEstadoGlobal();
       const html = `
-        <button type="button" class="secundario" style="margin-bottom:10px;" onclick="marcarTodosLeidos()">Marcar todos como leídos</button>
+        <div class="fila" style="margin-bottom:10px; justify-content:flex-start;">
+          <button type="button" class="secundario" onclick="marcarTodosLeidos()">Marcar todos como leídos</button>
+        </div>
         ${estado.avisosInternos.length
-          ? estado.avisosInternos.map(a => `<div class="aviso-item ${a.leido ? "leido" : ""}">${a.texto}</div>`).join("")
+          ? estado.avisosInternos.map((a, idx) => `
+              <div class="aviso-item ${a.leido ? "leido" : ""}">
+                <div>${a.texto}</div>
+                <div class="fila" style="gap:6px;">
+                  <span class="badge-aviso ${a.leido ? "badge-leido" : "badge-nuevo"}">${a.leido ? "Leído" : "Nuevo"}</span>
+                  ${!a.leido ? `<button type="button" class="secundario" onclick="marcarAvisoLeido(${idx})">Marcar leído</button>` : ""}
+                </div>
+              </div>
+            `).join("")
           : "<p>No hay avisos internos.</p>"}
       `;
       abrirModal("Avisos internos", html);
     }
 
-    function marcarTodosLeidos() {
+    async function marcarAvisoLeido(idx) {
+      if (!estado.avisosInternos[idx]) return;
+      estado.avisosInternos[idx].leido = true;
+      actualizarEncabezado();
+      await guardarEstadoGlobal();
+      abrirAvisos();
+    }
+
+    async function marcarTodosLeidos() {
       estado.avisosInternos.forEach(a => { a.leido = true; });
       actualizarEncabezado();
-      guardarEstadoGlobal();
+      await guardarEstadoGlobal();
       abrirAvisos();
     }
 
@@ -734,7 +799,16 @@
         </div>
       `;
     }
-    function subirAvatar(inp) { const f = inp.files[0]; if (f) { estado.usuario.avatar = URL.createObjectURL(f); renderPerfil(document.getElementById("contenido-pestana")); } }
+    function subirAvatar(inp) {
+      const f = inp.files[0];
+      if (!f) return;
+      const lector = new FileReader();
+      lector.onload = () => {
+        estado.usuario.avatar = lector.result;
+        renderPerfil(document.getElementById("contenido-pestana"));
+      };
+      lector.readAsDataURL(f);
+    }
     function toggleVozPerfil(v) {
       const arr = estado.usuario.voces;
       const i = arr.indexOf(v);
@@ -759,19 +833,20 @@
       const u = estado.usuario;
       u.nombre = document.getElementById("p-nombre").value.trim() || u.nombre;
       u.fechaNacimiento = document.getElementById("p-nac").value;
-      u.correo = document.getElementById("p-correo").value.trim() || u.correo;
+      u.correo = (document.getElementById("p-correo").value.trim() || u.correo).toLowerCase();
       u.perfilCompleto = true;
-      const existente = estado.integrantes.find(i => i.correo === u.correo);
+      const existente = estado.integrantes.find(i => (i.correo || "").toLowerCase() === u.correo);
       if (existente) {
         existente.nombre = u.nombre; existente.voces = u.voces.slice(); existente.enlaces = u.enlaces.slice(); existente.avatar = u.avatar;
       } else {
         estado.integrantes.push({ id: String(Date.now()), nombre: u.nombre, correo: u.correo, roles: u.roles.slice(), voces: u.voces.slice(), enlaces: u.enlaces.slice(), avatar: u.avatar, incorporadoEn: Date.now() });
       }
       actualizarEncabezado();
-      await guardarPerfilUsuario();
+      const ok = await guardarPerfilUsuario();
       await guardarEstadoGlobal();
-      toast("Perfil guardado.");
+      toast(ok ? "Perfil guardado en la nube." : "Perfil guardado localmente (revisá conexión).");
     }
+
     function renderBiblioteca(main) {
       const q = (renderBiblioteca._q || "").toLowerCase();
       const archivosFiltrados = estado.archivos.filter(a =>
@@ -830,6 +905,7 @@
       const inp = document.getElementById("bib-archivo");
       const carpeta = document.getElementById("bib-carpeta").value;
       const comp = document.getElementById("bib-compositor").value.trim();
+      if (!inp.files.length) { toast("Seleccioná al menos un archivo."); return; }
       if (comp && !estado.compositores.includes(comp)) estado.compositores.push(comp);
       for (const f of inp.files) {
         estado.archivos.push({ nombre: f.name, tipo: f.type, carpeta, compositor: comp, url: URL.createObjectURL(f) });
@@ -890,6 +966,9 @@
               <button type="button" class="secundario" onclick="cambiarMes(1)">▶</button>
             </div>
             <div class="fila">
+              <button type="button" class="${estado.googleCalendarActivo ? "activo-verde" : "activo-rojo"}" onclick="toggleGoogleCalendar()">
+                Google Calendar: ${estado.googleCalendarActivo ? "Activado" : "Desactivado"}
+              </button>
               ${botonNotif("calendario")}
               ${puedeEditar() ? `<button type="button" onclick="abrirFormEventoCalendario()">Crear evento</button>` : ""}
             </div>
@@ -897,7 +976,7 @@
           <div class="fila" style="margin-bottom:12px; justify-content:flex-start;">
             <button type="button" class="${estado.seleccionMultiple ? "activo-verde" : "secundario"}" onclick="toggleSeleccionMultiple()">Selección múltiple</button>
             <button type="button" class="activo-rojo" onclick="aplicarDisponibilidad('no')">No disponible</button>
-            <button type="button" class="secundario" style="background:#fff3cd;" onclick="aplicarDisponibilidad('res')">Reservado</button>
+            <button type="button" class="secundario" style="background:#ffe58f;" onclick="aplicarDisponibilidad('res')">Reservado</button>
             <button type="button" class="activo-verde" onclick="aplicarDisponibilidad('ok')">Disponible</button>
             <button type="button" class="secundario" onclick="aplicarDisponibilidad('')">Limpiar</button>
           </div>
@@ -938,7 +1017,7 @@
             ${e.moduloDestino ? `<button type="button" onclick="cerrarModal(); irPestana('${e.moduloDestino}');">Ir a ${e.moduloDestino}</button>` : ""}
           </div>
         `).join("");
-        abrirModal(`Detalle del ${iso}`, html);
+        abrirModal(`Detalle del ${formatearFechaAR(iso)}`, html);
       }
       renderCalendario(document.getElementById("contenido-pestana"));
     }
@@ -988,9 +1067,9 @@
         fecha: fd.get("fecha"), horaInicio: fd.get("horaInicio"), horaFin: fd.get("horaFin"), detalle: fd.get("detalle")
       };
       estado.eventos.push(ev);
-      agregarAvisoInterno(`Nuevo evento en calendario: ${ev.titulo} (${ev.fecha}).`);
+      agregarAvisoInterno(`Nuevo evento en calendario: ${ev.titulo} (${formatearFechaAR(ev.fecha)}).`);
       await guardarEstadoGlobal();
-      enviarCorreoModulo("calendario", `Calendario: ${ev.titulo}`, `${ev.fecha} · ${ev.detalle || ""}`);
+      enviarCorreoModulo("calendario", `Calendario: ${ev.titulo}`, `${formatearFechaAR(ev.fecha)} · ${ev.detalle || ""}`);
       cerrarModal();
       renderCalendario(document.getElementById("contenido-pestana"));
     }
@@ -1006,7 +1085,7 @@
           </div>
           ${lista.map(e => `
             <div class="tarjeta-blanca">
-              <div class="fila"><strong>${e.titulo}</strong><span>${e.fecha} · ${e.horaInicio || ""}–${e.horaFin || ""}</span></div>
+              <div class="fila"><strong>${e.titulo}</strong><span>${formatearFechaAR(e.fecha)} · ${e.horaInicio || ""}–${e.horaFin || ""}</span></div>
               ${e.lugar ? `<div style="font-size:0.9rem;color:var(--tinta-suave);margin-top:4px;">Lugar: ${e.lugar}</div>` : ""}
               <p style="margin:8px 0 0;">${e.detalle || ""}</p>
             </div>
@@ -1040,13 +1119,13 @@
       estado.eventos.push(ev);
       agregarAvisoInterno(`Nuevo evento en ${titulo}: ${ev.titulo}.`);
       await guardarEstadoGlobal();
-      enviarCorreoModulo(clave, `${titulo}: ${ev.titulo}`, `${ev.fecha} · ${ev.detalle || ""}`);
+      enviarCorreoModulo(clave, `${titulo}: ${ev.titulo}`, `${formatearFechaAR(ev.fecha)} · ${ev.detalle || ""}`);
       cerrarModal();
       renderEventos(document.getElementById("contenido-pestana"), clave, titulo);
     }
 
     function renderEncuestas(main) {
-      const ahora = new Date().toISOString().slice(0, 16);
+      const hoyIso = new Date().toISOString().slice(0, 10);
       main.innerHTML = `
         <div class="panel">
           <h2 style="margin-top:0; color:var(--rubi);">Encuestas</h2>
@@ -1055,7 +1134,8 @@
             <button type="button" onclick="abrirNuevaEncuesta()">Crear encuesta</button>
           </div>
           ${estado.encuestas.map(enc => {
-            const vencida = enc.limite && enc.limite < ahora;
+            const limiteFecha = (enc.limite || "").slice(0, 10);
+            const vencida = limiteFecha && limiteFecha < hoyIso;
             const total = Object.values(enc.votos).reduce((a, b) => a + b, 0) || 1;
             return `
               <div class="tarjeta-blanca">
@@ -1063,14 +1143,15 @@
                   <strong>${enc.pregunta}</strong>
                   <span class="estado-pill ${vencida ? "off" : "on"}">${vencida ? "Encuesta finalizada" : "Abierta"}</span>
                 </div>
-                ${enc.limite ? `<div style="font-size:0.86rem;color:var(--tinta-suave);">Límite: ${enc.limite.replace("T", " ")}</div>` : ""}
+                ${limiteFecha ? `<div style="font-size:0.86rem;color:var(--tinta-suave);">Límite: ${formatearFechaAR(limiteFecha)}</div>` : ""}
+                <div style="font-size:0.82rem;color:var(--tinta-suave);">${enc.multiple ? "Selección múltiple" : "Una sola opción"}</div>
                 ${enc.opciones.map(op => {
                   const v = enc.votos[op] || 0;
                   const pct = Math.round((v / total) * 100);
                   const yaVoto = (enc.votosPorUsuario[estado.usuario.correo] || []).includes(op);
                   return `
                     <div style="margin-top:8px;">
-                      <button type="button" class="${yaVoto ? "activo-verde" : "secundario"}" ${vencida ? "disabled" : ""} onclick="votar('${enc.id}', '${op}')">${op} (${v})</button>
+                      <button type="button" class="${yaVoto ? "activo-verde" : "secundario"}" ${vencida ? "disabled" : ""} onclick="votar('${enc.id}', '${op.replace(/'/g, "\\'")}')">${op} (${v})</button>
                       <div style="height:8px;background:#efe4ce;border-radius:4px;margin-top:4px;overflow:hidden;">
                         <div style="width:${pct}%;height:100%;background:var(--rubi);"></div>
                       </div>
@@ -1094,8 +1175,8 @@
         <form onsubmit="crearEncuesta(event)">
           <div class="campo"><label>Tema</label><input name="pregunta" required /></div>
           <div class="campo"><label>Opciones (separadas por coma, mín. 2)</label><input name="opciones" required placeholder="Opción A, Opción B" /></div>
-          <div class="campo"><label><input type="checkbox" name="multiple" /> Permitir más de una opción</label></div>
-          <div class="campo"><label>Límite (opcional)</label><input type="datetime-local" name="limite" /></div>
+          <div class="campo"><label style="display:inline-flex;align-items:center;gap:8px;font-weight:normal;"><input type="checkbox" name="multiple" style="width:auto;" /> Permitir más de una opción</label></div>
+          <div class="campo"><label>Fecha límite (opcional)</label><input type="date" name="limite" /></div>
           <button type="submit">Publicar</button>
         </form>
       `);
@@ -1132,13 +1213,41 @@
     function editarEncuesta(id) {
       const enc = estado.encuestas.find(e => e.id === id);
       if (!enc) return;
-      const p = prompt("Editar tema:", enc.pregunta);
-      if (!p) return;
-      enc.pregunta = p;
-      enc.limite = prompt("Límite (AAAA-MM-DDTHH:MM o vacío):", enc.limite) ?? enc.limite;
-      guardarEstadoGlobal();
+      const limiteValor = (enc.limite || "").slice(0, 10);
+      abrirModal("Editar encuesta", `
+        <form onsubmit="guardarEdicionEncuesta(event, '${id}')">
+          <div class="campo"><label>Tema</label><input name="pregunta" value="${enc.pregunta.replace(/"/g, "&quot;")}" required /></div>
+          <div class="campo"><label>Opciones (separadas por coma, mín. 2)</label><input name="opciones" value="${enc.opciones.join(", ").replace(/"/g, "&quot;")}" required /></div>
+          <div class="campo"><label style="display:inline-flex;align-items:center;gap:8px;font-weight:normal;"><input type="checkbox" name="multiple" ${enc.multiple ? "checked" : ""} style="width:auto;" /> Permitir más de una opción</label></div>
+          <div class="campo"><label>Fecha límite (opcional)</label><input type="date" name="limite" value="${limiteValor}" /></div>
+          <button type="submit">Guardar cambios</button>
+        </form>
+      `);
+    }
+    async function guardarEdicionEncuesta(e, id) {
+      e.preventDefault();
+      const enc = estado.encuestas.find(x => x.id === id);
+      if (!enc) return;
+      const fd = new FormData(e.target);
+      const nuevasOps = fd.get("opciones").split(",").map(s => s.trim()).filter(Boolean);
+      if (nuevasOps.length < 2) { toast("Ingresá al menos 2 opciones."); return; }
+      enc.pregunta = fd.get("pregunta").trim();
+      enc.multiple = Boolean(fd.get("multiple"));
+      enc.limite = fd.get("limite") || "";
+      enc.opciones = nuevasOps;
+      const votosPorUsuarioLimpio = {};
+      Object.entries(enc.votosPorUsuario || {}).forEach(([correo, lista]) => {
+        const filtrada = (lista || []).filter(op => nuevasOps.includes(op));
+        if (filtrada.length) votosPorUsuarioLimpio[correo] = enc.multiple ? filtrada : [filtrada[0]];
+      });
+      enc.votosPorUsuario = votosPorUsuarioLimpio;
+      enc.votos = {};
+      nuevasOps.forEach(o => { enc.votos[o] = 0; });
+      Object.values(enc.votosPorUsuario).forEach(lista => lista.forEach(o => { enc.votos[o] = (enc.votos[o] || 0) + 1; }));
+      await guardarEstadoGlobal();
+      cerrarModal();
       renderEncuestas(document.getElementById("contenido-pestana"));
-      toast("Encuesta editada conservando votos.");
+      toast("Encuesta actualizada conservando votos.");
     }
     function eliminarEncuesta(id) {
       estado.encuestas = estado.encuestas.filter(e => e.id !== id);
