@@ -102,7 +102,9 @@
     .marca img { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; border: 1px solid var(--dorado-claro); }
 
     nav.pestanas { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 18px; background: var(--pergamino-oscuro); border-bottom: 1px solid var(--borde); }
+    nav.pestanas button { display: inline-flex; align-items: center; gap: 7px; }
     nav.pestanas button.activa { background: linear-gradient(180deg, var(--rubi), var(--rubi-oscuro)); color: #fff7ea; border-color: var(--dorado-claro); }
+    .icono-pestana { width: 17px; height: 17px; flex: 0 0 auto; }
 
     main.contenedor { max-width: 1100px; margin: 20px auto; padding: 0 16px; }
     .panel {
@@ -144,7 +146,7 @@
     .aviso-item { padding: 10px 12px; border: 1px solid var(--borde); border-radius: 6px; margin-bottom: 8px; background: #fff8e7; font-weight: bold; }
     .aviso-item.leido { background: #ece5d8; font-weight: normal; opacity: 0.8; }
 
-    /* Reproductor persistente (oculto hasta iniciar sesión) */
+    /* Reproductor persistente (oculto hasta elegir audio) */
     #reproductor {
       position: fixed; left: 0; right: 0; bottom: 0; background: var(--madera); color: var(--pergamino);
       border-top: 2px solid var(--dorado); padding: 10px 18px; display: none; flex-wrap: wrap;
@@ -244,7 +246,7 @@
     <main class="contenedor" id="contenido-pestana"></main>
   </div>
 
-  <!-- REPRODUCTOR PERSISTENTE -->
+  <!-- REPRODUCTOR PERSISTENTE (VISIBLE SOLO AL REPRODUCIR AUDIO) -->
   <div id="reproductor">
     <div>
       <strong id="audio-titulo">Sin pista cargada</strong>
@@ -276,16 +278,29 @@
     const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
     const APP_STATE_ID = "antiguo_modo_global";
 
+    // Íconos de línea SVG provisorios (reemplazables por tus SVG/PNG cuando quieras)
+    const ICONOS_SVG = {
+      perfil: `<svg class="icono-pestana" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-6 8-6s8 2 8 6"/></svg>`,
+      biblioteca: `<svg class="icono-pestana" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V6a2 2 0 0 1 2-2h5v15H6a2 2 0 0 0-2 2Zm16 0V6a2 2 0 0 0-2-2h-5v15h5a2 2 0 0 1 2 2Z"/></svg>`,
+      calendario: `<svg class="icono-pestana" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>`,
+      ensayos: `<svg class="icono-pestana" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`,
+      conciertos: `<svg class="icono-pestana" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1a2 2 0 0 0 0 4v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-1a2 2 0 0 0 0-4V9Z"/><path d="M12 7v10" stroke-dasharray="2 2"/></svg>`,
+      talleres: `<svg class="icono-pestana" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9l10-5 10 5-10 5-10-5Z"/><path d="M6 12v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/></svg>`,
+      encuestas: `<svg class="icono-pestana" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h4v8H5zM10 6h4v14h-4zM15 10h4v10h-4z"/></svg>`,
+      integrantes: `<svg class="icono-pestana" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3"/><path d="M3 20c0-3.2 2.7-5 6-5s6 1.8 6 5"/><circle cx="17" cy="10" r="2.5"/><path d="M17 15c2.2 0 4 1.2 4 3.5"/></svg>`,
+      admision: `<svg class="icono-pestana" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10h18L12 4 3 10Zm2 0v9m4-9v9m6-9v9m4-9v9M2 21h20"/></svg>`
+    };
+
     const PESTANAS = [
-      { id: "Mi perfil", icono: "🪪" },
-      { id: "Biblioteca", icono: "📚" },
-      { id: "Calendario", icono: "📅" },
-      { id: "Ensayos", icono: "🎼" },
-      { id: "Conciertos", icono: "🕯️" },
-      { id: "Talleres", icono: "🎓" },
-      { id: "Encuestas", icono: "🗳️" },
-      { id: "Integrantes", icono: "👥" },
-      { id: "Admisión", icono: "🏛️" }
+      { id: "Mi perfil", svg: ICONOS_SVG.perfil },
+      { id: "Biblioteca", svg: ICONOS_SVG.biblioteca },
+      { id: "Calendario", svg: ICONOS_SVG.calendario },
+      { id: "Ensayos", svg: ICONOS_SVG.ensayos },
+      { id: "Conciertos", svg: ICONOS_SVG.conciertos },
+      { id: "Talleres", svg: ICONOS_SVG.talleres },
+      { id: "Encuestas", svg: ICONOS_SVG.encuestas },
+      { id: "Integrantes", svg: ICONOS_SVG.integrantes },
+      { id: "Admisión", svg: ICONOS_SVG.admision }
     ];
 
     const FAMILIAS_BASE = {
@@ -368,7 +383,6 @@
       return esDirector() || estado.usuario?.roles?.some(r => ["Administrador", "Gestor de ensayos", "Gestor de conciertos", "Gestor de eventos"].includes(r));
     }
 
-    // ---- PERSISTENCIA SUPABASE (app_state + member_profiles) ----
     function datosGlobalesParaGuardar() {
       return {
         eventos: estado.eventos,
@@ -423,184 +437,48 @@
     async function cargarDatosDesdeSupabase() {
       if (!sb) return;
       try {
-        const { data: gRow, error: gErr } = await sb
-          .from("app_state")
-          .select("data")
-          .eq("id", APP_STATE_ID)
-          .maybeSingle();
-
-        if pe="email" required />
-        </div>
-        <div class="campo">
-          <label for="reg-correo-confirmar">Confirmar correo electrónico</label>
-          <input id="reg-correo-confirmar" type="email" required />
-        </div>
-        <div class="campo">
-          <label for="reg-clave">Contraseña</label>
-          <div class="fila-clave">
-            <input id="reg-clave" type="password" required minlength="6" />
-            <button type="button" class="secundario" onclick="toggleClave('reg-clave', this)">Mostrar</button>
-          </div>
-        </div>
-        <div class="campo">
-          <label for="reg-clave-confirmar">Confirmar contraseña</label>
-          <div class="fila-clave">
-            <input id="reg-clave-confirmar" type="password" required minlength="6" />
-            <button type="button" class="secundario" onclick="toggleClave('reg-clave-confirmar', this)">Mostrar</button>
-          </div>
-        </div>
-        <button type="submit" class="btn-ingresar">Solicitar ingreso</button>
-      </form>
-    </div>
-  </section>
-
-  <!-- APP -->
-   <div id="app">
-    <header class="encabezado">
-      <div class="marca">
-        <img id="logo-epoca" src="logo-oficial.png" alt="Antiguo Modo" />
-        <div>
-          <strong style="color:var(--dorado-claro); font-size:1.2rem;">Antiguo Modo</strong>
-          <div id="usuario-activo" style="font-size:0.85rem;"></div>
-        </div>
-      </div>
-      <div class="fila">
-        <button type="button" class="secundario" onclick="abrirAvisos()">
-          Avisos (<span id="contador-avisos">0</span>)
-        </button>
-        <button type="button" id="btn-gcal" class="activo-rojo" onclick="toggleGoogleCalendar()">
-          Google Calendar: Desactivado
-        </button>
-        <button type="button" class="peligro" onclick="cerrarSesion()">Salir</button>
-      </div>
-    </header>
-
-    <nav class="pestanas" id="barra-pestanas"></nav>
-    <main class="contenedor" id="contenido-pestana"></main>
-  </div>
-
-  <!-- REPRODUCTOR PERSISTENTE -->
-  <div id="reproductor">
-    <div>
-      <strong id="audio-titulo">Sin pista cargada</strong>
-      <div id="audio-estado" style="font-size:0.82rem; color:var(--dorado-claro);">Reproductor interno</div>
-    </div>
-    <div class="fila">
-      <button type="button" class="secundario" onclick="retrocederAudio()">-10 s</button>
-      <button type="button" class="secundario" onclick="alternarPausaAudio()">Pausa / Continuar</button>
-      <button type="button" class="secundario" onclick="adelantarAudio()">+10 s</button>
-      <button type="button" class="peligro" onclick="detenerAudio()">Detener</button>
-      <audio id="audio-elemento" controls preload="metadata"></audio>
-    </div>
-  </div>
-
-  <!-- MODAL -->
-  <div id="modal-fondo" class="modal-fondo">
-    <div class="modal-caja">
-      <div class="fila" style="margin-bottom:12px;">
-        <h3 id="modal-titulo" style="margin:0; color:var(--rubi);"></h3>
-        <button type="button" id="modal-cerrar" class="secundario" onclick="cerrarModal()">Cerrar</button>
-      </div>
-      <div id="modal-cuerpo"></div>
-    </div>
-  </div>
-
-  <script>
-    const SUPABASE_URL = "https://fxzwhitffbqhotocwnhh.supabase.co";
-    const SUPABASE_KEY = "sb_publishable_eg0LJrOW5WsS5Ilq0IQlGA_xv5DG5yB";
-    const sb = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
-
-    const PESTANAS = [
-      { id: "Mi perfil", icono: "🪪" },
-      { id: "Biblioteca", icono: "📚" },
-      { id: "Calendario", icono: "📅" },
-      { id: "Ensayos", icono: "🎼" },
-      { id: "Conciertos", icono: "🕯️" },
-      { id: "Talleres", icono: "🎓" },
-      { id: "Encuestas", icono: "🗳️" },
-      { id: "Integrantes", icono: "👥" },
-      { id: "Admisión", icono: "🏛️" }
-    ];
-
-    const FAMILIAS_BASE = {
-      "Voces": ["Soprano 1", "Soprano 2", "Alto 1", "Alto 2", "Tenor 1", "Tenor 2", "Bajo 1", "Bajo 2"],
-      "Vientos": ["Bajón", "Chirimía", "Cornetto", "Fagot", "Flauta de pico", "Oboe", "Sacabuche", "Traverso"],
-      "Cuerdas frotadas": ["Contrabajo", "Fídula", "Lirone", "Viela", "Viola da braccio", "Viola da gamba", "Violín", "Violonchelo", "Violone"],
-      "Cuerdas pulsadas": ["Archilaúd", "Arpa", "Cítara", "Guitarra", "Laúd", "Teorba", "Vihuela"],
-      "Teclados": ["Clavecín", "Clavicordio", "Espinetas", "Organetto", "Órgano", "Virginal"],
-      "Percusión": ["Bombo", "Pandero", "Sonajas", "Tambor", "Timbales"]
-    };
-
-    const COMPOSITORES_BASE = [
-      "Hildegard von Bingen (s. XII)", "Pérotin (s. XII–XIII)", "Guillaume de Machaut (s. XIV)",
-      "Josquin des Prez (s. XV–XVI)", "Giovanni Pierluigi da Palestrina (s. XVI)",
-      "Tomás Luis de Victoria (s. XVI)", "Claudio Monteverdi (s. XVI–XVII)", "Henry Purcell (s. XVII)",
-      "Antonio Vivaldi (s. XVII–XVIII)", "Johann Sebastian Bach (s. XVII–XVIII)",
-      "Georg Philipp Telemann (s. XVII–XVIII)", "Jean-Philippe Rameau (s. XVII–XVIII)"
-    ];
-
-    const estado = {
-      pestana: "Mi perfil",
-      usuario: null,
-      googleCalendarActivo: false,
-      notificaciones: { biblioteca: false, calendario: false, ensayos: false, conciertos: false, talleres: false, encuestas: false },
-      rolesDisponibles: ["Director", "Administrador", "Músico", "Gestor de ensayos", "Gestor de conciertos", "Gestor de eventos", "Fotógrafo", "Community manager"],
-      familias: JSON.parse(JSON.stringify(FAMILIAS_BASE)),
-      compositores: COMPOSITORES_BASE.slice(),
-      carpetas: ["Partituras", "Tratados", "Grabaciones"],
-      archivos: [],
-      anioCalendario: new Date().getFullYear(),
-      mesCalendario: new Date().getMonth(),
-      seleccionMultiple: false,
-      fechasSeleccionadas: [],
-      disponibilidadUsuario: {},
-      eventos: [],
-      encuestas: [],
-      integrantes: [
-        { id: "u1", nombre: "Dirección Musical", roles: ["Director"], voces: ["Clavecín"], enlaces: [], avatar: "avatar-rubrica.jpg", incorporadoEn: 1 }
-      ],
-      solicitudes: [],
-      avisosInternos: [],
-      historialCorreosEventos: []
-    };
-
-    function toast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(toast._t);
-      toast._t = setTimeout(() => { el.style.display = "none"; }, 3800);
+        const { data: gRow } = await sb.from("app_state").select("data").eq("id", APP_STATE_ID).maybeSingle();
+        if (gRow?.data && typeof gRow.data === "object") {
+          Object.assign(estado, {
+            eventos: gRow.data.eventos || estado.eventos,
+            encuestas: gRow.data.encuestas || estado.encuestas,
+            solicitudes: gRow.data.solicitudes || estado.solicitudes,
+            avisosInternos: gRow.data.avisosInternos || estado.avisosInternos,
+            carpetas: gRow.data.carpetas || estado.carpetas,
+            rolesDisponibles: gRow.data.rolesDisponibles || estado.rolesDisponibles,
+            compositores: gRow.data.compositores || estado.compositores,
+            familias: gRow.data.familias || estado.familias,
+            historialCorreosEventos: gRow.data.historialCorreosEventos || estado.historialCorreosEventos
+          });
+        }
+        const { data: perfiles } = await sb.from("member_profiles").select("*");
+        if (Array.isArray(perfiles) && perfiles.length) {
+          estado.integrantes = perfiles.map((p, idx) => ({
+            id: p.user_id || String(idx + 1),
+            nombre: p.nombre || p.email,
+            correo: p.email,
+            roles: Array.isArray(p.roles) && p.roles.length ? p.roles : ["Músico"],
+            voces: Array.isArray(p.voces) ? p.voces : [],
+            enlaces: Array.isArray(p.enlaces) ? p.enlaces : [],
+            avatar: p.avatar || "avatar-rubrica.jpg",
+            incorporadoEn: new Date(p.updated_at || Date.now()).getTime()
+          }));
+          const propio = perfiles.find(p => p.user_id === estado.userId || p.email === estado.usuario?.correo);
+          if (propio && estado.usuario) {
+            estado.usuario.nombre = propio.nombre || estado.usuario.nombre;
+            estado.usuario.fechaNacimiento = propio.fecha_nacimiento || "";
+            estado.usuario.roles = Array.isArray(propio.roles) && propio.roles.length ? propio.roles : estado.usuario.roles;
+            estado.usuario.voces = Array.isArray(propio.voces) ? propio.voces : [];
+            estado.usuario.enlaces = Array.isArray(propio.enlaces) ? propio.enlaces : [];
+            estado.usuario.avatar = propio.avatar || estado.usuario.avatar;
+            estado.usuario.perfilCompleto = true;
+            estado.disponibilidadUsuario = propio.disponibilidad || {};
+          }
+        }
+      } catch (err) {
+        console.error("Error cargando desde Supabase:", err);
+      }
     }
-
-    function setModoAcceso(modo) {
-      const esIngreso = modo === "ingreso";
-      document.getElementById("form-ingreso").style.display = esIngreso ? "block" : "none";
-      document.getElementById("form-registro").style.display = esIngreso ? "none" : "block";
-      document.getElementById("btn-tab-ingreso").className = esIngreso ? "activa" : "secundario";
-      document.getElementById("btn-tab-registro").className = esIngreso ? "secundario" : "activa";
-    }
-
-    function toggleClave(id, btn) {
-      const inp = document.getElementById(id);
-      const mostrar = inp.type === "password";
-      inp.type = mostrar ? "text" : "password";
-      btn.textContent = mostrar ? "Ocultar" : "Mostrar";
-    }
-
-    function abrirModal(titulo, html) {
-      document.getElementById("modal-titulo").textContent = titulo;
-      document.getElementById("modal-cuerpo").innerHTML = html;
-      document.getElementById("modal-fondo").classList.add("abierto");
-    }
-    function cerrarModal() { document.getElementById("modal-fondo").classList.remove("abierto"); }
-    document.getElementById("modal-cerrar").onclick = cerrarModal;
-    document.getElementById("modal-fondo").onclick = (e) => { if (e.target.id === "modal-fondo") cerrarModal(); };
-
-    function esDirector() { return Boolean(estado.usuario?.roles?.includes("Director")); }
-    function puedeEditar() {
-      return esDirector() || estado.usuario?.roles?.some(r => ["Administrador", "Gestor de ensayos", "Gestor de conciertos", "Gestor de eventos"].includes(r));
-    }
-
     document.getElementById("form-ingreso").addEventListener("submit", async (e) => {
       e.preventDefault();
       const email = document.getElementById("correo-ingreso").value.trim();
@@ -612,9 +490,10 @@
           toast(error.message.toLowerCase().includes("invalid") ? "Correo o contraseña incorrectos." : "No se pudo iniciar sesión.");
           return;
         }
-        iniciarSesion(data.user.email, data.user.user_metadata?.nombre || email.split("@")[0], ["Director"]);
+        estado.userId = data.user.id;
+        await iniciarSesion(data.user.email, data.user.user_metadata?.nombre || email.split("@")[0], ["Director"]);
       } else {
-        iniciarSesion(email, email.split("@")[0], ["Director"]);
+        await iniciarSesion(email, email.split("@")[0], ["Director"]);
       }
     });
 
@@ -626,40 +505,23 @@
       const clave = document.getElementById("reg-clave").value;
       const clave2 = document.getElementById("reg-clave-confirmar").value;
 
-      if (!email || email !== email2) {
-        toast("Los correos electrónicos no coinciden.");
-        return;
-      }
-      if (clave.length < 6) {
-        toast("La contraseña debe tener al menos 6 caracteres.");
-        return;
-      }
-      if (clave !== clave2) {
-        toast("Las contraseñas no coinciden.");
-        return;
-      }
+      if (!email || email !== email2) { toast("Los correos electrónicos no coinciden."); return; }
+      if (clave.length < 6) { toast("La contraseña debe tener al menos 6 caracteres."); return; }
+      if (clave !== clave2) { toast("Las contraseñas no coinciden."); return; }
 
       if (sb) {
         const { data, error } = await sb.auth.signUp({
-          email,
-          password: clave,
-          options: { data: { nombre } }
+          email, password: clave, options: { data: { nombre } }
         });
-        if (error) {
-          toast("No se pudo registrar la solicitud.");
-          return;
-        }
-        if (!data?.session) {
-          toast("Solicitud enviada. Revisá tu correo para confirmar la cuenta antes de ingresar.");
-        } else {
-          toast("Solicitud enviada. Queda pendiente de admisión.");
-        }
+        if (error) { toast("No se pudo registrar la solicitud."); return; }
+        toast(!data?.session ? "Solicitud enviada. Revisá tu correo para confirmar la cuenta." : "Solicitud enviada. Queda pendiente de admisión.");
       } else {
         toast("Solicitud enviada. Queda pendiente de admisión.");
       }
 
       estado.solicitudes.push({ id: String(Date.now()), nombre, email, voces: [], roles: ["Músico"] });
       agregarAvisoInterno(`Nueva solicitud de ingreso: ${nombre} (${email}).`);
+      await guardarEstadoGlobal();
       setModoAcceso("ingreso");
     });
 
@@ -677,34 +539,25 @@
       sb.auth.onAuthStateChange(async (event) => {
         if (event === "PASSWORD_RECOVERY") {
           const nuevaClave = prompt("Ingresá tu nueva contraseña (mínimo 6 caracteres):");
-          if (!nuevaClave || nuevaClave.length < 6) {
-            toast("La contraseña debe tener al menos 6 caracteres.");
-            return;
-          }
+          if (!nuevaClave || nuevaClave.length < 6) { toast("La contraseña debe tener al menos 6 caracteres."); return; }
           const confirmarClave = prompt("Repetí tu nueva contraseña:");
-          if (nuevaClave !== confirmarClave) {
-            toast("Las contraseñas no coinciden.");
-            return;
-          }
+          if (nuevaClave !== confirmarClave) { toast("Las contraseñas no coinciden."); return; }
           const { error } = await sb.auth.updateUser({ password: nuevaClave });
-          if (error) {
-            toast("No se pudo actualizar la contraseña.");
-            return;
-          }
+          if (error) { toast("No se pudo actualizar la contraseña."); return; }
           toast("Contraseña actualizada. Ya podés ingresar.");
         }
       });
     }
 
-    function iniciarSesion(correo, nombre, roles) {
+    async function iniciarSesion(correo, nombre, roles) {
       estado.usuario = {
         nombre, correo, roles,
         fechaNacimiento: "", voces: [], enlaces: [],
         avatar: "avatar-rubrica.jpg", epoca: "oficial", perfilCompleto: false
       };
+      await cargarDatosDesdeSupabase();
       document.getElementById("pantalla-acceso").style.display = "none";
       document.getElementById("app").style.display = "block";
-      document.getElementById("reproductor").style.display = "flex";
       actualizarEncabezado();
       renderPestanas();
       renderContenido();
@@ -716,8 +569,8 @@
     async function cerrarSesion() {
       if (sb) await sb.auth.signOut().catch(() => {});
       detenerAudio();
-      document.getElementById("reproductor").style.display = "none";
       estado.usuario = null;
+      estado.userId = null;
       document.getElementById("app").style.display = "none";
       document.getElementById("pantalla-acceso").style.display = "flex";
     }
@@ -745,6 +598,7 @@
     function abrirAvisos() {
       estado.avisosInternos.forEach(a => { a.leido = true; });
       actualizarEncabezado();
+      guardarEstadoGlobal();
       const html = `
         <button type="button" class="secundario" style="margin-bottom:10px;" onclick="marcarTodosLeidos()">Marcar todos como leídos</button>
         ${estado.avisosInternos.length
@@ -757,6 +611,7 @@
     function marcarTodosLeidos() {
       estado.avisosInternos.forEach(a => { a.leido = true; });
       actualizarEncabezado();
+      guardarEstadoGlobal();
       abrirAvisos();
     }
 
@@ -804,6 +659,7 @@
     function detenerAudio() {
       const el = document.getElementById("audio-elemento");
       el.pause(); el.currentTime = 0; el.removeAttribute("src");
+      document.getElementById("reproductor").style.display = "none";
       document.getElementById("audio-titulo").textContent = "Sin pista cargada";
       document.getElementById("audio-estado").textContent = "Detenido";
     }
@@ -812,7 +668,7 @@
       const nav = document.getElementById("barra-pestanas");
       nav.innerHTML = PESTANAS
         .filter(p => p.id !== "Admisión" || esDirector())
-        .map(p => `<button type="button" class="${p.id === estado.pestana ? "activa" : ""}" onclick="irPestana('${p.id}')">${p.icono} ${p.id}</button>`)
+        .map(p => `<button type="button" class="${p.id === estado.pestana ? "activa" : ""}" onclick="irPestana('${p.id}')">${p.svg}<span>${p.id}</span></button>`)
         .join("");
     }
     function irPestana(p) { estado.pestana = p; renderPestanas(); renderContenido(); }
@@ -899,7 +755,7 @@
       estado.usuario.voces.push(`${fam}: ${nom}`);
       renderPerfil(document.getElementById("contenido-pestana"));
     }
-    function guardarPerfil() {
+    async function guardarPerfil() {
       const u = estado.usuario;
       u.nombre = document.getElementById("p-nombre").value.trim() || u.nombre;
       u.fechaNacimiento = document.getElementById("p-nac").value;
@@ -912,9 +768,10 @@
         estado.integrantes.push({ id: String(Date.now()), nombre: u.nombre, correo: u.correo, roles: u.roles.slice(), voces: u.voces.slice(), enlaces: u.enlaces.slice(), avatar: u.avatar, incorporadoEn: Date.now() });
       }
       actualizarEncabezado();
+      await guardarPerfilUsuario();
+      await guardarEstadoGlobal();
       toast("Perfil guardado.");
     }
-
     function renderBiblioteca(main) {
       const q = (renderBiblioteca._q || "").toLowerCase();
       const archivosFiltrados = estado.archivos.filter(a =>
@@ -966,6 +823,7 @@
       const n = document.getElementById("nueva-carpeta").value.trim();
       if (!n) return;
       if (!estado.carpetas.includes(n)) estado.carpetas.push(n);
+      guardarEstadoGlobal();
       renderBiblioteca(document.getElementById("contenido-pestana"));
     }
     function subirArchivosBib() {
@@ -976,6 +834,7 @@
       for (const f of inp.files) {
         estado.archivos.push({ nombre: f.name, tipo: f.type, carpeta, compositor: comp, url: URL.createObjectURL(f) });
       }
+      guardarEstadoGlobal();
       renderBiblioteca(document.getElementById("contenido-pestana"));
       toast("Archivos cargados en Biblioteca.");
     }
@@ -984,7 +843,9 @@
       if (!a) return;
       if (a.tipo.startsWith("audio/")) {
         const el = document.getElementById("audio-elemento");
-        el.src = a.url; el.play().catch(() => {});
+        el.src = a.url;
+        document.getElementById("reproductor").style.display = "flex";
+        el.play().catch(() => {});
         document.getElementById("audio-titulo").textContent = a.nombre;
         document.getElementById("audio-estado").textContent = "Reproduciendo";
       } else {
@@ -1066,6 +927,7 @@
       const ciclo = ["", "no", "res", "ok"];
       const actual = estado.disponibilidadUsuario[iso] || "";
       estado.disponibilidadUsuario[iso] = ciclo[(ciclo.indexOf(actual) + 1) % ciclo.length];
+      guardarPerfilUsuario();
 
       const evs = estado.eventos.filter(e => e.fecha === iso);
       if (evs.length) {
@@ -1081,13 +943,13 @@
       renderCalendario(document.getElementById("contenido-pestana"));
     }
     function aplicarDisponibilidad(valor) {
-      const objetivo = estado.fechasSeleccionadas.length ? estado.fechasSeleccionadas : Object.keys(estado.disponibilidadUsuario);
       if (!estado.fechasSeleccionadas.length) { toast("Tocá fechas con Selección múltiple activa para aplicar en bloque."); return; }
-      objetivo.forEach(iso => {
+      estado.fechasSeleccionadas.forEach(iso => {
         if (valor) estado.disponibilidadUsuario[iso] = valor;
         else delete estado.disponibilidadUsuario[iso];
       });
       estado.fechasSeleccionadas = [];
+      guardarPerfilUsuario();
       renderCalendario(document.getElementById("contenido-pestana"));
     }
     function abrirFormEventoCalendario() {
@@ -1115,24 +977,19 @@
       `);
     }
     function toggleOtroTipo(v) { document.getElementById("wrap-otro-tipo").style.display = v === "Otro" ? "block" : "none"; }
-    function guardarEventoCalendario(e) {
+    async function guardarEventoCalendario(e) {
       e.preventDefault();
       const fd = new FormData(e.target);
       const tipoSel = fd.get("tipo");
       const tipo = tipoSel === "Otro" ? (fd.get("tipoOtro") || "Otro") : tipoSel;
       const moduloDestino = ["Ensayos", "Conciertos", "Talleres"].includes(tipoSel) ? tipoSel : "";
       const ev = {
-        id: String(Date.now()),
-        titulo: fd.get("titulo"),
-        tipo,
-        moduloDestino,
-        fecha: fd.get("fecha"),
-        horaInicio: fd.get("horaInicio"),
-        horaFin: fd.get("horaFin"),
-        detalle: fd.get("detalle")
+        id: String(Date.now()), titulo: fd.get("titulo"), tipo, moduloDestino,
+        fecha: fd.get("fecha"), horaInicio: fd.get("horaInicio"), horaFin: fd.get("horaFin"), detalle: fd.get("detalle")
       };
       estado.eventos.push(ev);
       agregarAvisoInterno(`Nuevo evento en calendario: ${ev.titulo} (${ev.fecha}).`);
+      await guardarEstadoGlobal();
       enviarCorreoModulo("calendario", `Calendario: ${ev.titulo}`, `${ev.fecha} · ${ev.detalle || ""}`);
       cerrarModal();
       renderCalendario(document.getElementById("contenido-pestana"));
@@ -1172,7 +1029,7 @@
         </form>
       `);
     }
-    function guardarEventoModulo(e, titulo, clave) {
+    async function guardarEventoModulo(e, titulo, clave) {
       e.preventDefault();
       const fd = new FormData(e.target);
       const ev = {
@@ -1182,6 +1039,7 @@
       };
       estado.eventos.push(ev);
       agregarAvisoInterno(`Nuevo evento en ${titulo}: ${ev.titulo}.`);
+      await guardarEstadoGlobal();
       enviarCorreoModulo(clave, `${titulo}: ${ev.titulo}`, `${ev.fecha} · ${ev.detalle || ""}`);
       cerrarModal();
       renderEventos(document.getElementById("contenido-pestana"), clave, titulo);
@@ -1242,7 +1100,7 @@
         </form>
       `);
     }
-    function crearEncuesta(e) {
+    async function crearEncuesta(e) {
       e.preventDefault();
       const fd = new FormData(e.target);
       const opciones = fd.get("opciones").split(",").map(s => s.trim()).filter(Boolean);
@@ -1253,6 +1111,7 @@
         opciones, multiple: Boolean(fd.get("multiple")), limite: fd.get("limite") || "", votos, votosPorUsuario: {}
       });
       agregarAvisoInterno(`Nueva encuesta: ${fd.get("pregunta")}`);
+      await guardarEstadoGlobal();
       if (estado.notificaciones.encuestas) enviarCorreoModulo("encuestas", `Nueva encuesta: ${fd.get("pregunta")}`, "Se publicó una nueva encuesta en Antiguo Modo.");
       cerrarModal();
       renderEncuestas(document.getElementById("contenido-pestana"));
@@ -1262,14 +1121,12 @@
       if (!enc) return;
       const correo = estado.usuario.correo;
       let sel = enc.votosPorUsuario[correo] || [];
-      if (sel.includes(op)) {
-        sel = sel.filter(x => x !== op);
-      } else {
-        sel = enc.multiple ? sel.concat(op) : [op];
-      }
+      if (sel.includes(op)) sel = sel.filter(x => x !== op);
+      else sel = enc.multiple ? sel.concat(op) : [op];
       enc.votosPorUsuario[correo] = sel;
       enc.opciones.forEach(o => { enc.votos[o] = 0; });
       Object.values(enc.votosPorUsuario).forEach(lista => lista.forEach(o => { enc.votos[o] = (enc.votos[o] || 0) + 1; }));
+      guardarEstadoGlobal();
       renderEncuestas(document.getElementById("contenido-pestana"));
     }
     function editarEncuesta(id) {
@@ -1279,11 +1136,13 @@
       if (!p) return;
       enc.pregunta = p;
       enc.limite = prompt("Límite (AAAA-MM-DDTHH:MM o vacío):", enc.limite) ?? enc.limite;
+      guardarEstadoGlobal();
       renderEncuestas(document.getElementById("contenido-pestana"));
       toast("Encuesta editada conservando votos.");
     }
     function eliminarEncuesta(id) {
       estado.encuestas = estado.encuestas.filter(e => e.id !== id);
+      guardarEstadoGlobal();
       renderEncuestas(document.getElementById("contenido-pestana"));
     }
 
@@ -1350,7 +1209,12 @@
     }
     function crearRolAdm() {
       const r = document.getElementById("nuevo-rol-adm").value.trim();
-      if (r && !estado.rolesDisponibles.includes(r)) { estado.rolesDisponibles.push(r); estado.rolesDisponibles.sort(); renderAdmision(document.getElementById("contenido-pestana")); }
+      if (r && !estado.rolesDisponibles.includes(r)) {
+        estado.rolesDisponibles.push(r);
+        estado.rolesDisponibles.sort();
+        guardarEstadoGlobal();
+        renderAdmision(document.getElementById("contenido-pestana"));
+      }
     }
     function decidirSolicitud(id, admitir) {
       const idx = estado.solicitudes.findIndex(s => s.id === id);
@@ -1362,6 +1226,7 @@
       } else {
         toast(`Solicitud de ${s.nombre} rechazada.`);
       }
+      guardarEstadoGlobal();
       renderAdmision(document.getElementById("contenido-pestana"));
     }
     function toggleRolIntegrante(idx, rol) {
@@ -1369,9 +1234,11 @@
       const i = roles.indexOf(rol);
       if (i >= 0) roles.splice(i, 1); else roles.push(rol);
       if (!roles.length) roles.push("Músico");
+      guardarEstadoGlobal();
     }
     function eliminarIntegrante(idx) {
       estado.integrantes.splice(idx, 1);
+      guardarEstadoGlobal();
       renderAdmision(document.getElementById("contenido-pestana"));
     }
   </script>
